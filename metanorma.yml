@@ -1,0 +1,10 @@
+---
+metanorma:
+  source:
+    files:
+      - sources/001/document.adoc
+      - sources/002/document.adoc
+
+  collection:
+    organization: "Selagraph"
+    name: "Selagraph specifications"

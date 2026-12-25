@@ -1,0 +1,1428 @@
+= Selagraph 1: Selagraph syntax
+:docnumber: 1
+:edition: 3
+:revdate: 2026-12-25
+:copyright-year: 2026
+:language: en
+:title: Selagraph syntax
+:doctype: standard
+:status: published
+:mn-document-class: ribose
+:mn-output-extensions: xml,html,pdf,rxl
+:local-cache-only:
+
+.Foreword
+This document is a Selagraph specification. It specifies the Selagraph syntax:
+the carrier syntax whose design makes the superset principle of Ceradoc
+specification CD 2 native rather than added — its vocabulary is authored in the
+language, and its documents compute from their own model. It is issued in the
+Selagraph specifications series and builds on the Ceradoc specifications
+published at link:https://www.ceradoc.org/docs/[www.ceradoc.org/docs/].
+
+== Introduction
+
+Every other Ceradoc carrier syntax extends a base language that was
+designed without declaration in mind. AsciiDoc has attribute lists, which were
+designed for block styling; Markdown has no extension mechanism at all, so one
+is borrowed from kramdown; LaTeX has neither. In each case Ceradoc repurposes an
+existing form to carry a declared semantic, and in each case the repurposing is
+a reading the base language does not itself assert.
+
+Selagraph is the syntax in which the reading is the design. A Selagraph document
+imports a /module/, configures it, declares its metadata in the module's
+vocabulary, and types its sections by a namespaced type value drawn from that
+vocabulary. Nothing in the syntax enumerates the permitted type values. The
+syntax specifies the /form/ of a declaration and is silent on its /content/,
+which is exactly the property CD 2 requires and which every other spoke has to
+approximate.
+
+Edition 3 extends the design to its consequence. The vocabulary itself is
+authored in the language: a module is a Selagraph document that declares its
+types, its metadata vocabulary and its function signatures in the same syntax it
+types documents in, so adding a semantic type is writing a document and not a
+schema. And the document can compute from its own model: in interpretive mode it
+evaluates expressions, queries its own types and structure, derives content by
+rule and checks its own properties by assertion. Evaluation is a pure function
+of the document, its modules and its options, which is what makes the same model
+reachable in every runtime CD 8 specifies.
+
+The published corpus of the declarative language is small: a design statement
+and a single worked sample document. This document specifies the syntax that
+corpus exercises, and where the corpus is silent it defines the rule that
+follows from the rest of the design. Those definitions are normative decisions
+of this document and are not marked as provisional.
+
+The declarative syntax is implemented. Selagraph had no implementation in any
+language before ceradoc-ruby#614, which landed a structural PARG grammar, a
+typed format model, both canonical transformers and a serializer. The spoke
+parses the reference document and round-trips it through the canonical model.
+
+The model-authoring and interpretive constructs this edition adds are specified
+in this edition; implementation in progress, tracked in ceradoc-ruby#630.
+<<limits>> states what the released implementation realizes.
+
+=== Purpose and scope
+
+This document specifies:
+
+* the lexical and structural forms of every Selagraph construct;
+* the module system, and how a module declares a vocabulary of semantic types;
+* the model-authoring language, in which a module declares its types, metadata
+  vocabulary and function signatures in Selagraph itself;
+* the two modes, markup and interpretive, and how a document states its mode;
+* evaluation, contexts, introspection, rules and derivation, executable
+  conformance, and purity;
+* the mapping from each construct to a document model node;
+* how a third party extends the syntax by declaring a module;
+* the normalizations a round-trip applies, stated as normalizations;
+* the limits of the implementation, stated as limits;
+* the conformance criteria for a Selagraph spoke.
+
+=== Conformance
+
+A conforming Selagraph spoke SHALL parse the constructs of <<constructs>> into
+typed nodes of the Selagraph format model.
+
+A conforming Selagraph spoke SHALL parse and round-trip every construct this
+document specifies, including the constructs of <<modes>> to <<purity>>.
+
+A conforming Selagraph spoke SHALL evaluate a document in interpretive mode,
+and SHALL NOT evaluate a document in markup mode.
+
+A conforming Selagraph spoke SHALL resolve a type value against the module
+vocabularies in scope, and SHALL NOT enumerate the permitted type values in the
+parser.
+
+A conforming Selagraph spoke SHALL accept a module it has never seen, and SHALL
+resolve type values drawn from that module from the module's own declaration.
+
+A conforming Selagraph spoke SHALL preserve a type value it cannot resolve,
+together with its name and the construct's content.
+
+== Normative references
+
+* link:https://www.ceradoc.org/docs/[CD 1: Ceradoc generic document model]
+* link:https://www.ceradoc.org/docs/[CD 2: The superset principle]
+* link:https://www.ceradoc.org/docs/[CD 3: AsciiDoc superset]
+* link:https://www.ceradoc.org/docs/[CD 8: Runtimes and language bindings]
+* Selagraph design statement (`README.adoc`) and reference document
+  (`rice.sel`) in the
+  link:https://github.com/selagraph/selagraph[selagraph/selagraph] repository
+
+== Terms and definitions
+
+=== Selagraph spoke
+the Ceradoc spoke whose carrier syntax is the Selagraph language
+
+=== module
+a named unit that declares a vocabulary of semantic types, a metadata schema,
+and a set of functions
+
+=== module vocabulary
+the set of type values a module declares
+
+=== type value
+a dotted name that identifies a semantic type, drawn from a module vocabulary
+
+=== preamble
+the region of a document between the preamble marker and the first content
+construct, holding imports, module configuration and metadata
+
+=== interpolation
+a brace-delimited reference to a value, replaced by that value when the document
+is resolved
+
+=== insertion
+a single-angle-bracket reference to a declared region of a module, whose
+content is included at the reference position
+
+=== declaration
+a construct that asserts a fact about the document — a type, a configuration
+value, a metadata value — rather than document content
+
+=== normalization
+a deliberate rewriting of one spelling of a construct into another equivalent
+spelling on the way back out, applied because the canonical model records the
+meaning and not the spelling
+
+=== model authoring
+the declaration of a module's vocabulary, metadata vocabulary and function
+signatures in Selagraph itself
+
+=== model-authoring language
+a language in which the vocabulary that types documents is itself written, so
+that adding a semantic type is writing a document rather than a schema
+
+=== markup mode
+the mode of a document in which the sigils are literal text and nothing
+evaluates; the mode of a document that states no other mode
+
+=== interpretive mode
+the mode of a document in which a brace-delimited span is an expression that
+evaluates, a rule derives content, and an assertion is checked
+
+=== expression
+a path, predicate or scalar operation evaluated in interpretive mode
+
+=== context
+the immutable stack of enclosing frames — document, module, section, block,
+annotation — against which an expression resolves `this` and a name
+
+=== introspection
+a typed query over the document's own model
+
+=== rule
+a declaration of a match over the document and a product spliced as if authored
+
+=== derivation
+the evaluation of a document's rules, which produces the derived document
+
+=== derived document
+a document after its rules' products have been spliced as if authored
+
+=== assertion
+a property of the document, stated with `assert`, that the implementation
+evaluates and reports
+
+[[constructs]]
+== Constructs
+
+=== Document form
+
+A Selagraph document begins with an optional shebang line and a preamble marker.
+
+[source,text]
+----
+#!/usr/bin/env selagraph
+
+`preamble
+----
+
+The shebang line, when present, SHALL be the first line of the document and
+SHALL be ignored for all semantic purposes. The preamble marker is a backtick
+followed by the word `preamble`, alone on its line. It opens the preamble.
+
+The preamble holds the document's declarations and holds no content. Content
+begins with the first typed section. A document MAY state its mode in the
+preamble, per <<modes>>.
+
+The document title is written the AsciiDoc way, with a single `=` and a space,
+because the corpus writes it that way — exactly as it inherits `[cols=…]` tables
+and `image::` from AsciiDoc. The grammar reads it at level 0, which keeps it out
+of the section numbering.
+
+[[imports]]
+=== Imports
+
+An import brings a module into scope.
+
+[source,text]
+----
+use iso-standard
+use stem
+----
+
+The imported name is a module name and SHALL be resolved against the modules
+available to the processor. An import is a declaration: it asserts which
+vocabularies the document draws on, and it does not by itself produce content.
+
+A module name MAY contain a hyphen. A module name SHALL NOT be resolved by a
+fixed list in the parser: a conforming spoke loads a module by name, and a
+module the processor has not previously seen is a module it loads, not an error.
+
+=== Module configuration
+
+A module configuration block sets the module's options for this document.
+
+[source,text]
+----
+iso-standard {
+  contributor {
+    technical-committee: 34, Food products
+    subcommittee: 4, Cereals and pulses
+    workgroup: 3, Rice Group
+  }
+
+  appendix:
+    caption: Annex
+    refsig: Annex
+
+  section.refsig: Clause
+  table.caption: Table
+  example.caption: Figure
+}
+----
+
+The block is a module name, a brace, a sequence of key and value pairs, and a
+closing brace. Four forms appear inside it, and all four are normative.
+
+[cols="2,3",options="header"]
+|===
+| Form | Meaning
+
+| `key: value`
+| a scalar option of the module
+
+| `key.subkey: value`
+| a dotted key, naming an option within a group — `section.refsig` names the
+  `refsig` option of the `section` group
+
+| `key:` followed by an indented block of `key: value`
+| a group option, written with its members indented
+
+| `key { … }`
+| a group option written with braces, used where the value is a structured
+  record rather than a scalar
+|===
+
+A key with no value asserts the key and leaves the value to the module's
+default. A value MAY be a bare word, a number, or a phrase; a phrase value runs
+to the end of the line. A value MAY be written with a leading comma-separated
+second field, as in `technical-committee: 34, Food products`, in which case the
+module interprets the two fields.
+
+The indentation form and the braced form are equivalent, and the spoke nests them
+identically: `appendix:` followed by two indented lines produces the same entry
+tree as `appendix { caption: Annex … }`. The choice between them is the author's.
+
+=== Metadata
+
+A module's metadata is declared in a block named for the module.
+
+[source,text]
+----
+iso-standard.meta {
+  title {
+    lang.en {
+      intro: Cereals and pulses
+      main: Specifications and test methods
+      part: Rice
+    }
+    lang.fr {
+      intro: Céréales et légumineuses
+      main: Spécification et méthodes d'essai
+      part: Riz
+    }
+  }
+
+  identifier {
+    docnumber:      17301
+    tc-docnumber:   3321
+    ref-docnumber:  ISO 17301-1:2016(E)
+    partnumber:     1
+    edition:        2
+  }
+
+  copyright-year: 2016
+  type: international-standard
+  docstage: 30
+  docsubstage: 92
+  draft: true
+}
+----
+
+The block name is `<module>.meta`. Its content is the module's metadata schema,
+and the schema is declared by the module rather than by the parser: a conforming
+spoke SHALL read the block into a typed metadata node whose fields are those the
+module declares, and SHALL retain a field the module does not declare rather
+than discarding it.
+
+The language-neutral form `meta` declares document-local metadata, and the
+`document` block declares document settings.
+
+[source,text]
+----
+meta {
+  language: en
+  script:   latn
+  revdate:  2016-05-01
+}
+
+document {
+  toc:
+  sectnumlevels: 7
+  xrefstyle: short
+}
+----
+
+A key with no value in a `document` block asserts a boolean, as with `toc:`. A
+conforming spoke SHALL read `meta` into document-local metadata and `document`
+into document settings, and SHALL NOT conflate either with module metadata.
+
+The split between a metadata block and a configuration block is made on the
+/declared name/ of the block — a `.meta` suffix, or the bare name `meta`, is
+metadata and anything else is configuration. The rule is the syntax's own
+namespacing rule, not content sniffing, which is what lets a conforming spoke
+classify a block of a module it has never seen.
+
+=== Typed sections
+
+A section heading is a run of two or more tildes followed by a title. The number
+of tildes is the depth: `~~` is the outermost content section, `~~~` the next,
+and so on. The spoke reads two through six tildes.
+
+The heading is followed, optionally, by a `type:` declaration on its own
+indented line.
+
+[source,text]
+----
+~~ Scope
+  type: iso-standard.section.scope
+
+This document specifies minimum requirements and test methods for rice.
+----
+
+A `type:` value is a dotted name. Its segments are, from left to right: the
+module whose vocabulary declares the type, the kind of construct, and zero or
+more subkind segments narrowing it. `iso-standard.section.scope` names the
+`scope` subkind of the `section` kind, as declared by the `iso-standard`
+module.
+
+This declaration is the central construct of the language. The type of a section
+is not inferred from its title, from its position, or from a keyword. It is
+asserted, by name, from a vocabulary the document imported. A conforming spoke
+SHALL resolve the value against the vocabularies in scope and SHALL NOT resolve
+it by matching the string against a list written in the parser.
+
+The spoke carries the declared type as data on a typed element attribute of the
+canonical section, and reads it back off that attribute. No parser branch and no
+transformer dispatch names a type value.
+
+A section MAY take its title from an interpolation, in which case the
+interpolation supplies the title and, at the same time, the type.
+
+[source,text]
+----
+~~ { iso-standard.foreword }
+
+<iso-standard.foreword.boilerplate>
+----
+
+Here the reference `iso-standard.foreword` names a declared region of the
+`iso-standard` module. The region carries a title, and a conforming spoke SHALL
+use it as the section title and the region's kind as the section's type. The
+form is a shorthand for the explicit pair: a title interpolation and a type
+declaration are two readings of one reference, and a conforming spoke SHALL
+produce the same node from either.
+
+A section with no title is written with the reserved interpolation `{blank}`, or
+with a bare heading line whose attribute block carries a `title:` declaration.
+
+[source,text]
+----
+~~~~ {blank}
+Weigh a portion of about 100 g of milled rice.
+----
+
+=== Section attributes
+
+A section MAY carry AsciiDoc-style attributes on the lines preceding its
+heading.
+
+[cols="2,3",options="header"]
+|===
+| Attribute | Effect
+
+| `[[id]]`
+| anchors the section at `id`
+
+| `[appendix,obligation=normative]`
+| declares the section an annex and sets its obligation
+
+| `[%inline-header]`
+| declares the heading to run in with its content
+
+| `[bibliography]`
+| declares the section a bibliography
+
+| `[loweralpha]`, `[upperalpha]`, `[arabic]`, `[roman]`
+| sets the numbering style of the following list
+|===
+
+These attributes are carried from the AsciiDoc carrier, which CD 3 specifies.
+A conforming spoke SHALL read them and SHALL map them to the corresponding
+document model properties.
+
+A block attribute line is kept verbatim as the styling channel it is: the
+following block owns its interpretation. `[%inline-header]` is an exception in
+one respect, stated at <<limits>>.
+
+[[interpolation]]
+=== Interpolation
+
+An interpolation is a brace-delimited reference to a value.
+
+[source,text]
+----
+A list of all parts in the ISO { iso-standard.meta.identifier.docnumber }
+series can be found on the ISO website.
+----
+
+The reference is a dotted path resolved against the document's declared values.
+A conforming spoke SHALL resolve a path by walking it against the metadata and
+configuration in scope. A path beginning with `this.` is resolved against the
+current document; a path beginning with a module name is resolved against that
+module's declared values.
+
+An interpolation MAY carry a filter, written as a call appended to the final
+segment.
+
+[source,text]
+----
+({ iso-standard.meta.shortref.skip(:edition) })
+----
+
+A filter takes zero or more arguments. A colon-prefixed bare word is a symbol
+argument. A conforming spoke SHALL resolve a filter it knows and SHALL preserve
+an interpolation whose filter it does not know, with the path and the filter
+intact, rather than emitting nothing.
+
+The spoke carries an interpolation as a typed span whose element attribute
+records the path, which is what lets the path and the filter survive the hub
+whether or not a later stage can resolve them.
+
+[[module-functions]]
+=== Module functions
+
+A module may declare functions. A function call is a module name, a function
+name, and a parenthesized argument list.
+
+[source,text]
+----
+iso-standard.normref.boilerplate(only: below)
+iso-standard.terms_and_defs.boilerplate(below)
+----
+
+Arguments are named: `name: value`. A single bare-word argument in a call of
+one argument MAY be written without a name, in which case it is the value of the
+function's declared first parameter.
+
+A function call is a declaration that produces content: the function returns the
+module's boilerplate or a resolved value. A conforming spoke SHALL resolve a
+function from the module's declaration and SHALL preserve a call it cannot
+resolve, with the module name, the function name and the arguments intact.
+
+A call MAY take a brace body, and the corpus closes an argument list both with
+`)` and with `}`; both are read, and the spelling is captured so that the call
+returns the way it was written.
+
+=== Value constructors
+
+A value constructor builds a value from named fields. The bibliography group is
+the worked case.
+
+[source,text]
+----
+bibgroup.new(:normative) {
+  iso712 = bib.iso(code: 712)
+  iso6646 = bib.iso(code: 6646)
+  iso16634 = bib.iso(code: 16634, stage: dis, parts: all)
+}
+
+{ norm_refs.as_list }
+----
+
+Three constructs appear here, and all three are normative.
+
+`bibgroup.new(:normative)` is a constructor taking a symbol argument and a brace
+body; it declares a named group.
+
+`iso712 = bib.iso(code: 712)` is a binding: a name, an equals sign, and a
+constructor call. The binding makes the value referable by that name for the rest
+of the document, which is what allows `\<<iso712>>` to resolve later.
+
+`bib.iso(code: 712, stage: dis, parts: all)` is a namespaced constructor with
+named arguments.
+
+[[argument-style]]
+=== Argument style
+
+Two argument styles appear in the language, and their distribution is not
+arbitrary.
+
+[cols="2,2,2",options="header"]
+|===
+| Style | Used for | Example
+
+| `name: value`
+| function calls, annotations, constructors
+| `review(name: ISO)`, `bib.iso(code: 712)`
+
+| `name = value`
+| field assignment inside a brace or parenthesis body
+| `term = paddy`, `street = Fictitious`
+|===
+
+A conforming spoke SHALL read both styles and SHALL accept either in either
+position, because the corpus uses them inconsistently and a document that mixes
+them is conforming. The distinction this document specifies is the /preferred/
+form for each position, not a requirement.
+
+[[boilerplate-inclusion]]
+=== Boilerplate inclusion
+
+A single angle-bracket reference includes a module's boilerplate for a region.
+
+[source,text]
+----
+<iso-standard.foreword.boilerplate>
+----
+
+This is distinct from a cross-reference, which uses double angle brackets. The
+single-bracket form asserts that the region's declared boilerplate is included
+at this position; the double-bracket form refers to a target.
+
+The distinction is lexical and not contextual: an insertion's target is a
+/qualified/ name, containing at least one dot, while the short cross-reference
+form's target is a bare name. `<iso-standard.foreword.boilerplate>` is an
+insertion and `<hdk>` is a cross-reference, and a conforming spoke SHALL tell
+them apart without consulting a registry.
+
+=== Review annotations
+
+A review annotation is a named annotation with arguments and a body.
+
+[source,text]
+----
+review(
+  name: ISO
+  date: 20170101
+  from: this.foreword
+  to: this.foreword
+) {
+A Foreword shall appear in each document. The generic text is shown here.
+}
+----
+
+The annotation type is the name before the parenthesis — here `review`. The
+arguments are named and are metadata of the annotation: who, when, and the range
+the annotation applies to. The body is the annotation's content.
+
+A review annotation is an assertion /about/ the document, not content /of/ it. A
+conforming spoke SHALL map it to an annotation node carrying the arguments as
+properties, and SHALL NOT splice the body into the document's content flow, and
+SHALL NOT discard it.
+
+The spoke maps it onto the annotation node the canonical model already has, with
+the annotation type and label read back off that node. It does not invent a
+second annotation node for the format.
+
+The annotation type is itself a type value drawn from a vocabulary, and a
+conforming spoke SHALL resolve it by vocabulary rather than by a fixed list.
+
+[[terms]]
+=== Terms
+
+A term is declared in one of two forms.
+
+The structured form is a constructor with named fields.
+
+[source,text]
+----
+iso-standard.term (
+  term = paddy
+  alt = [paddy rice, rough rice]
+  definition = rice retaining its husk after threshing
+  source {
+    document = iso7301.section(3.1)
+  }
+)
+----
+
+The fields are the module's term schema. A conforming spoke SHALL read a field
+the module declares, and SHALL retain a field it does not.
+
+The lightweight form declares a term as a section with a term heading and
+field lines.
+
+[source,text]
+----
+~~~ HDK
+r: hdk
+alt: heat-damaged kernel
+def: kernel, whole or broken, which has changed its normal colour as a result
+of heating
+
+NOTE: This category includes whole or broken kernels that are yellow due to
+alteration.
+
+~~~ extraneous matter
+alt: EM
+domain: rice
+def: organic and inorganic components other than whole or broken kernels
+
+example: Foreign seeds, husks, bran, sand, dust.
+----
+
+[cols="1,3",options="header"]
+|===
+| Field | Meaning
+
+| `def:`
+| the definition
+
+| `alt:`
+| an admitted alternative term; a comma-separated list where there are several
+
+| `domain:`
+| the domain to which the term is scoped
+
+| `example:`
+| an example of the term in use
+
+| `r:`
+| the reverse reference — the short identifier by which the term may be
+  referenced in the short cross-reference form
+|===
+
+The two forms are equivalent in what they assert. A conforming spoke SHALL
+produce the same term node from either, which is the same equivalence CD 2
+specifies for `[conformance_test]` and `[requirement,type=conformance_test]`.
+
+Because they are equivalent, the spoke writes one of them back. Which one, and
+why, is stated at <<limits>>.
+
+=== Cross-references
+
+A cross-reference is double angle brackets around a target, optionally with a
+locality.
+
+[source,text]
+----
+<<paddy>>
+<<AnnexA>>
+<<iso20483,section 3.1>>
+<<iso8351-1,clause 9>>
+----
+
+The locality is separated from the target by a comma and runs to the closing
+bracket. It names a position within the target: a clause, a section, a table, a
+figure.
+
+The short form is single angle brackets around a bare target.
+
+[source,text]
+----
+excluding _HDK_ (<hdk>)
+----
+
+A conforming spoke SHALL resolve the short form only against a target declared
+with a reverse reference (`r:`), and SHALL read a single-bracket reference whose
+target is a qualified name as a boilerplate inclusion, per
+<<boilerplate-inclusion>>.
+
+The two cross-reference spellings are one meaning with two writings, and a
+conforming spoke SHALL put each back the way it was written: the capture records
+which spelling matched, so a document using both round-trips with both.
+
+=== Prose layer
+
+The prose layer is the AsciiDoc prose layer, which CD 3 specifies. The following
+are read: paragraphs; unordered and ordered lists with their numbering styles;
+emphasis and strong; superscript and subscript; passthroughs; inline and block
+mathematics; inline and block images with captions; tables with column
+specifications, header and footer rows, and row and column spans; footnotes and
+footnote references; definition-list items; comments; quotations with citation
+attributes; admonitions; and bibliography entries of the anchored list form.
+
+[source,text]
+----
+[[table1]]
+[cols="<,^,^,^,^",options="header,footer",headerrows=2]
+.Maximum permissible mass fraction of defects
+|===
+.2+|Defect 4+^| Maximum permissible mass fraction of defects in husked rice
+| Extraneous matter: organic | 1,0 | 0,5 | 1,0 | 0,5
+|===
+
+[quote, ISO, "iso7301,section 1"]
+_____
+This International Standard gives the minimum specifications for rice.
+_____
+
+* [[[iso3696,ISO 3696]]], _Water for analytical laboratory use_
+----
+
+A conforming Selagraph spoke SHALL read the prose layer by delegating to the
+construct set of CD 3, and SHALL NOT re-specify those constructs. The prose layer
+is not a second syntax: it is the same carrier, and a construct that CD 3
+specifies is read here as CD 3 reads it.
+
+The prose layer is read from the same grammar, not borrowed from the AsciiDoc
+grammar. A table's delimiter character is captured as state so the same rule
+reads every legal delimiter; a delimited block's fence is captured as state so
+`++++` bodies may contain `++`; and a macro form precedes the emphasis form in
+the inline rule, so `stem:[t_90]` is never read as italic `_90`.
+
+=== Comments and assignments
+
+A line beginning with `//` is a comment. An assignment of the form
+`this.<name> = <value>` inside a section body sets a document property for that
+scope.
+
+[source,text]
+----
+// all terms and defs references are dated
+iso.source: iso6646, section 3.1
+
+this.secnum = nil
+----
+
+Here `this.secnum = nil` suppresses section numbering for the remainder of the
+scope. An assignment is a declaration and produces no content.
+
+An attribute line and a document attribute are distinct forms and are both read:
+`key: value` at the start of a line is an attribute, and `:key: value` is the
+AsciiDoc-inherited document attribute.
+
+[[module-system]]
+== The module system
+
+=== What a module declares
+
+A module is a named unit that declares four things.
+
+[cols="2,3",options="header"]
+|===
+| Declaration | Content
+
+| vocabulary
+| the type values the module makes available, and the kind and subkind structure
+  behind them
+
+| metadata schema
+| the fields a `<module>.meta` block may carry
+
+| configuration options
+| the keys a `<module> { … }` block accepts, with their defaults
+
+| functions
+| the functions the module exposes, with their parameters
+|===
+
+A module's declarations may be written in Selagraph itself. A vocabulary
+authored in the language is a Selagraph document; <<model-authoring>> specifies
+the constructs by which a module declares its types, its metadata vocabulary and
+its function signatures.
+
+=== How a type value resolves
+
+A type value resolves by segments. The first segment names the module; the
+remaining segments walk the module's declared vocabulary.
+
+A conforming spoke SHALL resolve a type value by loading the named module's
+vocabulary and walking it. It SHALL NOT resolve a type value by comparing the
+string against a table inside the parser, because the existence of that table is
+what would make a new type a code change.
+
+=== Extension by declaring a module
+
+A third party extends the syntax by declaring a module. The new module declares
+a vocabulary of type values, a metadata schema, a set of options and a set of
+functions. A document that imports the module may use its type values, its
+metadata fields and its functions.
+
+No part of that extension is a change to the grammar. The grammar specifies the
+form of `use`, of a configuration block, of a metadata block, of a `type:` line,
+and of a function call; it does not specify any module's content. This is the
+property CD 2 requires, stated as a property of the syntax rather than as a
+conformance test on the implementation. The module itself may be written in
+Selagraph; <<model-authoring>> specifies how.
+
+=== What the syntax does not do
+
+The syntax does not define what a type value /means/. Declaring that a section is
+an `iso-standard.section.scope` asserts the type; it does not tell a processor
+what a scope section contains. The semantics belong to the module and to
+whatever consumer acts on the type.
+
+This is deliberate, and it is the same division CD 2 draws: the requirement is
+that the type and the content survive, so that a processor that does know the
+type can act on them downstream.
+
+[[model-authoring]]
+== Model authoring
+
+A vocabulary is a Selagraph document. A module can be declared in the same
+syntax it types documents in, and no schema file outside the language is
+required: the same parser that reads a document reads the module that types it.
+
+[source,text]
+----
+module iso-standard {
+  type clause extends section { requires: title, allows: [paragraph, list] }
+  meta identifier { docnumber: string, edition: integer }
+  fn boilerplate(only: below|above) -> block
+}
+----
+
+A `module` declaration names the module before its brace and declares its
+vocabulary, its metadata vocabulary and its function signatures.
+
+[cols="2,3",options="header"]
+|===
+| Declaration | Meaning
+
+| `type <name> [extends <name>] { … }`
+| a semantic type, with slots, permitted content and inheritance
+
+| `meta <group> { field: primitive, … }`
+| a metadata vocabulary: a named group of fields, each with a primitive type
+
+| `fn <name>(<params>) -> <result>`
+| a function signature: the name, the parameters and the result
+|===
+
+A module declared this way is imported with the `use` construct of
+<<constructs>> and its types are usable in `type:` values, exactly as a module
+loaded from anywhere else: `use iso-standard` makes the types declared above
+resolvable with no schema file outside the language.
+
+Because the module is a document, adding semantics is writing a module in the
+same syntax — reviewable, diffable, and machine-readable by the same parser. No
+part of the extension is a change to the grammar. This is CD 2's requirement
+that a new semantic type is data and not a parser change, made native.
+
+=== Types and inheritance
+
+`type <name> [extends <name>] { … }` declares a semantic type.
+
+`requires:` names the slots a node of the type requires. `allows:` lists the
+content types the type permits, as a bracketed list. `title:` is `optional`,
+`required` or `none`, and states whether a node of the type carries a title.
+
+The optional `extends <name>` names the parent type: the type inherits the
+parent's slots, its permitted content and its title rule, and adds its own. A
+type without `extends` is a root type. Inheritance is transitive, and where a
+type and its parent state the same thing, the type's own declaration governs.
+
+A parent type is resolved among the types in scope: a type declared in the same
+module, a type of an imported module named by its qualified name, or a built-in
+construct role of the document model.
+
+The role of a declared type is resolved through its inheritance chain: the role
+is the built-in construct role — `section`, `block` or `inline` — at the root
+of the chain. A node typed by a declared type is a node of that role, carrying
+the declared type as its type value.
+
+A parent name that names no type in scope SHALL be carried intact with the
+declaring type. The unresolved parent is reported as a diagnostic, and the type
+resolves with its own declaration alone.
+
+=== Metadata vocabularies
+
+`meta <group> { field: primitive, … }` declares a metadata vocabulary: a named
+group and the fields it carries, each with its primitive type — `string`,
+`integer`, `boolean` or `date`.
+
+The metadata block `<module>.meta { … }` of <<constructs>> is read against the
+declared vocabulary: a field the vocabulary declares is a typed field of the
+metadata node, and a field it does not declare is retained rather than
+discarded. A module declared in Selagraph accordingly states the schema its own
+metadata block is read against, and a validation subsystem can be driven from
+the same declaration.
+
+=== Function signatures
+
+`fn <name>(<params>) -> <result>` declares a function signature: the function's
+name, its parameters and its result type.
+
+A parameter is named. Its type is an enumerated set of permitted values, written
+as the alternatives separated by `|`; `only: below|above` declares a parameter
+`only` whose value is `below` or `above`. The result is a type name from the
+module's vocabulary or a primitive type. The signature declares what the module
+function call of <<module-functions>> resolves.
+
+A call whose arguments do not match the declared signature SHALL be preserved
+with its arguments intact and reported as a diagnostic; it SHALL NOT be
+silently resolved to nothing.
+
+=== Import and resolution
+
+A module declared in Selagraph is imported by `use`, exactly as any other
+module: a conforming spoke SHALL load it by name and SHALL resolve the type
+values drawn from it against its declared types, and SHALL NOT enumerate its
+types in the parser.
+
+A type value whose module segment names a declared module resolves against that
+module's vocabulary; the segments after the module name walk the declared types.
+A type value whose name matches no declared type is an unknown type: the spoke
+SHALL preserve it together with its name and the construct's content, as CD 2
+requires, and SHALL NOT discard it or degrade the construct to another type.
+
+[[modes]]
+== Modes
+
+A document is either a markup document or an interpretive document, and the
+document states which. The mode is a preamble directive.
+
+[source,text]
+----
+`preamble
+mode: interpretive
+----
+
+The directive is `mode: markup` or `mode: interpretive`. It SHALL appear in the
+preamble, before the first content construct, and the mode SHALL be read before
+the document is read. The mode is stated by the document, so a reader can tell
+from the first lines whether a document computes anything.
+
+The default is `markup`. A document with no `mode:` directive is a markup
+document, so every document written before this edition remains valid and inert.
+
+In markup mode the document is plain markup: `{`, `(` and the tilde sigils are
+literal text, and nothing evaluates. The declarative constructs of
+<<constructs>>, <<module-system>> and <<model-authoring>> are read as
+declarations in either mode; but in markup mode no expression evaluates, no
+rule fires and no assertion is checked. A brace-delimited span is an
+interpolation carried with its path, a parenthesized form is an annotation or a
+term, and a tilde heading is a heading.
+
+In interpretive mode the constructs of <<evaluation>> to <<purity>> are live: a
+brace-delimited span is a real expression that evaluates, a rule declares and
+splices a product, and an assertion is evaluated and reported.
+
+The mode is a property of the document and is stated by the document. A module
+cannot change the mode of a document that imports it. When a module is itself
+evaluated as a document, the module's own mode governs; when it is loaded as a
+module into another document, the loading document's mode governs.
+
+A `mode:` value the spoke does not recognize SHALL be preserved with its value,
+SHALL be reported as a diagnostic, and SHALL NOT enable interpretation. A
+conforming spoke SHALL NOT evaluate a document in markup mode.
+
+[[evaluation]]
+== Evaluation
+
+In interpretive mode a brace-delimited span is an expression, and an expression
+evaluates.
+
+[source,text]
+----
+{ this.title }
+{ sections[type ~= "*.clause"] }
+----
+
+An expression is a path of steps joined by dots. The first step resolves against
+the axes of the context stack of <<contexts>>; each following step resolves
+against the result of the step before it. The axes are six.
+
+[cols="2,3",options="header"]
+|===
+| Axis | Meaning
+
+| `this`
+| the current node — the node of the innermost context
+
+| `parent`
+| the node of the enclosing context
+
+| `root`
+| the root of the document tree
+
+| `doc`
+| the document as a whole
+
+| `modules`
+| the modules the document has loaded
+
+| `types`
+| the types the loaded modules declare
+|===
+
+A step MAY carry a predicate in square brackets, which filters the result of the
+step: `sections[type ~= "*.clause"]` selects the sections whose type matches the
+pattern `*.clause`. The operator `~=` matches a type value against a pattern in
+which `*` matches a run of segments; `=` matches equality. A predicate MAY
+compare a path against a literal or against another path.
+
+An expression evaluates to one of three kinds of result: a node, a list, or a
+scalar. The result algebra is closed: a path over nodes yields nodes, a
+predicate yields a list, and a scalar operation yields a scalar. An expression
+is not limited to producing text, and where a result is spliced into content a
+node splices as node content and a scalar splices as text.
+
+An expression that does not resolve SHALL evaluate to an empty result and emit
+a diagnostic naming the expression and the step that did not resolve. It SHALL
+NOT be silent, and it SHALL NOT lose the source: the expression is carried with
+its source spelling, so a document round-trips whether or not its expression
+resolves.
+
+[[contexts]]
+== Contexts
+
+An expression evaluates in a context. The context is an explicit, immutable
+stack of frames, ordered document → module → section → block → annotation.
+
+The stack is immutable: evaluation SHALL NOT modify the context of an enclosing
+construct. A nested expression is evaluated against a stack that extends the
+enclosing stack; it never replaces it.
+
+A frame is present where the document has one. The document frame is the base; a
+module frame is pushed for each module scope a construct is evaluated within; a
+section frame for each enclosing section; a block frame for each enclosing
+block; and an annotation frame for the annotation being evaluated. The stack is
+the chain of enclosing frames, the innermost last.
+
+`this` is the current node, the node of the innermost frame. `parent` is the
+node of the frame below it, `root` the document's root, and `doc` the document.
+`modules` and `types` are the axes over the loaded modules and the declared
+types.
+
+Name resolution is lexical: a name is looked up from the innermost module scope
+outward, and never dynamically. An inner binding shadows an outer one; a name no
+enclosing scope binds does not resolve, and the expression follows the
+unresolved rule of <<evaluation>>. A name SHALL NOT resolve through the
+document's runtime state or through a sibling construct: only the lexical chain
+binds.
+
+[[introspection]]
+== Introspection
+
+A document can query its own model. Introspection is a fixed set of typed
+queries, each with a return kind in the result algebra of <<evaluation>>.
+
+[cols="2,1,3",options="header"]
+|===
+| Query | Return kind | Meaning
+
+| `types.available`
+| list
+| the types the loaded modules declare, each with its module, its parent type
+  and its slots
+
+| `modules.loaded`
+| list
+| the modules the document has loaded with `use`
+
+| `this.path`
+| scalar
+| the path of the current node in the document tree
+
+| `this.type`
+| scalar
+| the type value of the current node
+
+| `model.describe(<type>)`
+| node
+| the description of a declared type: its slots, its permitted content, its
+  title rule and its ancestor chain
+|===
+
+A query SHALL be resolved against the model the evaluation is of, and SHALL NOT
+consult anything outside the document, its modules and its options. A query
+naming a type no loaded module declares follows the unresolved rule of
+<<evaluation>>: an empty result and a diagnostic.
+
+Introspection is what lets a document generate its own index, check its own
+structure, or emit its own schema: a document computes its derived content from
+its own model and not from a copy of it.
+
+[[rules]]
+== Rules and derivation
+
+A rule declares a match over the document and a product.
+
+[source,text]
+----
+rule toc {
+  for s in sections where type ~= "*.clause" { entry(s.title, s.id) }
+}
+----
+
+A rule has a name, a match and a product. In the example the match
+`for s in sections where type ~= "*.clause"` binds the name `s` to each section
+whose type matches the pattern, and the product `entry(s.title, s.id)` is
+produced for each binding. The match binds over the document's nodes by the
+path language of <<evaluation>>, and the bound name is in scope in the product.
+
+The product is spliced as if authored. The spliced content is ordinary content
+of the derived document: it is carried exactly as the document would carry it
+had the product been written by hand. A derived document therefore round-trips
+to the same model — the program and its output are the same document. The
+product is spliced at the rule's position in the document.
+
+Where rules produce content, declaration order applies: products are spliced in
+the order the rules are declared, and within a rule in the order the match
+binds. A rule that matches nothing produces nothing; an empty match is a result
+and not a diagnostic.
+
+Derivation is the evaluation of a document's rules, and its result is the
+derived document.
+
+Recursion is permitted with an explicit depth bound. A rule MAY declare a depth
+bound as `depth: <n>` in its declaration, where `n` is a positive integer;
+evaluation SHALL stop at the bound, and reaching the bound SHALL emit a
+diagnostic naming the rule rather than loop without bound. A rule that declares
+no depth bound SHALL be evaluated as non-recursive: a product that would match
+the rule again is produced once and not re-derived.
+
+[source,text]
+----
+rule toc depth: 3 {
+  for s in sections where type ~= "*.clause" { entry(s.title, s.id) }
+}
+----
+
+[[assertions]]
+== Executable conformance
+
+An assertion states a property of the document.
+
+[source,text]
+----
+assert count(sections[type ~= "*.clause"]) > 0
+----
+
+`assert` takes an expression of the language of <<evaluation>> and states that
+the expression holds of the document. In interpretive mode the implementation
+evaluates the assertion against the document's model and reports a failure
+naming the assertion: the report carries the assertion's source text and its
+position. A failure SHALL be reported; it SHALL NOT be silenced.
+
+An assertion whose expression does not resolve SHALL fail with the diagnostic of
+<<evaluation>>, naming the assertion, rather than pass on an empty result.
+
+A document's assertions are evaluated after its rules have derived their
+content, against the derived model, so a document can assert a property of its
+own derived structure. An assertion is a declaration: it produces no content and
+is not spliced into the document.
+
+A specification that asserts its own properties — a count that must be non-zero,
+a term that must have a definition — is a document a processor can check for
+conformance. No other Ceradoc spoke can state a property of itself.
+
+[[purity]]
+== Purity and determinism
+
+Evaluation is a pure function of `(document, modules, options) -> model`.
+
+Three consequences are normative. Evaluation SHALL NOT perform I/O: it does not
+read a file, a network resource or an environment variable, and the document,
+the modules and the options are the whole of its input. Evaluation SHALL NOT
+consult the clock: a date in a result is a declared value or an option, not the
+time of the run. Evaluation SHALL NOT use randomness: the same input produces
+the same result on every run and in every runtime.
+
+Purity is what makes a derived model cacheable: one document, one set of
+modules and one set of options have one answer, so the answer can be cached,
+reused and computed incrementally. Purity is also what makes evaluation safe
+under Ractors: module tables are frozen and shared, and each Ractor owns its
+evaluation context, so two concurrent evaluations share nothing they could
+mutate. CD 8 specifies the runtime division this depends on.
+
+No evaluation SHALL mutate the source it evaluates: a rule splices its product
+into the derived model and never into its source, and an evaluation leaves the
+document, the modules and the options unchanged.
+
+== Semantic mapping
+
+[cols="2,2",options="header"]
+|===
+| Construct | Canonical node
+
+| `use <module>`
+| no node; a declared-vocabulary element attribute on the document
+
+| `<module> { … }`
+| no node; module configuration, flattened onto element attributes
+
+| `<module>.meta { … }`, `meta { … }`
+| document metadata, with the module's declared fields as dotted keys
+
+| `document { … }`
+| document settings
+
+| `~~ Title` with `type:`
+| section element, the declared type carried as a typed element attribute
+
+| `~~ { <module>.<region> }`
+| section element, title and type from the declared region
+
+| `<module>.<fn>(…)`
+| passthrough block carrying the call's source spelling
+
+| `review(…) { … }`
+| annotation block, arguments as element attributes, body as content
+
+| `<module>.term ( … )`, `~~~ Term` with field lines
+| term node with definition, alternatives, domain, examples and source
+
+| `\<<target>>`, `\<<target,locality>>`, `<target>`
+| cross-reference element with target and locality
+
+| `{ path }`
+| span element, the path carried as a typed element attribute
+
+| `{ path.filter(…) }`
+| span element, path and filter carried as a typed element attribute
+
+| `<module>.<region>.boilerplate`
+| passthrough block carrying the insertion's source spelling
+
+| `mode: <mode>`
+| no node; a mode element attribute on the document
+
+| `module <name> { … }`
+| module declaration node carrying the module's name, types, metadata groups
+  and function signatures
+
+| `{ <expression> }` in interpretive mode
+| span element, the expression's source carried as a typed element attribute
+
+| `rule <name> { … }`
+| rule node carrying the match and the product
+
+| `assert <expression>`
+| assertion node carrying the assertion's expression
+
+| prose constructs
+| the nodes CD 3 specifies for them
+|===
+
+A construct with no canonical equivalent — a method call, an assignment, an
+insertion — is passed through with its own spelling and read back through the
+parser on the way out. The spoke does not invent a format-specific discriminator
+string and compare it later, because a discriminator compared by a transformer
+is a dispatch branch, and a dispatch branch per construct is what CD 2 forbids.
+
+[[normalizations]]
+== Normalizations
+
+A canonical round-trip normalizes four things. None of them is a loss of
+meaning; each is a change of spelling, and each is stated here rather than left
+to be discovered.
+
+Metadata nesting is normalized to the nested-key form.:: The spoke flattens a
+metadata block's entry tree into dotted keys on the way into the hub, and groups
+those keys back into named blocks and a nested entry tree on the way out. A
+block written with the indentation form therefore returns in the nested-key
+form. The entry tree is preserved; the layout is not.
+
+Paragraphs reflow.:: A paragraph is carried as inline content and written back
+from that content, so a hard-wrapped source paragraph returns rewrapped. The
+words and the inline constructs survive; the line breaks of the source do not.
+
+A constructor-form term returns in field form.:: The two term spellings are
+equivalent, per <<terms>>, and the spoke writes the lightweight `~~~` field form
+rather than the constructor. A document whose reference file declares three
+terms as constructors therefore returns with three more headings than it had.
+The term, its fields and its definition are preserved; the spelling is not.
+
+Derived content is normalized to authored content.:: The product of a rule is
+spliced as if authored, per <<rules>>, so a derived document carries the
+product as ordinary content: the canonical model records the content and not
+its provenance, and a derived document round-trips to the same model.
+
+[[limits]]
+== Limits of the implementation
+
+The limits of the implementation are stated so that no reader discovers them
+from a silent failure. They are limits of the implementation and not decisions
+of the syntax, and this document remains normative where the two differ. The
+first three are limits of what a round-trip preserves; the fourth is a limit of
+which lane the spoke parses through; the fifth is the distance between this
+edition and the released implementation.
+
+Metadata nesting is normalized, per <<normalizations>>.:: A consumer that needs
+the source layout of a metadata block, as opposed to its entry tree, does not
+get it from a round-trip.
+
+A constructor-form term returns in field form, per <<normalizations>>.:: The
+constructor spelling is not recovered on the way out, so a round-trip is not
+byte-identical for a document that uses it.
+
+`[%inline-header]` is carried but its run-in behaviour is not applied.:: The
+attribute line is read, kept verbatim and written back, because a block
+attribute line is the AsciiDoc-inherited styling channel and the following block
+owns its interpretation. No stage of the spoke merges such a heading into its
+content, so the assertion the document made survives the round-trip while the
+behaviour it asks for is left to a consumer that acts on it.
+
+The spoke also does not parse through the engine's declarative bindings lane. Its
+artifact carries no `model_bindings` table, because producing one means
+re-expressing the spoke's tree and inline builders as binding rules whose `via:`
+hooks do not yet exist in the engine; the gap is tracked as ceradoc-rs#30. The
+spoke therefore parses through the Parsanol PARG artifact lane, and CD 8
+specifies what follows from that.
+
+The constructs of <<modes>> to <<purity>> are specified in this edition;
+implementation in progress, tracked in ceradoc-ruby#630.:: The released spoke
+realizes the declarative constructs of <<constructs>> and <<module-system>>
+only. None of the constructs of <<modes>> to <<purity>> is implemented: the
+mode directive, the model-authoring declarations of `module`, `type`, `meta`
+and `fn`, evaluation, contexts, introspection, rules and derivation, `assert`
+and the purity guarantee are all specified in this edition and landing in
+ceradoc-ruby#630. A document that uses them is not evaluated by the released
+spoke: nothing in it computes.
+
+== Conformance
+
+=== Required of every implementation
+
+. The spoke SHALL parse every construct of <<constructs>>.
+. The spoke SHALL resolve a type value against the module vocabularies in
+  scope, and SHALL NOT enumerate permitted type values in the parser.
+. The spoke SHALL load a module by name and SHALL accept a module it has not
+  previously seen.
+. The spoke SHALL read a `<module>.meta` block into typed document metadata
+  whose fields are the module's declared fields, and SHALL retain an undeclared
+  field.
+. The spoke SHALL read both argument styles of <<argument-style>>.
+. The spoke SHALL map a review annotation to an annotation node and SHALL NOT
+  splice its body into the content flow.
+. The spoke SHALL produce the same term node from the structured and the
+  lightweight term forms.
+. The spoke SHALL distinguish a single-angle-bracket boilerplate inclusion from
+  a double-angle-bracket cross-reference.
+. The spoke SHALL read the prose layer as CD 3 reads it.
+. The spoke SHALL preserve a construct, type value, function or filter it cannot
+  resolve, with its name and content intact.
+. The spoke SHALL parse and round-trip every construct specified in <<modes>>
+  to <<purity>>.
+. The spoke SHALL evaluate a document in interpretive mode, and SHALL NOT
+  evaluate a document in markup mode.
+. The spoke SHALL evaluate an expression to the result algebra of
+  <<evaluation>>, and SHALL emit a diagnostic for an expression that does not
+  resolve rather than discard it.
+. The spoke SHALL evaluate an expression against the context stack of
+  <<contexts>>, and SHALL resolve a name lexically and never dynamically.
+. The spoke SHALL answer the introspection queries of <<introspection>> with
+  the return kinds stated there.
+. The spoke SHALL splice a rule's product as if authored, in declaration order,
+  and SHALL stop a rule at its depth bound.
+. The spoke SHALL evaluate an `assert` and report a failure naming the
+  assertion.
+. The spoke SHALL evaluate a document as a pure function of the document, its
+  modules and its options.
+
+=== Recommended
+
+. The spoke SHOULD read at least four section depths.
+. The spoke SHOULD resolve a filter it knows and preserve one it does not.
+. The spoke SHOULD read an assignment of the form `this.<name> = <value>` as a
+  scoped document property.
+
+=== Permitted
+
+. The spoke MAY resolve a short-form cross-reference against a reverse reference
+  declared with `r:`.
+. The spoke MAY resolve an interpolation at parse time or defer resolution to a
+  later stage, provided the unresolved form is preserved.
+
+== Status of the implementation
+
+The declarative syntax is implemented and released. The implementation landed
+as ceradoc-ruby#614, which closed ceradoc-ruby#611, and it is in the `ceradoc`
+gem from 3.0.25. The spoke parses the reference document `rice.sel`, converts it
+to the canonical model and back, and round-trips every named construct of that
+document.
+
+The model-authoring and interpretive constructs this edition adds, <<modes>> to
+<<purity>>, are specified in this edition; implementation in progress, tracked
+in ceradoc-ruby#630. None of them is realized by a released implementation.
+<<limits>> states the distance.
+
+This document is normative for the implementation. Where the implementation does
+not realize a construct specified here, the implementation is incomplete; the
+specification is not thereby provisional.
