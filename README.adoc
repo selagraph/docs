@@ -1,0 +1,104 @@
+= Selagraph specifications
+
+image:https://github.com/selagraph/docs/workflows/generate/badge.svg["Build Status", link="https://github.com/selagraph/docs/actions?query=workflow%3Agenerate"]
+
+This document is available in its rendered forms here:
+
+* https://www.selagraph.org/docs/[Selagraph specifications]
+
+== Introduction
+
+This repository is the Selagraph documentation site. Its sources are AsciiDoc
+documents, compiled by the Metanorma toolchain into a published site:
+Metanorma's site generator assembles the individual specification documents into
+a single navigable collection, renders each in multiple formats, and GitHub
+Actions deploys the result to GitHub Pages.
+
+The site publishes the official specifications for Selagraph, a model-authoring
+language in which the vocabulary that types documents is itself written: a
+module declares its semantic types, its metadata vocabulary and its function
+signatures in the same syntax that types documents in. Selagraph is a carrier
+syntax of the Ceradoc document transformation library; the Ceradoc
+specifications it builds on are published at
+link:https://www.ceradoc.org/docs/[www.ceradoc.org/docs/].
+
+The collection is named and organized as a numbered series, one directory per
+specification under `sources/`:
+
+Selagraph 1:: Selagraph syntax
+Selagraph 2:: Selagraph grammar reference
+
+Each specification is an independent document with its own clause numbering, so
+it can be cited on its own; the series is bound together by the collection
+manifest, which is what the site generator reads to build the collection index
+and the cross-document navigation.
+
+Selagraph 1 specifies the syntax: the constructs, the module system, model
+authoring, modes, evaluation, contexts, introspection, rules and derivation,
+executable conformance, purity, normalizations and limits. Selagraph 2 is the
+grammar reference: the PARG source, its two entry points, the rule layer and
+the sealed artifact the grammar compiles to.
+
+== Document structure
+
+`metanorma.yml`:: the collection manifest. It lists every source document in the
+collection and names the collection, and it is the file the site generator reads.
+
+`Gemfile`:: the Metanorma toolchain and the document flavor the collection is
+written against.
+
+`sources/`:: source files for Selagraph specifications in Metanorma format, one
+directory per specification.
+
+`sources/001/document.adoc`::: Selagraph 1: Selagraph syntax
+`sources/002/document.adoc`::: Selagraph 2: Selagraph grammar reference
+
+`.github/workflows/generate.yml`:: the site build and deployment workflow.
+
+`_site/`:: the generated site, produced by a build and not committed.
+
+== Building the documentation
+
+This repository uses Metanorma to build the documentation site.
+
+=== Installing build tools
+
+See https://www.metanorma.org/install/[metanorma.org/install] for detailed
+installation instructions.
+
+=== Building locally
+
+Install the dependencies, then generate the site:
+
+[source,sh]
+----
+bundle install
+bundle exec metanorma site generate
+----
+
+The generated site is written to `_site/`. Adding a specification to the
+collection means adding its source file to the `metanorma.yml` manifest as well
+as adding the source file itself; a document that is present but not listed in
+the manifest is not built into the site.
+
+=== Building with Docker
+
+If you prefer using Docker, run:
+
+[source,sh]
+----
+docker run -v "$(pwd)":/metanorma -w /metanorma -it metanorma/metanorma:latest metanorma site generate
+----
+
+== Generated formats
+
+The build process generates each specification in multiple formats:
+
+* HTML -- Web-friendly format with navigation
+* PDF -- Print-ready format
+* XML -- Machine-readable format
+* RXL -- Relaton XML bibliographic format
+
+== License
+
+Copyright Selagraph.
