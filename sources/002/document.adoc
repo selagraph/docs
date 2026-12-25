@@ -373,11 +373,12 @@ its own compiled grammar and an empty `bindings` list.
 The artifact is checked against its source, so a stale artifact fails rather
 than being used:
 
-* `rake grammar:check` loads the artifact and aborts when `fresh_against?` finds
-  it stale against the `.parg` source;
-* the Selagraph parse spec recompiles the source with
-  `Ceradoc::Native.compile_artifact` and fails when the committed artifact's
-  `semantics_hash` or `source_hash` differs.
+* `rake grammar:check` is the task that fails a stale artifact: it loads a
+  compiled artifact and aborts when `fresh_against?` finds it stale against its
+  `.parg` source;
+* for Selagraph, the parse spec makes the same check: it recompiles the source
+  with `Ceradoc::Native.compile_artifact` and fails when the committed
+  artifact's `semantics_hash` or `source_hash` differs.
 
 The check is what makes the seal meaningful: an artifact compiled from an
 earlier source, or edited by hand, is detected before it is shipped.
