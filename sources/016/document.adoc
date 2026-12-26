@@ -1,0 +1,482 @@
+= Selagraph 16: Security, provenance, and trust
+:docnumber: 16
+:edition: 1
+:revdate: 2026-12-26
+:copyright-year: 2026
+:language: en
+:title-main-en: Security, provenance, and trust
+:doctype: standard
+:status: working-draft
+:mn-document-class: ribose
+:mn-output-extensions: xml,html,pdf,rxl
+:local-cache-only:
+
+.Foreword
+This document is part of the Selagraph specifications series. It specifies
+the security layer of Selagraph: classification, protection, signed chain
+anchors, capabilities, policy, and the materialization views by which a
+protected document is projected.
+
+== Introduction
+
+A document may carry content of different classifications, may be protected
+so that only a holder of a capability can read it, and may carry a record of
+who signed it and when. The security layer of Selagraph is a model: its
+constructs are typed nodes of the model-text-graph, and its guarantees are
+those of the encryption and signature systems the model names.
+
+The concepts are the layered confidentiality and signed provenance of the
+Engyon protection model (EPT): classification scoping, protected and stored
+content, immutable content, chain anchors in a directed acyclic graph,
+capabilities, policy rules, key escrow and rotation, post-quantum algorithms
+and threshold signatures.
+
+Evaluation stays pure (Selagraph 7): keys are options of the evaluation and
+never read from a file or a device. The security layer decides what a
+materialization view contains; the projection writes it.
+
+=== Purpose and scope
+
+This document specifies:
+
+* the security model: classification scoping and effective classification;
+* protection: protected, stored and immutable content;
+* chain anchors and chain verification;
+* capabilities;
+* policy: trust roots, monotonic timestamps, rules and attribute predicates;
+* escrow, rotation and recovery;
+* the algorithms the model admits;
+* the materialization views: full, protected, sanitized;
+* the trust boundary of a pure evaluation;
+* wire interoperability with EPT.
+
+This document does not specify the cryptographic primitives themselves, the
+projection mechanism (Selagraph 11), or the validation diagnostics
+(Selagraph 17).
+
+=== Conformance
+
+A conforming security processor SHALL compute the effective classification of
+every node by the scoping rules of this document.
+
+A conforming security processor SHALL verify a chain anchor against its
+parents, its signer and its payload hash before accepting it.
+
+A conforming security processor SHALL NOT read a key from a file, a device or
+the network during evaluation; keys are options.
+
+[bibliography]
+== Normative references
+
+* [[[selagraph-4-the-model-layer,Selagraph 4]]] Selagraph 4, The model layer
+* [[[selagraph-7-evaluation-and-control,Selagraph 7]]] Selagraph 7, Evaluation and control
+* [[[selagraph-11-projections-and-output,Selagraph 11]]] Selagraph 11, Projections and output
+* [[[ept-the-engyon-protection-technology-mod,EPT]]] EPT, the Engyon Protection Technology model (RSD 12001)
+* [[[nist-fips-203-ml-kem-fips-204-ml-dsa-fip,NIST FIPS 203 (ML-KEM)]]] NIST FIPS 203 (ML-KEM), FIPS 204 (ML-DSA), FIPS 202 (SHA-3)
+* [[[rfc-9580-openpgp-rfc-9106-argon2-rfc-801,RFC 9580 (OpenPGP)]]] RFC 9580 (OpenPGP), RFC 9106 (Argon2), RFC 8018 (PBKDF2)
+* [[[nist-sp-800-38d-gcm-rfc-5297-siv-rfc-845,NIST SP 800-38D (GCM)]]] NIST SP 800-38D (GCM), RFC 5297 (SIV), RFC 8452 (AES-GCM-SIV)
+* [[[rfc-8785-json-canonicalization-scheme-rd,RFC 8785 (JSON Canonicalization Scheme)]]] RFC 8785 (JSON Canonicalization Scheme), RDFC-1.0
+
+== Terms and definitions
+
+=== classification
+a level assigned to content: public, internal, confidential, secret
+
+=== effective classification
+the classification a node has after the scoping rules are applied: its own
+level, or the highest level of its ancestors
+
+=== protected content
+content that is encrypted at rest and readable only with a capability
+
+=== stored content
+content held by its content address, a hash of its content
+
+=== immutable content
+content that no change may alter; `muted` content is immutable and produces
+no output
+
+=== chain anchor
+a signed record of a payload hash, its parents, its signer and its timestamp
+
+=== chain
+the directed acyclic graph of chain anchors
+
+=== capability
+a key or a right that enables an operation: viewer, reader, decryptor,
+signer, verifier
+
+=== policy
+the rules that state who may do what, under what condition and with what
+effect
+
+=== escrow
+a copy of a key held by a third party for recovery
+
+=== threshold
+a signature or a decryption that requires a number of shares to complete
+
+=== materialization view
+the form in which a protected document is projected: full, protected or
+sanitized
+
+== The security model
+
+=== Classification
+
+Content carries a classification. The levels are ordered:
+
+[source,text]
+----
+public ⊂ internal ⊂ confidential ⊂ secret
+----
+
+`PUBLIC ⊃ CONFIDENTIAL ⊃ SECRET` in the sense of containment: secret content
+is also confidential and also public; the higher the level, the narrower the
+audience.
+
+A node declares its classification:
+
+[source,text]
+----
+{
+type: clause
+classification: confidential
+
+…
+}
+----
+
+A document declares a classification scope: the default level of its content
+and the levels it uses.
+
+[source,text]
+----
+security {
+  classification: internal
+  levels: [public, internal, confidential, secret]
+}
+----
+
+=== Effective classification
+
+The effective classification of a node is the highest of:
+
+* its own classification;
+* the effective classification of its parent;
+* the default classification of its document's scope.
+
+A node may not lower the classification of its parent: a child of a
+confidential node is confidential even where it declares no level; a child
+that declares a lower level is reported as a diagnostic and takes the
+effective level of its parent.
+
+=== Scoping
+
+A classification scope applies to the subtree of the node that declares it.
+A scope does not apply outside its subtree; a second scope resets the default
+within it, subject to the rule that a scope may not lower the effective
+classification of its own container.
+
+== Protection
+
+=== Protected content
+
+Protected content is encrypted: it is unreadable without a decryptor
+capability. A node declares that it is protected:
+
+[source,text]
+----
+{
+type: clause
+security.protected {
+  recipients: [alice, bob]
+  algorithm: aes-256-gcm
+}
+…
+}
+----
+
+`security.protected`:: the node's content is encrypted.
+`recipients`:: the holders of a decryptor capability to whom the content key
+is wrapped.
+`algorithm`:: the cipher, one of the algorithms of this document.
+
+A protected node's content is not readable in the graph by a processor holding
+no decryptor capability: the processor sees a protected node whose content is
+the ciphertext; the plaintext is available only through the materialization
+view of a holder.
+
+=== Stored content
+
+Stored content is held by its content address: a hash of its content. The
+node names the address, and the content is retrieved by it:
+
+[source,text]
+----
+security.stored {
+  algorithm: sha3-256
+  address: "b94d27b9934d3e08…"
+}
+----
+
+Stored content is immutable: its address would change if its content changed.
+A content address that does not match the content retrieved is a diagnostic.
+
+=== Immutable and muted content
+
+Immutable content is content that no change may alter after it is authored.
+`muted` content is immutable content that produces no output: it is preserved
+in the graph and no projection emits it.
+
+[source,text]
+----
+{
+type: draft-note
+security.immutable:
+security.muted:
+…
+}
+----
+
+== Chain anchors
+
+A chain anchor records that a payload had a given hash at a given time, signed
+by a given signer:
+
+[source,text]
+----
+security.chain-anchor {
+  id: anchor-3
+  parents: [anchor-1, anchor-2]
+  signer: alice
+  timestamp: 2026-12-26T10:00:00Z
+  payload-hash: "sha3-256:…"
+  signature: "ml-dsa:…"
+}
+----
+
+`parents`:: the anchors that precede this one.
+`signer`:: the signer of the anchor.
+`timestamp`:: the time the anchor was made.
+`payload-hash`:: the hash of the payload.
+`signature`:: the signature over the anchor.
+
+The anchors form a directed acyclic graph — a *chain*: an anchor has zero or
+more parents and is verified only when all its parents verify.
+
+=== Verification
+
+`verify-chain(anchor)` verifies the chain ending at the anchor:
+
+* each anchor's signature verifies under its signer's key;
+* each anchor's payload hash equals the hash of its payload;
+* each parent verifies;
+* the timestamps are monotonic along a parent edge: a child's timestamp is
+  not earlier than its parent's;
+* the chain terminates at a trust root of the policy (below).
+
+A chain that fails verification is reported with the anchor at which it
+failed; an anchor that does not verify is not accepted.
+
+== Capabilities
+
+A capability is a key or a right that enables an operation. The capabilities
+are:
+
+`viewer`:: may read the document's structure and its unprotected content.
+
+`reader`:: may read protected content as plaintext.
+
+`decryptor`:: holds the key with which protected content is decrypted.
+
+`signer`:: may sign an anchor.
+
+`verifier`:: may verify a signature.
+
+A capability is a graph value: a node carries the capabilities it grants, and
+the capabilities granted to a holder are the union of those its keys and its
+group memberships grant. A capability implies no other: a reader of one
+protected node is not a reader of another.
+
+== Policy
+
+A policy states the rules of the document's security: the trust roots, the
+timestamps, the requirements on a part of the document, and the actions taken
+when a condition holds.
+
+[source,text]
+----
+security.policy {
+  trust-root: [alice, bob]
+  monotonic-timestamps: true
+
+  rule {
+    when: this.classification == "secret"
+    then: require: [reader: alice]
+  }
+
+  rule {
+    when: this.tag == "public"
+    then: allow: [viewer]
+  }
+}
+----
+
+`trust-root`:: the signers whose anchors are roots of trust.
+`monotonic-timestamps`:: whether a child's timestamp shall not be earlier than
+its parent's.
+`rule`:: a condition and an action. A rule is a `condition → action` pair: the
+condition is a boolean expression (Selagraph 6) over the node's attributes;
+the action requires, allows or denies a capability.
+`require`:: a requirement on a part of the document — per WORD (below) — that
+the named holders hold the named capability.
+
+A rule condition is an attribute predicate: it may read the node's type, its
+classification, its attributes and its ancestry.
+
+[source,text]
+----
+when: this.classification in ["confidential", "secret"]
+then: require: [decryptor: alice]
+----
+
+=== Per-WORD requirements
+
+A policy requirement is evaluated per *WORD* — the unit of content the
+protection model protects (a block, a run, a value). A requirement that names a
+capability on a WORD is met only when the holder is granted that capability for
+that WORD.
+
+== Escrow, rotation and recovery
+
+An escrow is a copy of a key held for recovery:
+
+[source,text]
+----
+security.escrow {
+  holder: "escrow@example.org"
+  key: "ml-kem:…"
+  algorithm: ml-kem-768
+}
+----
+
+A key escrowed under ML-KEM is recovered by its holder with the escrow
+holder's key. A key may be rotated: a new key for a recipient replaces the old
+and the content key is rewrapped to the new key; content protected under the
+old key remains readable by the holders of the old key until re-protected. A
+rotation declares its predecessor and its successor.
+
+OpenPGP recipients are a declaration of recipients whose keys are OpenPGP keys
+(RFC 9580): the content key is wrapped to each recipient's OpenPGP key.
+
+== Algorithms
+
+The model admits the following algorithms.
+
+[cols="1,2",options="header"]
+|===
+| Purpose | Algorithms
+
+| Content encryption | AES-256-GCM, AES-256-SIV, AES-256-GCM-SIV; deterministic variants where the model requires deterministic ciphertext
+| Hashing | SHA-3-256, SHA-3-512
+| Key derivation | Argon2id, Scrypt, PBKDF2
+| Signatures | ML-DSA (FIPS 204), composite signatures
+| Key encapsulation | ML-KEM (FIPS 203), composite KEM
+| Threshold | threshold signatures and threshold decryption (Confium)
+|===
+
+A deterministic cipher (AES-SIV, AES-GCM-SIV) is used where the same
+plaintext must produce the same ciphertext, so that a protected document
+canonicalizes and hashes to the same value across runs.
+
+A signature is ML-DSA, or a composite signature combining a classical and a
+post-quantum algorithm. A key encapsulation is ML-KEM, or a composite KEM. An
+algorithm not listed is a diagnostic naming the algorithm and its use.
+
+== Materialization views
+
+A protected document materializes in one of three views:
+
+`full`:: the document as authored: all content, protected and unprotected, in
+its authored form. A view available only to a holder of the capabilities the
+document requires.
+
+`protected`:: all content with protected content still encrypted: the content
+a viewer without a decryptor capability may see.
+
+`sanitized`:: all unprotected content, with protected content removed: the
+view for a projection that may not carry protected material at all, such as an
+index or a search excerpt.
+
+[source,text]
+----
+materialize(document, view: "sanitized")
+----
+
+A view is a projection option (Selagraph 11); a projection that names no view
+of a protected document does not silently produce protected content.
+
+== Trust boundary
+
+Evaluation is pure (Selagraph 7): it does not read a key file, a device, a
+network or the clock. Keys and capabilities are options of the evaluation:
+
+[source,text]
+----
+evaluate(document, modules, inputs: {
+  capabilities: [reader: alice],
+  keys: [alice: "…"]
+}, options: { view: "full" })
+----
+
+A processor that cannot verify a chain anchor reports the failure; it does not
+require the network. Verification is the work of the keys supplied as options,
+and a processor with no verifier capability performs no verification.
+
+== EPT wire interoperability
+
+A document's security model materializes to the Engyon Protection Technology
+wire form (EPT, RSD 12001): its directives, its WORD units, its chain anchors
+and its content-addressed store. The mapping from the security model's classes
+to the EPT wire structure is declared by the security model; the materialization
+is a projection (Selagraph 11).
+
+== Conformance
+
+A conforming security processor SHALL compute the effective classification of
+a node from its own level, its ancestors and its scope, and SHALL report a
+child that attempts to lower its parent's classification.
+
+A conforming security processor SHALL read protected, stored and immutable
+content, and SHALL verify a content address against the content it retrieves.
+
+A conforming security processor SHALL verify a chain anchor against its
+parents, its signer, its payload hash and the monotonic timestamps, and SHALL
+report a failed verification at the failing anchor.
+
+A conforming security processor SHALL read capabilities and policy rules and
+SHALL require a boolean condition for a rule.
+
+A conforming security processor SHALL admit the algorithms of this document and
+SHALL report another algorithm as a diagnostic.
+
+A conforming security processor SHALL produce the full, protected and
+sanitized materialization views, and SHALL NOT read any key except as an
+evaluation option.
+
+A conforming security processor SHALL materialize the security model to EPT on
+request.
+
+[bibliography]
+== Bibliography
+
+* [[[ept-engyon-protection-technology-rsd-120,EPT]]] EPT, Engyon Protection Technology (RSD 12001)
+* [[[nist-fips-203-module-lattice-based-key-e,NIST FIPS 203]]] NIST FIPS 203, Module-Lattice-Based Key-Encapsulation Mechanism
+* [[[nist-fips-204-module-lattice-based-digit,NIST FIPS 204]]] NIST FIPS 204, Module-Lattice-Based Digital Signature Algorithm
+* [[[nist-fips-202-sha-3-standard,NIST FIPS 202]]] NIST FIPS 202, SHA-3 Standard
+* [[[rfc-9580-openpgp,RFC 9580]]] RFC 9580, OpenPGP
+* [[[rfc-5297-synthetic-initialization-vector,RFC 5297]]] RFC 5297, Synthetic Initialization Vector
+* [[[rfc-8452-aes-gcm-siv,RFC 8452]]] RFC 8452, AES-GCM-SIV
+* [[[rfc-9106-argon2-memory-hard-function,RFC 9106]]] RFC 9106, Argon2 Memory-Hard Function
+* [[[rdfc-1-0-rdf-dataset-canonicalization,RDFC-1.0]]] RDFC-1.0, RDF Dataset Canonicalization

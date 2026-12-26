@@ -1,7 +1,7 @@
 # 21 — Visual semantics
 
 - **Series:** Selagraph 21
-- **Status:** todo
+- **Status:** drafted — `sources/021/document.adoc`
 - **Budget:** ~6,800 words
 - **Depends on:** 4
 

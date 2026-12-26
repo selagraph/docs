@@ -1,0 +1,15 @@
+# Build outputs of the Metanorma site
+_site/
+Gemfile.lock
+
+# Generated per-document artifacts
+*.asciidoc.log.txt
+*.diagnostics.json
+*.presentation.xml
+document.html
+document.xml
+document.pdf
+document.rxl
+document.docx
+document.xml.abort
+sources/*/relaton/

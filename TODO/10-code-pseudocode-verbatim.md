@@ -1,7 +1,7 @@
 # 10 — Code, pseudocode, and verbatim
 
 - **Series:** Selagraph 10
-- **Status:** todo
+- **Status:** drafted — `sources/010/document.adoc`
 - **Budget:** ~1,500 words
 - **Depends on:** 2
 

@@ -1,7 +1,7 @@
 # 23 — Annotation semantics
 
 - **Series:** Selagraph 23
-- **Status:** todo
+- **Status:** drafted — `sources/023/document.adoc`
 - **Budget:** ~2,500 words
 - **Depends on:** 4
 

@@ -1,7 +1,7 @@
 # 13 — Namespaces, IRIs, and the semantic graph
 
 - **Series:** Selagraph 13
-- **Status:** todo
+- **Status:** drafted — `sources/013/document.adoc`
 - **Budget:** ~2,500 words
 - **Depends on:** 4
 

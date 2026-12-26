@@ -1,7 +1,7 @@
 # 04 — The model layer
 
 - **Series:** Selagraph 4
-- **Status:** todo
+- **Status:** drafted — `sources/004/document.adoc`
 - **Budget:** ~10,000 words
 - **Depends on:** 1, 2
 

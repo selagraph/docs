@@ -1,0 +1,26 @@
+#!/usr/bin/env selagraph
+
+`preamble
+mode: markup
+
+meta {
+  language: ja
+  script: Jpan
+}
+
+~~ 言語と文字
+type: demo.section
+
+title {
+  lang {
+    en { Rice }
+    fr { Riz }
+    ja { ごはん }
+  }
+}
+
+{ type: ruby, annotation: とうきょう, lang: ja, script: Hira | 東京 }
+
+The transliteration is { transliterate("東京", to: "Latn", scheme: "US:ja-Jpan:ja-Latn:2010") }.
+
+~~ { demo.foreword }

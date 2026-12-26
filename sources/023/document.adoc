@@ -1,0 +1,402 @@
+= Selagraph 23: Annotation semantics
+:docnumber: 23
+:edition: 1
+:revdate: 2026-12-26
+:copyright-year: 2026
+:language: en
+:title-main-en: Annotation semantics
+:doctype: standard
+:status: working-draft
+:mn-document-class: ribose
+:mn-output-extensions: xml,html,pdf,rxl
+:local-cache-only:
+
+.Foreword
+This document is part of the Selagraph specifications series. It specifies
+annotation semantics: the base annotation model and CHAM, the Classical Han
+with Annotations Markup profile of it.
+
+== Introduction
+
+An annotation is a node attached to a target: a comment, a reading, a
+translation, a variant, a cross-reference. Annotation semantics generalise the
+annotation of a text over any domain: a base annotation model declares the
+classes of an annotation, and a domain profile declares its kinds, its natures
+and its registries.
+
+CHAM — Classical Han with Annotations Markup — is the profile of the
+annotation model for Classical Han texts: a book of pieces, textual criticism
+with pronunciation, meaning, person, place, event and allusion annotations,
+translations and collations. CHAM is a profile: the base annotation model is
+extensible to other annotation domains.
+
+=== Purpose and scope
+
+This document specifies:
+
+* the base annotation model: its classes and their semantics;
+* CHAM: its file structure, frontmatter, text blocks, inline markers,
+  annotation entries, sections and natures, layers, registries and
+  cross-references;
+* the CHAM annotation kinds;
+* other annotation domains: how a domain declares its own kinds, natures and
+  registries;
+* the CHAM corpus.
+
+This document does not specify the document model (Selagraph 18), the markup
+surface in general (Selagraph 9) or the localization of an annotation
+(Selagraph 15).
+
+=== Conformance
+
+A conforming processor SHALL resolve an annotation by the base annotation
+model and a domain annotation by its profile.
+
+A conforming processor SHALL read a CHAM text and its annotations, and SHALL
+report an annotation whose target does not resolve as a diagnostic.
+
+[bibliography]
+== Normative references
+
+* [[[selagraph-4-the-model-layer,Selagraph 4]]] Selagraph 4, The model layer
+* [[[selagraph-9-surfaces-data-and-inclusion,Selagraph 9]]] Selagraph 9, Surfaces, data, and inclusion
+* [[[selagraph-15-language-script-and-transli,Selagraph 15]]] Selagraph 15, Language, script, and transliteration
+* [[[cham-classical-han-with-annotations-mark,CHAM]]] CHAM, Classical Han with Annotations Markup
+* [[[cham-format-the-cham-format-specificatio,cham-format]]] cham-format, the CHAM format specification
+* [[[hanology-the-cham-tooling-and-corpus,hanology]]] hanology, the CHAM tooling and corpus
+
+== Terms and definitions
+
+=== annotation
+a node attached to a target that states something about it
+
+=== target
+the text or node an annotation refers to
+
+=== marker
+an inline mark in the text that delimits an annotation target
+
+=== entry
+the record of an annotation: its kind, its parameters and its value
+
+=== kind
+the kind of an annotation; open in the base model, closed by a profile
+
+=== nature
+the semantic nature of an annotation section in CHAM
+
+=== layer
+one of the three annotation layers of CHAM
+
+=== registry
+the data that defines the kinds, the natures and the named entities of a
+profile
+
+=== profile
+a domain's declaration of the kinds, natures and registries of its
+annotations
+
+== The annotation base model
+
+The base annotation model declares the classes of an annotation. Its classes
+are:
+
+[cols="1,3",options="header"]
+|===
+| Class | Meaning
+
+| annotation.text | a text that carries annotations
+| annotation.text-block | a block of the text: the unit to which annotations
+  attach
+| annotation.marker | the inline mark that delimits a target
+| annotation.entry | the record of an annotation
+| annotation.target | the text or node the annotation applies to
+| annotation.kind | the kind of an annotation; open in the base model
+| annotation.layer | a layer of annotations
+| annotation.section | a section of annotations
+| annotation.registry | the data of a profile: its kinds, natures and names
+| annotation.variant | a variant reading of the text
+| annotation.reference | a cross-reference between annotations
+| annotation.source | the source of an annotation
+| annotation.hierarchy | the hierarchy of the text: book, piece, part,
+  subordinate
+|===
+
+`annotation.kind` is *open* in the base model: the base model declares that an
+annotation has a kind, and a profile declares which kinds there are.
+
+[source,text]
+----
+{
+type: annotation.text
+{
+type: annotation.text-block
+text: "子曰學而時習之"
+
+{ type: annotation.marker, id: m1 | 學 }
+{ type: annotation.entry, target: #m1, kind: pron | … }
+}
+}
+----
+
+=== Layers
+
+An annotation layer is a set of annotations that a reader may show or hide
+independently. The base model declares the layer class; the profile declares
+the layers it uses.
+
+=== Hierarchy, variants and references
+
+The `annotation.hierarchy` class declares the levels of a text — a book, a
+piece, a part, a subordinate unit — and the containment among them. An
+`annotation.variant` is a variant reading of a text at a target. An
+`annotation.reference` relates one annotation to another. An
+`annotation.source` names the source of an annotation: a text, a person, a
+bibliographic item.
+
+== CHAM
+
+CHAM is the profile of the annotation model for Classical Han texts.
+
+=== The file structure
+
+A CHAM text is organized as a hierarchy: a book, its pieces, the parts of a
+piece, and the subordinate units within a part.
+
+[source,text]
+----
+{
+type: cham.book
+id: analects
+title: 論語
+{
+type: cham.piece
+id: xue-er
+title: 學而
+{
+type: cham.part
+id: xue-er-1
+
+子曰學而時習之，不亦說乎。
+}
+}
+}
+----
+
+The hierarchy is a tree of typed nodes: book, piece, part and subordinate. A
+node's parent in the tree is its container.
+
+=== Frontmatter
+
+The frontmatter of a CHAM text declares its metadata: `id`, `title`,
+`contributors`, `date`, `genre`, `source` and `hierarchy`.
+
+[source,text]
+----
+{
+type: cham.frontmatter
+id: analects
+title: 論語
+contributors: [孔子, 朱熹]
+date: 前475
+genre: classical
+source: 四書章句集注
+hierarchy: [book, piece, part]
+}
+----
+
+`hierarchy` declares the levels of the text, in order: the level of the root
+down to the level of the leaves.
+
+=== Text blocks
+
+The text of a CHAM text is a sequence of text blocks separated by blank lines.
+A blank line ends a text block; the block is the unit to which the block-level
+annotations attach and within which the inline markers are written.
+
+[source,text]
+----
+子曰學而時習之，不亦說乎。
+
+有朋自遠方來，不亦樂乎。
+----
+
+=== Inline markers
+
+An annotation target is delimited in the text by an opening marker `{N}` and a
+closing marker `{/N}`, where `N` is the identifier of the marker:
+
+[source,text]
+----
+子曰{1}學{/1}而時習之，不亦說乎。
+----
+
+The span between the markers is the `annotation.target` of the annotation
+entries whose target is `{1}`. A marker identifier repeated opens a new target;
+an unclosed marker is a diagnostic naming the marker.
+
+=== Annotation entries
+
+An annotation entry is the record of an annotation: its target, its kind, its
+parameters and its bracket values.
+
+[source,text]
+----
+{1|pron|學而|xué ér}
+{1|meaning|學習}
+{2|person|孔子|Confucius}
+----
+
+`target`:: the identifier of the marker whose span the annotation targets.
+`kind`:: one of the kinds of the profile (below).
+`params`:: the parameters of the kind — the reading, the meaning, the name.
+`bracket values`:: the bracketed values of the entry, where the kind declares
+them.
+
+An entry whose target does not resolve is a diagnostic; the entry is preserved.
+
+=== Annotation sections and natures
+
+Annotations are grouped in annotation sections. A section has a *nature*: the
+semantic nature of the annotations it holds.
+
+[source,text]
+----
+{
+type: cham.annotation-section
+nature: commentary
+
+…
+}
+----
+
+The natures are the kinds of annotation that a section groups: commentary,
+collation, translation and the others of the profile. A section's natures are
+declared by the profile's registry.
+
+=== The three layers
+
+CHAM has three annotation layers: the annotations authored by the author of the
+text, the annotations authored by a commentator, and the annotations authored
+by an editor. A layer may override an annotation of the layer below it: the
+override is recorded in the layer and the overridden annotation is preserved.
+
+[source,text]
+----
+{
+type: cham.annotation
+target: #m1
+kind: meaning
+layer: commentator
+overrides: #annotation-1
+}
+----
+
+=== Registries
+
+The CHAM registry is the data of the profile: its kinds, its natures and its
+named entities (persons, places, events, works). A registry entry has an
+identifier, a name, its alternate names and its references. A kind, a nature or
+a name not in the registry is a diagnostic naming the registry.
+
+=== Textual criticism, hierarchy and cross-references
+
+Textual criticism is the comparison of the variants of a text: a variant
+annotation records a reading of a witness; a collation annotation records the
+agreement of witnesses; a reference relates a reading to its source.
+
+The hierarchy of a CHAM text is its tree; a cross-reference names a target by
+its hierarchy path, `piece#part#marker`, or by the identifier of the target:
+
+[source,text]
+----
+{ type: cham.reference, target: "xue-er#1", kind: see-also | }
+----
+
+A CHAM text may be split across several files and parts; the files are included
+into one text (Selagraph 9), and the hierarchy is composed across them. A
+cross-reference that resolves to no target in the composed text is a
+diagnostic.
+
+== CHAM kinds
+
+The CHAM profile declares the following annotation kinds:
+
+[cols="1,3",options="header"]
+|===
+| Kind | Meaning
+
+| pron | a pronunciation of the target
+| meaning | the meaning of the target
+| person | a person named by the target
+| place | a place named by the target
+| event | an event described by the target
+| date | a date named by the target
+| allusion | an allusion the target makes
+| commentary | a commentary on the target
+| translation | a translation of the target
+| collation | a collation of the target with a witness
+| variant | a variant reading of the target
+| see-also | a cross-reference to another annotation
+| speaker | the speaker of a text
+| skqs-variant | a variant of the Siku Quanshu edition
+|===
+
+A kind declares its parameters: the kind `pron` declares a reading and a
+romanization; `person` a name and a Western form; `allusion` the source of the
+allusion. A kind not in the registry is a diagnostic.
+
+== Other annotation domains
+
+CHAM is a profile of the base annotation model. A domain declares its own
+profile: its kinds, its natures, its layers and its registries.
+
+[source,lml]
+----
+namespace legal-annotation prefix legal-annotation iri "…#"
+
+profile legal-annotation {
+  class Annotation < annotation.entry {
+    kind: enum(order, precedent, dissent, holding)
+  }
+  class Registry < annotation.registry { … }
+}
+----
+
+A domain profile reuses the base classes — `annotation.text`,
+`annotation.text-block`, `annotation.marker`, `annotation.entry`,
+`annotation.target`, `annotation.kind`, `annotation.layer`,
+`annotation.section`, `annotation.registry`, `annotation.variant`,
+`annotation.reference`, `annotation.source`, `annotation.hierarchy` — and
+declares its kinds, natures and registries. No class of the base model is
+redefined; the profile extends it.
+
+== The corpus
+
+The CHAM corpus is the hanology library: the Classical Han texts with their
+CHAM annotations. The corpus is the worked sample of the annotation model: each
+text is a `cham.book`, its pieces and parts the hierarchy, and its annotations
+the entries of the CHAM kinds.
+
+== Conformance
+
+A conforming processor SHALL implement the classes of the base annotation model
+and SHALL keep `annotation.kind` open in the base model.
+
+A conforming processor SHALL read a CHAM text: its hierarchy, frontmatter, text
+blocks, inline markers, annotation entries, sections, natures, layers,
+registries and cross-references.
+
+A conforming processor SHALL report an unclosed marker, a target that does not
+resolve, a kind or nature not in the registry, and a cross-reference that
+resolves to no target, as diagnostics.
+
+A conforming processor SHALL support a domain annotation profile that extends
+the base annotation model with its own kinds, natures and registries.
+
+[bibliography]
+== Bibliography
+
+* [[[cham-classical-han-with-annotations-mark-2,CHAM]]] CHAM, Classical Han with Annotations Markup
+* [[[cham-format-the-cham-format-specificatio-2,cham-format]]] cham-format, the CHAM format specification
+* [[[hanology-the-cham-tooling-and-corpus-2,hanology]]] hanology, the CHAM tooling and corpus

@@ -1,7 +1,7 @@
 # 19 — Knowledge semantics
 
 - **Series:** Selagraph 19
-- **Status:** todo
+- **Status:** drafted — `sources/019/document.adoc`
 - **Budget:** ~6,500 words
 - **Depends on:** 4
 

@@ -23,28 +23,28 @@ substantive clauses, `== Bibliography`. Normative words are SHALL / SHALL NOT
 |---|---|---|---|---|
 | 1 | Concepts and design (`01-concepts-and-design`) | 2,500 | **drafted** | — |
 | 2 | Syntax (`02-syntax`) | 4,000 | **drafted** | 1 |
-| 3 | Grammar reference (`03-grammar-reference`) | 2,000 | todo | 2 |
-| 4 | The model layer (`04-model-layer`) | 10,000 | todo | 1, 2 |
-| 5 | Values and types (`05-values-and-types`) | 3,000 | todo | 4 |
-| 6 | Expressions, paths, and filters (`06-expressions`) | 3,000 | todo | 5 |
-| 7 | Evaluation and control (`07-evaluation-and-control`) | 9,000 | todo | 5, 6 |
-| 8 | Templates and views (`08-templates-and-views`) | 2,000 | todo | 7 |
-| 9 | Surfaces, data, and inclusion (`09-surfaces-data-inclusion`) | 6,000 | todo | 4 |
-| 10 | Code, pseudocode, and verbatim (`10-code-pseudocode-verbatim`) | 1,500 | todo | 2 |
-| 11 | Projections and output (`11-projections-and-output`) | 4,000 | todo | 4, 5 |
-| 12 | Resources and attachments (`12-resources-and-attachments`) | 1,500 | todo | 11 |
-| 13 | Namespaces, IRIs, and the semantic graph (`13-namespaces-semantic-graph`) | 2,500 | todo | 4 |
-| 14 | Collections and multi-document composition (`14-collections`) | 2,000 | todo | 9 |
-| 15 | Language, script, and transliteration (`15-language-script-transliteration`) | 2,500 | todo | 4 |
-| 16 | Security, provenance, and trust (`16-security-provenance-trust`) | 2,500 | todo | 4, 11 |
-| 17 | Validation, diagnostics, and limits (`17-validation-diagnostics-limits`) | 4,500 | todo | 4, 7 |
-| 18 | Document semantics (`18-document-semantics`) | 7,000 | todo | 4 |
-| 19 | Knowledge semantics (`19-knowledge-semantics`) | 6,500 | todo | 4 |
-| 20 | Quantitative, temporal, and version semantics (`20-quantitative-semantics`) | 9,000 | todo | 4 |
-| 21 | Visual semantics (`21-visual-semantics`) | 6,800 | todo | 4 |
-| 22 | Governance semantics (`22-governance-semantics`) | 2,000 | todo | 4 |
-| 23 | Annotation semantics (`23-annotation-semantics`) | 2,500 | todo | 4 |
-| 24 | Tooling (`24-tooling`) | 6,000 | todo | 2, 3 |
+| 3 | Grammar reference (`03-grammar-reference`) | 2,000 | **drafted** | 2 |
+| 4 | The model layer (`04-model-layer`) | 10,000 | **drafted** | 1, 2 |
+| 5 | Values and types (`05-values-and-types`) | 3,000 | **drafted** | 4 |
+| 6 | Expressions, paths, and filters (`06-expressions`) | 3,000 | **drafted** | 5 |
+| 7 | Evaluation and control (`07-evaluation-and-control`) | 9,000 | **drafted** | 5, 6 |
+| 8 | Templates and views (`08-templates-and-views`) | 2,000 | **drafted** | 7 |
+| 9 | Surfaces, data, and inclusion (`09-surfaces-data-inclusion`) | 6,000 | **drafted** | 4 |
+| 10 | Code, pseudocode, and verbatim (`10-code-pseudocode-verbatim`) | 1,500 | **drafted** | 2 |
+| 11 | Projections and output (`11-projections-and-output`) | 4,000 | **drafted** | 4, 5 |
+| 12 | Resources and attachments (`12-resources-and-attachments`) | 1,500 | **drafted** | 11 |
+| 13 | Namespaces, IRIs, and the semantic graph (`13-namespaces-semantic-graph`) | 2,500 | **drafted** | 4 |
+| 14 | Collections and multi-document composition (`14-collections`) | 2,000 | **drafted** | 9 |
+| 15 | Language, script, and transliteration (`15-language-script-transliteration`) | 2,500 | **drafted** | 4 |
+| 16 | Security, provenance, and trust (`16-security-provenance-trust`) | 2,500 | **drafted** | 4, 11 |
+| 17 | Validation, diagnostics, and limits (`17-validation-diagnostics-limits`) | 4,500 | **drafted** | 4, 7 |
+| 18 | Document semantics (`18-document-semantics`) | 7,000 | **drafted** | 4 |
+| 19 | Knowledge semantics (`19-knowledge-semantics`) | 6,500 | **drafted** | 4 |
+| 20 | Quantitative, temporal, and version semantics (`20-quantitative-semantics`) | 9,000 | **drafted** | 4 |
+| 21 | Visual semantics (`21-visual-semantics`) | 6,800 | **drafted** | 4 |
+| 22 | Governance semantics (`22-governance-semantics`) | 2,000 | **drafted** | 4 |
+| 23 | Annotation semantics (`23-annotation-semantics`) | 2,500 | **drafted** | 4 |
+| 24 | Tooling (`24-tooling`) | 6,000 | **drafted** | 2, 3 |
 
 References and guides: `90-reference-and-guides.md`.
 

@@ -1,7 +1,7 @@
 # 20 — Quantitative, temporal, and version semantics
 
 - **Series:** Selagraph 20
-- **Status:** todo
+- **Status:** drafted — `sources/020/document.adoc`
 - **Budget:** ~9,000 words
 - **Depends on:** 4
 

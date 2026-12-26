@@ -1,7 +1,7 @@
 # 12 — Resources and attachments
 
 - **Series:** Selagraph 12
-- **Status:** todo
+- **Status:** drafted — `sources/012/document.adoc`
 - **Budget:** ~1,500 words
 - **Depends on:** 11
 

@@ -6,7 +6,7 @@
 :language: en
 :title-main-en: Concepts and design
 :doctype: standard
-:status: draft
+:status: working-draft
 :mn-document-class: ribose
 :mn-output-extensions: xml,html,pdf,rxl
 :local-cache-only:
@@ -72,17 +72,18 @@ options and its declared inputs.
 A conforming Selagraph processor SHALL preserve a node, a type value or a
 field it cannot resolve, and SHALL report it as a diagnostic.
 
+[bibliography]
 == Normative references
 
-* Selagraph 2, Selagraph syntax
-* Selagraph 4, The model layer
-* Selagraph 5, Values and types
-* Selagraph 7, Evaluation and control
-* Selagraph 11, Projections and output
-* LutaML Model Language (LML), RS 3001, RS 3010
-* JSON-LD 1.1, W3C Recommendation
-* RDF 1.1, W3C Recommendation
-* ISO 639 (language codes), ISO 15924 (script codes), ISO 24229 (codes for
+* [[[selagraph-2-selagraph-syntax,Selagraph 2]]] Selagraph 2, Selagraph syntax
+* [[[selagraph-4-the-model-layer,Selagraph 4]]] Selagraph 4, The model layer
+* [[[selagraph-5-values-and-types,Selagraph 5]]] Selagraph 5, Values and types
+* [[[selagraph-7-evaluation-and-control,Selagraph 7]]] Selagraph 7, Evaluation and control
+* [[[selagraph-11-projections-and-output,Selagraph 11]]] Selagraph 11, Projections and output
+* [[[lutaml-model-language-lml-rs-3001-rs-301,LutaML Model Language (LML)]]] LutaML Model Language (LML), RS 3001, RS 3010
+* [[[json-ld-1-1-w3c-recommendation,JSON-LD 1.1]]] JSON-LD 1.1, W3C Recommendation
+* [[[rdf-1-1-w3c-recommendation,RDF 1.1]]] RDF 1.1, W3C Recommendation
+* [[[iso-639-language-codes-iso-15924-script,ISO 639 (language codes)]]] ISO 639 (language codes), ISO 15924 (script codes), ISO 24229 (codes for
   written language conversion systems)
 
 == Terms and definitions
@@ -320,12 +321,13 @@ and whose output is deterministic.
 The series is versioned by edition. Each document states its edition in its
 header. A document may state the edition of a model layer it requires.
 
+[bibliography]
 == Bibliography
 
-* LutaML Model Language, RS 3001 and RS 3010, LutaML specifications series
-* JSON-LD 1.1, W3C Recommendation, 2020
-* RDF 1.1, W3C Recommendation, 2014
-* ISO 639-1/2/3, Codes for the representation of names of languages
-* ISO 15924, Codes for the representation of names of scripts
-* ISO 24229, Information and documentation — Codes for written language
+* [[[lutaml-model-language-rs-3001-and-rs-301,LutaML Model Language]]] LutaML Model Language, RS 3001 and RS 3010, LutaML specifications series
+* [[[json-ld-1-1-w3c-recommendation-2020,JSON-LD 1.1]]] JSON-LD 1.1, W3C Recommendation, 2020
+* [[[rdf-1-1-w3c-recommendation-2014,RDF 1.1]]] RDF 1.1, W3C Recommendation, 2014
+* [[[iso-639-1-2-3-codes-for-the-representati,ISO 639-1/2/3]]] ISO 639-1/2/3, Codes for the representation of names of languages
+* [[[iso-15924-codes-for-the-representation-o,ISO 15924]]] ISO 15924, Codes for the representation of names of scripts
+* [[[iso-24229-information-and-documentation,ISO 24229]]] ISO 24229, Information and documentation — Codes for written language
   conversion systems

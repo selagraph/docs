@@ -1,0 +1,288 @@
+= Selagraph 21: Visual semantics
+:docnumber: 21
+:edition: 1
+:revdate: 2026-12-26
+:copyright-year: 2026
+:language: en
+:title-main-en: Visual semantics
+:doctype: standard
+:status: working-draft
+:mn-document-class: ribose
+:mn-output-extensions: xml,html,pdf,rxl
+:local-cache-only:
+
+.Foreword
+This document is part of the Selagraph specifications series. It specifies
+the visual domains of Selagraph: diagrams, vector graphics, raster images,
+matrix symbols, fonts and geospatial features.
+
+== Introduction
+
+A document that shows a diagram, a drawing, a matrix symbol or a map carries a
+value of a visual model. The visual model is a model of this series, declared
+in LML (Selagraph 4): its classes are the values, its surfaces are the text
+forms in which a value is written, and its projections are the targets in
+which it is rendered.
+
+The visual semantics are model-first: a diagram is a diagram model instance,
+not a picture; a vector graphic is a vector model instance, not a path string.
+A projection renders the instance into the output target. The document does not
+contain a rendering; it contains the model.
+
+Fonts differ from these values: a font is not document content. A font is an
+output directive (Selagraph 11): the document names the font a projection
+resolves, and the projection resolves it.
+
+=== Purpose and scope
+
+This document specifies:
+
+* the diagram model: etassia, its Mermaid and PlantUML surfaces, its SVG
+  projection;
+* the vector model eikogram, the raster model eikopixel, the matrix model
+  eikomatrix and claricle;
+* the font model: fontist and fontisan, as an output directive;
+* the geospatial feature model: OGC GML.
+
+This document does not specify the projection mechanics (Selagraph 11), the
+surfaces in general (Selagraph 9) or the math model (Selagraph 20).
+
+=== Conformance
+
+A conforming processor SHALL resolve a diagram, a vector, a raster, a matrix
+symbol, a font and a feature by the model class of this document.
+
+A conforming processor SHALL render a visual model to the target its model
+declares, and SHALL report an unknown target as a diagnostic.
+
+[bibliography]
+== Normative references
+
+* [[[selagraph-4-the-model-layer,Selagraph 4]]] Selagraph 4, The model layer
+* [[[selagraph-9-surfaces-data-and-inclusion,Selagraph 9]]] Selagraph 9, Surfaces, data, and inclusion
+* [[[selagraph-11-projections-and-output,Selagraph 11]]] Selagraph 11, Projections and output
+* [[[etassia-the-diagram-model,Etassia]]] Etassia, the diagram model
+* [[[eikogram-eikopixel-eikomatrix-and-claric,Eikogram]]] Eikogram, Eikopixel, Eikomatrix and Claricle, the visual models
+* [[[fontist-and-fontisan-the-font-model-and,Fontist and Fontisan]]] Fontist and Fontisan, the font model and resolution
+* [[[ogc-gml-geography-markup-language,OGC GML]]] OGC GML, Geography Markup Language
+* [[[mermaid-and-plantuml-diagram-syntaxes,Mermaid and PlantUML]]] Mermaid and PlantUML, diagram syntaxes
+
+== Terms and definitions
+
+=== diagram
+a value of the diagram model: nodes and the edges between them
+
+=== vector model
+a value of the vector model eikogram: a drawing in its own shapes and paths
+
+=== raster model
+a value of the raster model eikopixel: a grid of pixels
+
+=== matrix symbol
+a value of the matrix model eikomatrix: a symbol of a matrix of cells, such
+as a QR code
+
+=== font
+a typeface value of the font model, named by an output directive
+
+=== feature
+a value of the geospatial model: a geometric object with its properties
+
+=== lens
+a projection of claricle: a view of a visual model for a medium
+
+== Diagrams
+
+The diagram model is etassia. It has two surfaces: Mermaid and PlantUML.
+
+=== Mermaid
+
+A Mermaid diagram is written in a typed construct with its surface:
+
+[source,text]
+----
+{
+type: diagram
+surface: mermaid
+kind: sequence
+
+sequenceDiagram
+  participant A as Author
+  participant M as Model
+  A->>M: declare
+  M-->>A: resolve
+}
+----
+
+The `kind` declaration names the diagram family: sequence, class, state, flow,
+entity-relationship, and the other families Mermaid declares. The surface is
+read into the diagram model: its nodes, its edges, their kinds and their
+labels.
+
+=== PlantUML
+
+The PlantUML surface carries the PlantUML families:
+
+[source,text]
+----
+{
+type: diagram
+surface: plantuml
+kind: class
+
+@startuml
+class Concept
+class Designation
+Concept "1" -- "*" Designation
+@enduml
+}
+----
+
+The kinds are the families PlantUML declares: class, sequence, activity,
+use case, component, entity, state, object, mindmap, work breakdown
+structure, Gantt, git, ditaa and EBNF.
+
+=== The diagram model and its projection
+
+The diagram model is the common representation of a diagram: nodes, edges,
+their kinds, their labels and their style hints. The model is independent of
+the surface it was read from: a diagram read from Mermaid and the same diagram
+read from PlantUML are equal when their nodes and edges are equal.
+
+The projection of the diagram model is SVG. The rendering is a projection of
+the model (Selagraph 11): the model is not a picture, and the picture is not
+the model. A surface parse that fails is a diagnostic naming the surface, the
+family and the position.
+
+== Vector, raster, matrix and claricle
+
+=== Eikogram: vector graphics
+
+The vector model is eikogram. Its own format is EKM, and it materializes to
+SVG, PDF, CGM, EMF, WMF and PostScript.
+
+[source,text]
+----
+{
+type: vector.graphic
+surface: ekm
+
+…
+}
+----
+
+A vector graphic is a model instance: its shapes, its paths, its colours and
+its text. Its projections are the vector targets of the matrix; the target
+named by a `target` declaration or by the output directive is the one the
+projection produces.
+
+=== Eikopixel: raster images
+
+The raster model is eikopixel. Its own format is EPM, and it materializes to
+PNG, APNG, MNG and JNG. A raster image is an image resource (Selagraph 12)
+whose content is a grid of pixels; its projection writes the image format
+named.
+
+=== Eikomatrix: matrix symbols
+
+The matrix model is eikomatrix: a matrix of cells whose symbols render as a
+matrix symbol — a QR code, a data-matrix code, a bar code. The model holds the
+content of the symbol and its type; the projection draws the symbol as SVG.
+
+=== Claricle: the visual hub
+
+Claricle is the hub of the visual models: it composes eikogram, eikopixel and
+eikomatrix and exposes them as visual values. A visual value is projected
+through the lens of the medium being produced: a screen lens, a print lens, a
+document lens. A lens is a projection (Selagraph 11) that adapts the value to
+its medium.
+
+== Fonts
+
+A font is not document content. A font is an output directive (Selagraph 11):
+the document names the fonts of a target, and the projection resolves them.
+
+[source,text]
+----
+document {
+  output {
+    pdf {
+      font {
+        family: "Source Serif"
+        role: body
+        lang.ja: false
+      }
+      font {
+        family: "Noto Serif CJK JP"
+        role: body
+        lang.ja: true
+      }
+    }
+  }
+}
+----
+
+Fontist resolves a family to a font file by the font's formula; Fontisan reads
+the font's glyphs and its metrics, including the OpenType MATH table by which
+a formula is typeset. The font model is a model of this series:
+
+`font`:: a font family, its styles, weights and sizes, and the role, script
+and language to which it applies (Selagraph 11).
+`font.formula`:: the formula by which Fontist resolves the family to a file.
+`font.metrics`:: the metrics and glyph data Fontisan reads from a font file.
+
+Fonts are options of a projection and are not embedded in the document: the
+document does not carry a font, and a font that does not resolve is a
+diagnostic naming the declaration.
+
+== Geospatial
+
+The geospatial model is OGC GML: a feature has a geometry and properties.
+
+[source,text]
+----
+{
+type: gml.feature
+id: lake-biwa
+geometry: "POLYGON((…))"
+properties {
+  name: Lake Biwa
+  type: lake
+}
+}
+----
+
+A feature is a value of the geospatial model. `geometry` is the geometry of
+the feature (a point, a line, a polygon, a multi-geometry); `properties` is the
+set of its named properties. The model materializes to GML, its wire form, and
+a projection may draw the feature in a map.
+
+A geometry that does not parse is a diagnostic naming the geometry; the
+feature is preserved with its text.
+
+== Conformance
+
+A conforming processor SHALL read a diagram from the Mermaid and PlantUML
+surfaces and render the diagram model to SVG.
+
+A conforming processor SHALL read a vector, a raster, a matrix symbol and a
+claricle value and render it to the target its model declares.
+
+A conforming processor SHALL read a font directive and resolve its font family
+through the font model, and SHALL NOT embed a font in a document.
+
+A conforming processor SHALL read a geospatial feature, its geometry and its
+properties, and materialize it to GML.
+
+A conforming processor SHALL report an unknown target, an unknown diagram
+family, a geometry that does not parse and a font that does not resolve as
+diagnostics.
+
+[bibliography]
+== Bibliography
+
+* [[[etassia-the-diagram-model-and-its-mermai,Etassia]]] Etassia, the diagram model and its Mermaid and PlantUML surfaces
+* [[[eikogram-eikopixel-eikomatrix-and-claric-2,Eikogram]]] Eikogram, Eikopixel, Eikomatrix and Claricle, the visual models
+* [[[fontist-and-fontisan-the-font-model-and-2,Fontist and Fontisan]]] Fontist and Fontisan, the font model and resolution
+* [[[ogc-gml-geography-markup-language-2,OGC GML]]] OGC GML, Geography Markup Language
+* [[[mermaid-and-plantuml-diagram-syntaxes-2,Mermaid and PlantUML]]] Mermaid and PlantUML, diagram syntaxes

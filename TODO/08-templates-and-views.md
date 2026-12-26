@@ -1,7 +1,7 @@
 # 08 — Templates and views
 
 - **Series:** Selagraph 8
-- **Status:** todo
+- **Status:** drafted — `sources/008/document.adoc`
 - **Budget:** ~2,000 words
 - **Depends on:** 7
 

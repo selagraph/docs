@@ -1,7 +1,7 @@
 # 11 — Projections and output
 
 - **Series:** Selagraph 11
-- **Status:** todo
+- **Status:** drafted — `sources/011/document.adoc`
 - **Budget:** ~4,000 words
 - **Depends on:** 4, 5
 

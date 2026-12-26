@@ -1,0 +1,142 @@
+= Selagraph R5: Model library catalogue
+:docnumber: R5
+:edition: 1
+:revdate: 2026-12-26
+:copyright-year: 2026
+:language: en
+:title-main-en: Model library catalogue
+:doctype: standard
+:status: working-draft
+:mn-document-class: ribose
+:mn-output-extensions: xml,html,pdf,rxl
+:local-cache-only:
+
+.Foreword
+This document is the catalogue of the model library: the domain models of the
+Selagraph series, their root classes and the document of the series that
+specifies them.
+
+== Introduction
+
+The vocabulary of Selagraph is data. The model library is the set of models
+that the specifications of the series define and name. Each model is written
+in LML (Selagraph 4); this catalogue names each model, its root classes and
+the document that specifies it.
+
+== Reading the catalogue
+
+A model is named by the first segment of its type values. The catalogue gives
+its root classes and the clause of the series that specifies it. The catalogue
+is a reference; where it and a specification differ, the specification governs.
+
+== Document and knowledge models
+
+[cols="2,3,4,1",options="header"]
+|===
+| Model | Root classes | Scope | Spec
+
+| document, basicdoc, standoc, iso-standard | Document, Section, Clause, Annex, Foreword, Introduction, Bibliography, Terms | the document model | 18
+
+| requirement, modspec | Requirement, Verification, ConformanceTest | requirements and conformance tests | 18
+
+| glossarist | Concept, Designation, DetailedDefinition, ConceptSource, LocalizedConcept, RelatedConcept, ConceptSystem | terminology | 19
+
+| relaton | BibliographicItem, Citation, DocumentIdentifier, Contributor | bibliography | 19
+
+| pubid | Pubid, Isbn, Iso, Identifier | identifiers | 19
+
+| genericode | CodeList, Entry | code lists | 19
+|===
+
+== Quantitative and temporal models
+
+[cols="2,3,4,1",options="header"]
+|===
+| Model | Root classes | Scope | Spec
+
+| math (plurimath) | Formula | mathematics | 20
+
+| units (unitsml, unitsdb) | Quantity, Unit | units and quantities | 20
+
+| chem (asciichem, chemicalml, chemomer) | Substance, Formula, Reaction | chemistry | 20
+
+| date, era, han | Date, Era, HanDate | dates and calendars | 20
+
+| version (versionian) | Version, VersionScheme | versions | 20
+|===
+
+== Visual models
+
+[cols="2,3,4,1",options="header"]
+|===
+| Model | Root classes | Scope | Spec
+
+| diagram (etassia) | Diagram, Node, Edge | diagrams | 21
+
+| vector (eikogram) | Graphic, Shape, Path | vector graphics | 21
+
+| raster (eikopixel) | Image | raster images | 21
+
+| matrix (eikomatrix) | Symbol | matrix symbols, QR | 21
+
+| claricle | Visual, Lens | the visual hub | 21
+
+| font (fontist, fontisan) | Font, FontFormula, Metrics | fonts as output directives | 21
+
+| gml (ogc-gml) | Feature, Geometry | geospatial | 21
+|===
+
+== Governance, annotation and security models
+
+[cols="2,3,4,1",options="header"]
+|===
+| Model | Root classes | Scope | Spec
+
+| edoxen | Meeting, Agenda, Minutes, Motion, Voting, Decision | meetings and resolutions | 22
+
+| annotation | Annotation, Text, Marker, Entry, Registry | the annotation base model | 23
+
+| cham | Book, Piece, Part, Annotation, Registry | Classical Han with annotations | 23
+
+| security (enprot) | Classification, Protected, Stored, ChainAnchor, Policy, Escrow | security and provenance | 16
+
+| collection | Collection, Member | multi-document collections | 14
+|===
+
+== Core models
+
+[cols="2,3,4,1",options="header"]
+|===
+| Model | Root classes | Scope | Spec
+
+| language | LanguageCode, ScriptCode, ConversionSystem, LocalizedString | language and script | 15
+
+| namespace | Namespace, Prefix, Term | namespaces and IRIs | 13
+
+| surface | Surface, DataBlock | surfaces and data | 9
+
+| math | Formula | the formula value | 5
+|===
+
+== The catalogue and the vocabulary
+
+A document imports a model with `use <model>` (Selagraph 4). The catalogue is
+a data list: a model is available to a document where the implementation
+resolves it. A model whose root class the catalogue names is specified by the
+document named in the last column.
+
+== Conformance
+
+A conforming implementation SHALL resolve the models of this catalogue that it
+ships, and SHALL report a model it does not ship as `SG-Unresolved-003`.
+
+[bibliography]
+== Bibliography
+
+* [[[selagraph-4-the-model-layer,Selagraph 4]]] Selagraph 4, The model layer
+* [[[selagraph-18-document-semantics,Selagraph 18]]] Selagraph 18, Document semantics
+* [[[selagraph-19-knowledge-semantics,Selagraph 19]]] Selagraph 19, Knowledge semantics
+* [[[selagraph-20-quantitative-temporal-and-v,Selagraph 20]]] Selagraph 20, Quantitative, temporal, and version semantics
+* [[[selagraph-21-visual-semantics,Selagraph 21]]] Selagraph 21, Visual semantics
+* [[[selagraph-22-governance-semantics,Selagraph 22]]] Selagraph 22, Governance semantics
+* [[[selagraph-23-annotation-semantics,Selagraph 23]]] Selagraph 23, Annotation semantics

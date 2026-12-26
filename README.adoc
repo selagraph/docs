@@ -47,6 +47,18 @@ directory per specification.
 
 `sources/002/document.adoc`::: Selagraph 2: Selagraph syntax
 
+`sources/NNN/document.adoc`::: Selagraph N, for N = 3 to 24 (see
+`TODO/00-programme.md`)
+
+`sources/r1`–`sources/r6`::: the references R1–R6: syntax reference card,
+Rosetta, diagnostics catalogue, projection matrix, model library catalogue,
+glossary
+
+`sources/g1`–`sources/g4`::: the guides G1–G4: coming from AsciiDoc, Markdown
+and RST; a document in ten minutes; authoring a model in LML; sample corpus
+
+`samples/`::: the sample corpus, with `rice.sel` as the reference document
+
 `TODO/`:: the specification programme: the master TODO and one TODO per
 document (scope, clause outline, inputs, open items).
 

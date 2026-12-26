@@ -1,7 +1,7 @@
 # 07 — Evaluation and control
 
 - **Series:** Selagraph 7
-- **Status:** todo
+- **Status:** drafted — `sources/007/document.adoc`
 - **Budget:** ~9,000 words
 - **Depends on:** 5, 6
 

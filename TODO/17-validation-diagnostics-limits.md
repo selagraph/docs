@@ -1,7 +1,7 @@
 # 17 — Validation, diagnostics, and limits
 
 - **Series:** Selagraph 17
-- **Status:** todo
+- **Status:** drafted — `sources/017/document.adoc`
 - **Budget:** ~4,500 words
 - **Depends on:** 4, 7
 

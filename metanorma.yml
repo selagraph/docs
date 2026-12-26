@@ -1,11 +1,43 @@
 ---
 metanorma:
   source:
-    # Documents of the edition-5 series are added here as they are drafted.
-    # The full programme is in TODO/00-programme.md.
+    # The edition-5 Selagraph specification series (24 documents), the
+    # references R1-R6 and the guides G1-G4.
     files:
       - sources/001/document.adoc
       - sources/002/document.adoc
+      - sources/003/document.adoc
+      - sources/004/document.adoc
+      - sources/005/document.adoc
+      - sources/006/document.adoc
+      - sources/007/document.adoc
+      - sources/008/document.adoc
+      - sources/009/document.adoc
+      - sources/010/document.adoc
+      - sources/011/document.adoc
+      - sources/012/document.adoc
+      - sources/013/document.adoc
+      - sources/014/document.adoc
+      - sources/015/document.adoc
+      - sources/016/document.adoc
+      - sources/017/document.adoc
+      - sources/018/document.adoc
+      - sources/019/document.adoc
+      - sources/020/document.adoc
+      - sources/021/document.adoc
+      - sources/022/document.adoc
+      - sources/023/document.adoc
+      - sources/024/document.adoc
+      - sources/r1/document.adoc
+      - sources/r2/document.adoc
+      - sources/r3/document.adoc
+      - sources/r4/document.adoc
+      - sources/r5/document.adoc
+      - sources/r6/document.adoc
+      - sources/g1/document.adoc
+      - sources/g2/document.adoc
+      - sources/g3/document.adoc
+      - sources/g4/document.adoc
 
   collection:
     organization: "Selagraph"

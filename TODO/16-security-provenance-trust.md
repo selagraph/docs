@@ -1,7 +1,7 @@
 # 16 — Security, provenance, and trust
 
 - **Series:** Selagraph 16
-- **Status:** todo
+- **Status:** drafted — `sources/016/document.adoc`
 - **Budget:** ~2,500 words
 - **Depends on:** 4, 11
 

@@ -1,7 +1,7 @@
 # 05 — Values and types
 
 - **Series:** Selagraph 5
-- **Status:** todo
+- **Status:** drafted — `sources/005/document.adoc`
 - **Budget:** ~3,000 words
 - **Depends on:** 4
 

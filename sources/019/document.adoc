@@ -1,0 +1,406 @@
+= Selagraph 19: Knowledge semantics
+:docnumber: 19
+:edition: 1
+:revdate: 2026-12-26
+:copyright-year: 2026
+:language: en
+:title-main-en: Knowledge semantics
+:doctype: standard
+:status: working-draft
+:mn-document-class: ribose
+:mn-output-extensions: xml,html,pdf,rxl
+:local-cache-only:
+
+.Foreword
+This document is part of the Selagraph specifications series. It specifies
+the knowledge models: terminology, bibliography, identifiers and code lists.
+
+== Introduction
+
+A document that defines terms, cites literature, names standards and refers to
+coded values is built on four knowledge models:
+
+* terminology — the glossarist concept model: concepts, designations,
+  definitions, sources and relations between concepts;
+* bibliography — the Relaton bibliographic model: bibliographic items,
+  citations, identifiers and contributors;
+* identifiers — the pubid model: the identifiers of documents and standards,
+  in every flavour, parsed and filled;
+* code lists — genericode: enumerated codes with their values.
+
+Each is a model of this series, declared in LML (Selagraph 4). The document
+semantics (Selagraph 18) refer to them: a terms section holds concepts, a
+bibliography section holds bibliographic items, a citation cites an item and an
+identifier is a value of the identifier model.
+
+=== Purpose and scope
+
+This document specifies:
+
+* the terminology model: its classes, relations and concept systems;
+* the bibliographic model, its classes and the citation styles;
+* the identifier model, its flavours and its operations;
+* code lists;
+* concept mentions, concept collections and symbol ordering.
+
+This document does not specify the document model (Selagraph 18), the
+semantic projection to RDF and SKOS (Selagraph 13), or the localization of a
+term (Selagraph 15).
+
+=== Conformance
+
+A conforming processor SHALL resolve a term, a citation, an identifier and a
+code value by the model class this document names.
+
+A conforming processor SHALL validate an identifier against its identifier
+model and SHALL report an identifier that does not parse.
+
+[bibliography]
+== Normative references
+
+* [[[selagraph-4-the-model-layer,Selagraph 4]]] Selagraph 4, The model layer
+* [[[selagraph-13-namespaces-iris-and-the-sem,Selagraph 13]]] Selagraph 13, Namespaces, IRIs, and the semantic graph
+* [[[selagraph-15-language-script-and-transli,Selagraph 15]]] Selagraph 15, Language, script, and transliteration
+* [[[selagraph-18-document-semantics,Selagraph 18]]] Selagraph 18, Document semantics
+* [[[glossarist-concept-model-the-terminology,glossarist concept-model]]] glossarist concept-model, the terminology model
+* [[[relaton-models-the-bibliographic-model,relaton-models]]] relaton-models, the bibliographic model
+* [[[pubid-the-identifier-model,pubid]]] pubid, the identifier model
+* [[[genericode-oasis-code-list-representatio,genericode]]] genericode, OASIS Code List Representation
+
+== Terms and definitions
+
+=== concept
+a unit of knowledge: a class of objects, described by a definition and
+identified by a designation
+
+=== designation
+the word or expression that names a concept
+
+=== detailed definition
+the definition of a concept, with its scope note and its source
+
+=== concept source
+the source of a concept or of its definition
+
+=== related concept
+a concept related to another: broader, narrower, partitive, associative
+
+=== concept system
+a set of concepts related by their relations
+
+=== bibliographic item
+a reference to a publication: its identifiers, title, contributors, dates and
+extent
+
+=== citation
+a pointer to a bibliographic item, with an optional locality and style
+
+=== pubid
+the structured identifier of a document or a standard, of a flavour
+
+=== code list
+a list of coded values with their descriptions
+
+=== concept mention
+an inline reference to a concept of the terminology
+
+== Terminology
+
+The terminology model is the glossarist concept model. Its classes are:
+
+[cols="1,3",options="header"]
+|===
+| Class | Meaning
+
+| Concept | a unit of knowledge
+| Designation | a name of a concept: its text, language and normative status
+| NormativeStatus | `preferred`, `admitted`, `deprecated`, `obsolete`
+| DetailedDefinition | the definition of a concept: its text, scope note and
+  source
+| ConceptSource | the source of a concept or of a definition: a citation
+| LocalizedConcept | a concept in one language
+| RelatedConcept | a relation to another concept: broader, narrower,
+  partitive, associative
+| ConceptSystem | a set of concepts with their relations
+|===
+
+=== Concept and designation
+
+A concept has a designation in each language in which it is named, a
+definition, and its relations to other concepts.
+
+[source,text]
+----
+{
+type: glossarist.concept
+id: paddy
+designation { text: paddy, lang: en, status: preferred }
+designation { text: riz paddy, lang: fr, status: admitted }
+definition {
+  text: rice in the husk
+  source: #iso7301
+}
+related { type: broader, concept: #rice }
+}
+----
+
+A designation has a `text`, a `lang`, a `script` where it is written in a
+script other than that of the language (Selagraph 15), and a
+`NormativeStatus`: `preferred`, `admitted`, `deprecated` or `obsolete`.
+
+=== Definitions and sources
+
+A detailed definition has a `text`, a `scope-note` and a `source`. A source is
+a `ConceptSource`: a citation of a bibliographic item (below). A definition
+without a source is valid; a source that is a citation which does not resolve
+is a diagnostic.
+
+=== Relations
+
+A relation between concepts is a `RelatedConcept`:
+
+`broader`:: the concept is broader than the named concept.
+`narrower`:: the concept is narrower than the named concept.
+`partitive`:: the named concept is a part of the concept, or the concept is a
+part of the named concept: `part-of` and `has-part`.
+`associative`:: the concepts are associated.
+`see`:: a see relation.
+
+A relation whose concept does not resolve is a diagnostic naming the relation
+and the concept.
+
+=== Concept systems
+
+A concept system is a set of concepts with their relations. A concept system
+is a class of the terminology model; its concepts are members, and its
+relations are the `RelatedConcept` nodes among them. A concept system is a
+projection to SKOS (Selagraph 13): the glossarist concept model is the
+namespace of terminology and SKOS is one projection of it, not its definition.
+
+=== Localized concepts
+
+A localized concept is a concept in one language: its designations and its
+definition in that language. A map of localized concepts is one concept in
+several languages, linked as one concept by the `LocalizedConcept` class. A
+concept in the terms section of a document is rendered in the language of the
+document (Selagraph 15).
+
+== The bibliographic model
+
+The bibliographic model is the Relaton bibliographic model. Its classes are:
+
+`BibliographicItem`:: a reference to a publication, with its identifier,
+title, contributors, dates, publisher and extent.
+`Citation`:: a citation of an item from a document: the item, an optional
+locality and a style.
+`DocumentIdentifier`:: an identifier of a publication: its number, part,
+edition, stage and type.
+`Contributor`:: a person or an organization contributing to a publication:
+its name, its role and its identifier.
+
+[source,text]
+----
+{
+type: relaton.bibliographic-item
+id: iso712
+identifier { docnumber: 712, edition: 2009 }
+title: Cereals and cereal products — Determination of moisture content
+contributor { name: ISO/TC 34, role: technical-committee }
+date: 2009
+}
+----
+
+=== Citation styles
+
+A citation may be rendered in a citation style. The styles are the citation
+models of relaton-models:
+
+* ISO 690;
+* APA;
+* MLA;
+* Chicago;
+* JIS.
+
+A citation names its style, or takes the style of the document configuration:
+
+[source,text]
+----
+{ type: citation, target: #iso712, style: iso690 | }
+----
+
+The citation style is a projection (Selagraph 11): the same citation is
+rendered in any of the styles. A style name the vocabulary does not resolve is
+a diagnostic; the citation is rendered in the document's default style.
+
+=== Locality
+
+A citation's `locality` states the part of the item cited: a clause, a table,
+a paragraph, a page. The locality is a value whose type is declared by the
+bibliographic model; a locality that names no part of the item is a diagnostic.
+
+== Identifiers
+
+The identifier model is the pubid model: the structured identifier of a
+document or a standard, in every flavour.
+
+=== Flavours and structure
+
+A pubid has a flavour — the identifier scheme — and the fields its scheme
+defines: a document type, a number, a part, an edition, a stage and a typed
+stage (`typed_stage`), among others.
+
+[source,text]
+----
+{
+type: pubid.iso
+docnumber: 17301
+partnumber: 1
+edition: 2
+stage: 30
+typed-stage: stage-30
+}
+----
+
+The identifier may be written as a model instance, filled field by field, or
+written as a single string and parsed:
+
+[source,text]
+----
+identifier: "ISO 17301-1:2016"
+identifier: { parse: "ISO 17301-1:2016" }
+----
+
+`parse` reads the string into the model of its flavour; a string that does not
+parse is a diagnostic naming the string and the flavour. The reverse is the
+`to-string` projection of the model: an instance is written as the canonical
+string of its flavour.
+
+=== Subset match
+
+An identifier may be matched by a pattern that gives only some of its fields:
+
+[source,text]
+----
+match: { docnumber: 17301 }
+----
+
+The match is a *subset match*: an identifier matches when every field the
+pattern gives equals the corresponding field of the identifier. A match that
+names no field of the flavour is a diagnostic.
+
+=== URN
+
+An identifier has a URN form: the identifier written as a URN of its flavour.
+The URN is a projection of the identifier model; a flavour that declares no
+URN is a diagnostic naming the flavour.
+
+=== typed stage
+
+A `typed-stage` is the stage of the document in its lifecycle, named by the
+type of the stage rather than only by its number: `stage: 30` with
+`typed-stage: stage-30`. A stage and a typed stage that do not correspond are
+a diagnostic.
+
+== Code lists
+
+A code list is a set of coded values with their descriptions. It is a model
+class and its instances:
+
+[source,text]
+----
+{
+type: genericode.code-list
+id: rice-defect
+
+{
+type: genericode.entry
+code: 1.0
+description: "Extraneous matter: organic"
+}
+{
+type: genericode.entry
+code: 0.5
+description: "Extraneous matter: inorganic"
+}
+}
+----
+
+A code list has an identifier; its entries have a `code` and a
+`description`, in the languages the list declares. A code list may be written
+as a table of `format: table` (Selagraph 9) whose header names the slots of
+the entry class. A value whose code is not in the code list is a diagnostic
+where the model declares the slot to be drawn from the list.
+
+== Concept mentions and symbol sort
+
+=== Concept mentions
+
+A concept mention is an inline node that names a concept:
+
+[source,text]
+----
+The { type: concept-mention, concept: paddy | paddy } is the rice in the husk.
+----
+
+The mention resolves its concept in the terminology of the document: the
+terms section of the same document, or an imported concept collection. A
+concept that does not resolve is preserved and reported; the mention renders
+its authored text.
+
+=== Concept collections
+
+A concept collection is a node whose content is a set of concepts: a terms
+section, a concept system, or a concept collection class. A collection has an
+identifier, an optional title and its concepts in the order authored.
+
+=== Symbol sort
+
+Concepts, symbols and abbreviations are ordered in the index of a document by
+the sort key of their designation in the language of the document. The sort
+key is a project property of the language: for a script with a collation
+order, the designation is sorted by the collation of that script; for a
+transliteration, by the sort key of the transliteration (Selagraph 15). A
+collection may declare its sort:
+
+[source,text]
+----
+{
+type: glossarist.concept-collection
+sort: collation
+lang: en
+}
+----
+
+A sort that names no collation of the language is a diagnostic; the
+collection is sorted by the code order of its designations.
+
+== Conformance
+
+A conforming processor SHALL resolve a term, a citation, an identifier and a
+code value by the model class of this document.
+
+A conforming processor SHALL implement the concept, designation, definition,
+source, relation, localized concept and concept system classes of the
+terminology model.
+
+A conforming processor SHALL implement the bibliographic item, citation,
+document identifier and contributor classes, and SHALL render a citation in
+the citation styles of this document.
+
+A conforming processor SHALL implement the identifier model, parse an
+identifier from its string and write it to its string, its URN and its subset
+match, and report an identifier that does not parse.
+
+A conforming processor SHALL implement code lists and concept mentions, and
+SHALL sort a collection by the sort of the language.
+
+[bibliography]
+== Bibliography
+
+* [[[glossarist-concept-model-the-terminology-2,glossarist concept-model]]] glossarist concept-model, the terminology model
+* [[[relaton-models-the-bibliographic-model-2,relaton-models]]] relaton-models, the bibliographic model
+* [[[pubid-the-identifier-model-2,pubid]]] pubid, the identifier model
+* [[[oasis-genericode-code-list-representatio,OASIS genericode]]] OASIS genericode, Code List Representation
+* [[[skos-simple-knowledge-organization-syste,SKOS Simple Knowledge Organization System]]] SKOS Simple Knowledge Organization System, W3C Recommendation
+* [[[iso-690-information-and-documentation-gu,ISO 690]]] ISO 690, Information and documentation — Guidelines for bibliographic
+  references

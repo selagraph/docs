@@ -1,0 +1,298 @@
+= Selagraph 10: Code, pseudocode, and verbatim
+:docnumber: 10
+:edition: 1
+:revdate: 2026-12-26
+:copyright-year: 2026
+:language: en
+:title-main-en: Code, pseudocode, and verbatim
+:doctype: standard
+:status: working-draft
+:mn-document-class: ribose
+:mn-output-extensions: xml,html,pdf,rxl
+:local-cache-only:
+
+.Foreword
+This document is part of the Selagraph specifications series. It specifies
+blocks whose content is not parsed as markup: source code, pseudocode,
+verbatim and raw passthrough.
+
+== Introduction
+
+Most blocks of a document carry content the evaluator reads: paragraphs, typed
+constructs, formulas. Three blocks carry content that is not read as markup:
+a block of source code, a block of pseudocode, and a block of verbatim or raw
+text. Their content is preserved exactly as written, and the projection decides
+how it is shown.
+
+A code block and a pseudocode block differ in what their indentation means. In
+a code block the content is a language the projection may highlight. In a
+pseudocode block the leading indentation is content semantics — the structure
+of the algorithm — and inline constructs are permitted inside it. A raw block
+carries text for one target that the language does not interpret.
+
+=== Purpose and scope
+
+This document specifies:
+
+* source-code blocks and their declarations;
+* pseudocode blocks;
+* verbatim and raw passthrough;
+* inline constructs inside verbatim content;
+* the conformance of a processor that reads these blocks.
+
+This document does not specify the syntax highlights a projection applies
+(Selagraph 11), the languages a code block may name (they are data of the
+projection), or arithmetic or syntax of any programming language.
+
+=== Conformance
+
+A conforming processor SHALL preserve the content of a code, pseudocode or raw
+block exactly as written, including its indentation and its blank lines.
+
+A conforming processor SHALL NOT parse the content of a code block as
+Selagraph markup.
+
+A conforming processor SHALL preserve a block whose `lang` or `target` does not
+resolve and SHALL report it as a diagnostic.
+
+[bibliography]
+== Normative references
+
+* [[[selagraph-2-selagraph-syntax,Selagraph 2]]] Selagraph 2, Selagraph syntax
+* [[[selagraph-11-projections-and-output,Selagraph 11]]] Selagraph 11, Projections and output
+* [[[selagraph-17-validation-diagnostics-and,Selagraph 17]]] Selagraph 17, Validation, diagnostics, and limits
+
+== Terms and definitions
+
+=== code block
+a block whose content is source code in a named language
+
+=== pseudocode block
+a block whose content is an algorithm in which indentation is content
+semantics and inline constructs are allowed
+
+=== raw block
+a block whose content is verbatim text for a named target, not interpreted by
+the language
+
+=== inline construct in verbatim
+a delimited construct by which a span inside verbatim content is marked for a
+type, such as an identifier
+
+== Source-code blocks
+
+A source-code block is a typed block whose content is source code:
+
+[source,text]
+----
+{
+type: code
+lang: ruby
+line-numbers: true
+highlight: true
+
+puts "Hello, world."
+}
+----
+
+A code block may also be written with the code fence of the native syntax
+(Selagraph 2):
+
+[source,text]
+----
+```ruby
+puts "Hello, world."
+```
+----
+
+The fence form is the same block as the typed form: it is a block of type
+`code` whose `lang` is the information string of the fence.
+
+=== Declarations
+
+`lang`:: the language of the code, named by a language identifier the
+projection knows. A language the projection does not know is a diagnostic; the
+content is preserved.
+
+`line-numbers`:: whether the projection numbers the lines. The default is
+false.
+
+`highlight`:: whether the projection highlights the syntax. The default is
+false; highlighting requires a `lang`.
+
+`start-line`:: the number of the first line, where line numbering is shown.
+
+A declaration the block does not set takes its default from the configuration
+of the code module of the document.
+
+=== Content
+
+The content of a code block is verbatim. It is not read as Selagraph markup:
+braces, tildes, stars, underscores and backslashes inside it are content. The
+content is preserved exactly as written, including its indentation and its
+blank lines.
+
+Line numbering and syntax highlighting are projection options, not language
+semantics: the graph records the code, its language, and whether numbering and
+highlighting were asked for; the projection decides how they are rendered. A
+projection that cannot number or highlight a language renders the code plain
+and does not fail.
+
+== Pseudocode blocks
+
+A pseudocode block is a typed block whose content is an algorithm:
+
+[source,text]
+----
+{
+type: pseudocode
+numbered: true
+
+for each grain of rice:
+    remove the husk
+    if the grain is broken:
+        discard it
+    otherwise:
+        weigh the grain
+}
+----
+
+In a pseudocode block:
+
+* the leading indentation is content semantics: it is preserved and it carries
+  the structure of the algorithm;
+* inline constructs are permitted, including the shared shorthand, the inline
+  construct, formulas and references (Selagraph 2);
+* the block is not auto-highlighted: there is no language for it, and the
+  projection does not apply syntax highlighting.
+
+[source,text]
+----
+{
+type: pseudocode
+
+for each { term: grain } in the sample:
+    weigh the grain with { math("t_90") }
+    if the grain is *broken*:
+        discard it
+}
+----
+
+The `numbered` declaration asks the projection to number the steps; it
+defaults to false.
+
+A pseudocode block has no `lang`. A `lang` declared on a pseudocode block is a
+diagnostic: a named language would make it a code block.
+
+== Verbatim and raw blocks
+
+=== Verbatim
+
+A verbatim block is a typed block whose content is not interpreted in any way:
+
+[source,text]
+----
+{
+type: verbatim
+
+The text is preserved, brace and all: { not an interpolation }
+}
+----
+
+The content of a verbatim block is preserved exactly; it is not parsed as
+markup and it is rendered as text by a projection.
+
+=== Raw
+
+A raw block carries text for one target that the language does not interpret:
+
+[source,text]
+----
+{
+type: raw
+target: html
+
+<span>ready-made markup</span>
+}
+----
+
+`target` names the output target for which the content is written. A
+projection whose target matches passes the content through verbatim; every
+other projection does not render it. A `target` the processor does not know is
+a diagnostic; the content is preserved with its target.
+
+Raw content is a text value of the graph, not a construct of the language. The
+language has no HTML or XML semantics (Selagraph 1); a `raw` block with the
+target `html` is a payload for an HTML projection and nothing more. The graph
+contains its text; the projection that writes HTML passes it through.
+
+A raw block is the only construct by which markup of another syntax enters a
+document, and it is always attributed to a target. A raw block with no
+`target` is a diagnostic.
+
+=== Escapes
+
+A verbatim or raw block is written in a brace block. A line holding only `}`
+ends the block; a literal line holding only `}` in the content is written with
+the escape `\}`. Inside a code fence, no escape is needed: the fence ends at
+the closing fence.
+
+== Inline constructs inside verbatim content
+
+A span inside code or verbatim content may be marked for a type with a
+delimited inline construct. The delimiter is a triple brace on each side:
+
+[source,text]
+----
+{
+type: code
+lang: selagraph
+
+{{{type.include}}} "base.sel"
+{{{type.include}}} "annex.sel"
+}
+----
+
+A triple-braced span inside code or verbatim content is an inline construct
+(Selagraph 2) whose content is the marked span. The marking records the span
+and its type in the graph; a projection may style it (for example, as a linked
+identifier), and a projection that does not know the type renders the span
+as its text.
+
+[source,text]
+----
+{{{ term: paddy | paddy }}} is the rice in the husk.
+----
+
+Inside the triple braces the ordinary inline syntax of an inline construct
+applies: `{{{ term: paddy | paddy }}}` is an inline construct of type `term`
+whose content is `paddy`. A span that opens `{{{` and does not close before
+the end of the block is a diagnostic; the content is preserved.
+
+Elsewhere — in a paragraph, not in code or verbatim — `{` does not open a
+triple-braced construct: the brace is an interpolation or an inline construct
+(Selagraph 2), and `{{{` there is a syntactic error.
+
+== Conformance
+
+A conforming processor SHALL read a code block in both the typed form and the
+code fence form, and SHALL preserve its content exactly.
+
+A conforming processor SHALL preserve the indentation, the blank lines and the
+inline constructs of a pseudocode block, and SHALL NOT auto-highlight it.
+
+A conforming processor SHALL preserve a raw block together with its target and
+SHALL NOT interpret its content.
+
+A conforming processor SHALL read a triple-braced inline construct inside code
+or verbatim content and record the marked span and its type.
+
+A conforming processor SHALL report an unresolved `lang`, an unknown `target`,
+a `lang` on a pseudocode block, a raw block without a target and an unclosed
+triple-braced span as diagnostics, while preserving the content.
+
+[bibliography]
+== Bibliography
+
+* [[[selagraph-2-selagraph-syntax-2,Selagraph 2]]] Selagraph 2, Selagraph syntax
+* [[[selagraph-11-projections-and-output-2,Selagraph 11]]] Selagraph 11, Projections and output

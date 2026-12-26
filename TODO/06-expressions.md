@@ -1,7 +1,7 @@
 # 06 — Expressions, paths, and filters
 
 - **Series:** Selagraph 6
-- **Status:** todo
+- **Status:** drafted — `sources/006/document.adoc`
 - **Budget:** ~3,000 words
 - **Depends on:** 5
 

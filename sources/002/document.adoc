@@ -6,7 +6,7 @@
 :language: en
 :title-main-en: Selagraph syntax
 :doctype: standard
-:status: draft
+:status: working-draft
 :mn-document-class: ribose
 :mn-output-extensions: xml,html,pdf,rxl
 :local-cache-only:
@@ -56,13 +56,14 @@ A conforming Selagraph writer SHALL write a document back in the same
 spelling it was written in, except where a normalization of Selagraph 17
 states otherwise.
 
+[bibliography]
 == Normative references
 
-* Selagraph 1, Concepts and design
-* Selagraph 4, The model layer
-* Selagraph 5, Values and types
-* Selagraph 6, Expressions, paths, and filters
-* Selagraph 17, Validation, diagnostics, and limits
+* [[[selagraph-1-concepts-and-design,Selagraph 1]]] Selagraph 1, Concepts and design
+* [[[selagraph-4-the-model-layer,Selagraph 4]]] Selagraph 4, The model layer
+* [[[selagraph-5-values-and-types,Selagraph 5]]] Selagraph 5, Values and types
+* [[[selagraph-6-expressions-paths-and-filter,Selagraph 6]]] Selagraph 6, Expressions, paths, and filters
+* [[[selagraph-17-validation-diagnostics-and,Selagraph 17]]] Selagraph 17, Validation, diagnostics, and limits
 
 == Terms and definitions
 
@@ -513,9 +514,10 @@ group, a text value or an expression according to this document.
 A conforming Selagraph reader SHALL preserve a construct whose type value,
 filter or reference does not resolve.
 
+[bibliography]
 == Bibliography
 
-* Selagraph 1, Concepts and design
-* Selagraph 4, The model layer
-* Selagraph 5, Values and types
-* Selagraph 17, Validation, diagnostics, and limits
+* [[[selagraph-1-concepts-and-design-2,Selagraph 1]]] Selagraph 1, Concepts and design
+* [[[selagraph-4-the-model-layer-2,Selagraph 4]]] Selagraph 4, The model layer
+* [[[selagraph-5-values-and-types-2,Selagraph 5]]] Selagraph 5, Values and types
+* [[[selagraph-17-validation-diagnostics-and-2,Selagraph 17]]] Selagraph 17, Validation, diagnostics, and limits

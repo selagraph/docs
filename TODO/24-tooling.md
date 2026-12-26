@@ -1,7 +1,7 @@
 # 24 — Tooling
 
 - **Series:** Selagraph 24
-- **Status:** todo
+- **Status:** drafted — `sources/024/document.adoc`
 - **Budget:** ~6,000 words
 - **Depends on:** 2, 3
 

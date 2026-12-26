@@ -1,0 +1,119 @@
+= Selagraph G4: Sample corpus
+:docnumber: G4
+:edition: 1
+:revdate: 2026-12-26
+:copyright-year: 2026
+:language: en
+:title-main-en: Sample corpus
+:doctype: standard
+:status: working-draft
+:mn-document-class: ribose
+:mn-output-extensions: xml,html,pdf,rxl
+:local-cache-only:
+
+.Foreword
+This guide is the sample corpus of Selagraph: one sample per feature and the
+reference document `rice.sel`.
+
+== Introduction
+
+The sample corpus is a set of documents in the `samples/` directory of the
+repository. Each sample demonstrates a feature of Selagraph; the reference
+document `rice.sel` is the worked example of the whole language, a standards
+document rewritten in the edition-5 syntax.
+
+The samples are illustrative. Where a sample and a specification differ, the
+specification governs.
+
+== The reference document: rice.sel
+
+`samples/rice.sel` is the reference document. It is the rice specification
+written as a Selagraph document in the interpretive mode: a preamble with
+`use` declarations, the module metadata of the ISO document model, the document
+settings, module configuration, typed sections, terms and definitions as
+concepts of the terminology model, requirements, formulas and tests,
+references, rules and assertions.
+
+The reference document exercises:
+
+* the preamble, imports and module metadata;
+* the typed sections, clauses, annexes and terms section;
+* the terms and definitions as model fill-ins, with titles delegated to the
+  document model regions;
+* requirements and their verification;
+* formulas and units;
+* references and cross-references;
+* the interpretive control: `let`, rules and `assert`.
+
+== The samples
+
+[cols="1,4",options="header"]
+|===
+| Sample | Feature
+
+| `samples/rice.sel` | the reference document: a standards document in Selagraph
+
+| `samples/formula.sel` | formulas and quantities: `math.formula` with the asciimath surface, `units.quantity` with the asciiunits surface, an explicit conversion
+
+| `samples/diagram.sel` | a diagram: the diagram model and the Mermaid surface
+
+| `samples/translation.sel` | language, script and transliteration: localized values, ruby, transliteration, a delegated title
+
+| `samples/template.sel` | a template as a typed model constructor, and an assertion
+
+| `samples/data.sel` | a data block in the table format and a typed table, with data declared from a file
+
+| `samples/index.sel` | index terms, subterms, a range index term and the index section
+
+| `samples/security.sel` | classification, protected content and a chain anchor
+
+| `samples/governance.sel` | a decision (resolution) with its voting
+
+| `samples/annotation.sel` | CHAM: a piece with markers and annotation entries
+
+| `samples/collection.sel` | a collection manifest with member documents
+|===
+
+== Using the samples
+
+Check a sample:
+
+[source,sh]
+----
+selagraph check samples/rice.sel
+----
+
+Evaluate an interpretive sample and print its graph:
+
+[source,sh]
+----
+selagraph eval samples/rice.sel --mode interpretive
+----
+
+Project a sample:
+
+[source,sh]
+----
+selagraph materialize samples/rice.sel --to jsonld
+selagraph render samples/rice.sel --target html --out out/
+----
+
+A sample used by a test of the implementation is a conformance corpus: the
+round-trip suite of Selagraph 3 parses each sample, renders it, and parses it
+again to the same graph.
+
+== Adding a sample
+
+A new sample names the feature it demonstrates in its section heading and
+uses only constructs of the specification series. A sample that depends on a
+model imports it in its preamble; a sample that is interpretive declares
+`mode: interpretive`. Add the sample to the table of this guide with the
+feature it demonstrates.
+
+[bibliography]
+== Bibliography
+
+* [[[selagraph-2-selagraph-syntax,Selagraph 2]]] Selagraph 2, Selagraph syntax
+* [[[selagraph-9-surfaces-data-and-inclusion,Selagraph 9]]] Selagraph 9, Surfaces, data, and inclusion
+* [[[selagraph-18-document-semantics,Selagraph 18]]] Selagraph 18, Document semantics
+* [[[selagraph-23-annotation-semantics,Selagraph 23]]] Selagraph 23, Annotation semantics

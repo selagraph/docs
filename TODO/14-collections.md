@@ -1,7 +1,7 @@
 # 14 — Collections and multi-document composition
 
 - **Series:** Selagraph 14
-- **Status:** todo
+- **Status:** drafted — `sources/014/document.adoc`
 - **Budget:** ~2,000 words
 - **Depends on:** 9
 

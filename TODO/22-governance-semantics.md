@@ -1,7 +1,7 @@
 # 22 — Governance semantics
 
 - **Series:** Selagraph 22
-- **Status:** todo
+- **Status:** drafted — `sources/022/document.adoc`
 - **Budget:** ~2,000 words
 - **Depends on:** 4
 

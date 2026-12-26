@@ -1,7 +1,7 @@
 # 03 — Grammar reference
 
 - **Series:** Selagraph 3
-- **Status:** todo
+- **Status:** drafted — `sources/003/document.adoc`
 - **Budget:** ~2,000 words
 - **Depends on:** 2
 

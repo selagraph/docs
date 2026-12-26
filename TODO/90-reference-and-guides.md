@@ -3,6 +3,9 @@
 Documents that are not part of the 24-document normative series: reference
 apparatus and learning material.
 
+**Status:** all drafted — R1–R6 in `sources/r1`–`sources/r6`, G1–G4 in
+`sources/g1`–`sources/g4`, and the sample corpus in `samples/`.
+
 ## Reference
 
 - **R1 — Syntax reference card** (~1 page): the sigils, the keyword list,

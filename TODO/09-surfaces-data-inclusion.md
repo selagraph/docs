@@ -1,7 +1,7 @@
 # 09 — Surfaces, data, and inclusion
 
 - **Series:** Selagraph 9
-- **Status:** todo
+- **Status:** drafted — `sources/009/document.adoc`
 - **Budget:** ~6,000 words
 - **Depends on:** 4
 

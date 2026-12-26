@@ -1,7 +1,7 @@
 # 15 — Language, script, and transliteration
 
 - **Series:** Selagraph 15
-- **Status:** todo
+- **Status:** drafted — `sources/015/document.adoc`
 - **Budget:** ~2,500 words
 - **Depends on:** 4
 

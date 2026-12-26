@@ -1,0 +1,316 @@
+= Selagraph 3: Grammar reference
+:docnumber: 3
+:edition: 1
+:revdate: 2026-12-26
+:copyright-year: 2026
+:language: en
+:title-main-en: Grammar reference
+:doctype: standard
+:status: working-draft
+:mn-document-class: ribose
+:mn-output-extensions: xml,html,pdf,rxl
+:local-cache-only:
+
+.Foreword
+This document is part of the Selagraph specifications series. It is the
+machine-oriented companion to Selagraph 2, *Selagraph syntax*: it specifies
+the formal grammar of the native syntax, the two entry points from which the
+grammar is compiled, and the sealed artifact the grammar compiles to.
+
+== Introduction
+
+A Selagraph reader must accept exactly the native syntax that Selagraph 2
+specifies, and nothing else. The reference implementation establishes that
+acceptance with a formal grammar written in PARG, the grammar DSL of the
+Parsanol parser runtime, compiled to a sealed artifact. The `.parg` source is
+the single source of truth; the artifact is derived from it.
+
+The grammar recognises *form*. It does not decide *meaning*: whether a type
+value resolves, whether a slot exists, whether a declaration fills a slot of
+the type that encloses it. Those questions are settled by the model layer
+(Selagraph 4) and reported by validation (Selagraph 17). This division is
+deliberate: a grammar that knew the vocabulary would make the vocabulary part
+of the language, and the vocabulary is data.
+
+This document specifies the grammar source, its two entry points, the rule
+layer, the sealed artifact, and how a change to the grammar is made and
+verified.
+
+=== Purpose and scope
+
+This document specifies:
+
+* the PARG source: its name, version and authority as the single source of
+  truth;
+* the two entry points of the grammar, `document` and `inline`;
+* the rule layer: terminals, block rules, state captures and inline rules;
+* the sealed artifact: its fields, its entries and its hashes;
+* the procedure by which a grammar change is made and checked;
+* the limits of what the grammar decides.
+
+This document does not specify the meaning of the constructs it recognises;
+that is Selagraph 2 and, for the vocabulary, Selagraph 4.
+
+=== Conformance
+
+A conforming Selagraph grammar SHALL be written in PARG and SHALL compile to
+a sealed artifact that records the `document` and `inline` entries and the
+hashes of the source and of its semantics.
+
+A conforming Selagraph grammar SHALL fail its staleness check when the
+committed artifact does not match the `.parg` source.
+
+A conforming grammar SHALL recognise construct form only, and SHALL NOT encode
+any type value, slot name or vocabulary term in its rules.
+
+[bibliography]
+== Normative references
+
+* [[[selagraph-2-selagraph-syntax,Selagraph 2]]] Selagraph 2, Selagraph syntax
+* [[[selagraph-4-the-model-layer,Selagraph 4]]] Selagraph 4, The model layer
+* [[[selagraph-17-validation-diagnostics-and,Selagraph 17]]] Selagraph 17, Validation, diagnostics, and limits
+
+== Terms and definitions
+
+=== PARG
+the grammar DSL of the Parsanol parser runtime
+
+=== grammar source
+the `.parg` file that is the single source of truth for the native syntax
+
+=== entry point
+a named root rule of the grammar compiled for a named layer
+
+=== state capture
+a grammar rule that records a state — a heading depth, a fence, a table —
+for the rule that follows it
+
+=== sealed artifact
+the compiled, hashed form of the grammar source, derived from the source and
+never edited by hand
+
+=== round-trip suite
+the corpus and checks that parse, render and re-parse a document
+
+== The grammar source
+
+The grammar source is `ceradoc/grammar/ceradoc-selagraph.parg`, compiled to
+`ceradoc/grammar/ceradoc-selagraph.artifact.json`. It names the grammar and
+its version in its opening declaration:
+
+[source,text]
+----
+grammar CeradocSelagraph version "0.1.0" {
+----
+
+The `.parg` file is the single source of truth. Every other form of the
+grammar — the sealed artifact, the compiled rules the parser loads, the
+coverage report — is derived from it. A change to the native syntax is a
+change to the `.parg` source followed by a recompilation; the artifact is
+never edited by hand.
+
+The grammar is written against the native syntax of Selagraph 2. It supplies
+the constructs that document specifies: the preamble; the tilde heading with
+its depth capture; the brace block with its declaration head; the group, text
+value and expression value forms; the inline construct; the shared shorthand;
+the table; the code fence; the anchors and references.
+
+=== Grammar identity
+
+The grammar declaration carries a name and a version. The model layer
+identifies the grammar by the pair (name, version), and a document may record
+the grammar version it was written against. A grammar whose version differs
+from the version a processor compiles is reported, not silently accepted.
+
+The `.parg` source records, in its header comment, which source repository
+and issue each non-obvious rule originates from. A rule added to cope with a
+known parser defect names the defect in the comment, as a rule at the head of
+the file does for the flat capture of heading depth.
+
+== The two entry points
+
+The grammar declares two entry points, one for each layer of the syntax:
+
+[source,text]
+----
+entry document: document
+entry inline: inline_document
+----
+
+`document` is the block layer. It is line oriented: every construct has its
+own rule with typed captures. A heading is captured flat with a `level`
+capture, and the block layer's consumer nests the headings into a tree. The
+flat capture is deliberate: depth-unrolled heading rules re-parse the tail of
+the document once for every level, which is quadratic in the number of
+sections; the flat capture keeps the block layer linear in the size of the
+input.
+
+`inline` is the inline layer. It is run over the text the block layer
+captured, not over the document as a whole. Its root rule is
+`inline_document`.
+
+The two entries are compiled into the one artifact. Each has its own root
+rule and its own compiled rule set; a rule of the inline layer is not
+reachable from the block layer and need not be.
+
+== The rule layer
+
+=== Terminals
+
+The terminals are the alphabet the block rules are written over: end of
+line, blank line, horizontal whitespace, the name segment, the dotted name,
+the quoted string, and the escape. A terminal recognises form only. No
+terminal matches a word of any vocabulary.
+
+[source,text]
+----
+name_segment  = [A-Za-z0-9_-]+
+dotted_name   = name_segment ("." name_segment)*
+escape        = "\\" .
+----
+
+=== Block rules
+
+The block rules recognise, in order of precedence at the start of a line:
+
+* the shebang line and the comment line, both discarded;
+* the preamble marker — a line holding only the word `preamble` after a
+  backtick; the bullet is a literal of the grammar, not a vocabulary word;
+* the document title — `=` and a space;
+* the heading — a run of two to six tildes followed by a space; the count of
+  tildes is captured as `level`;
+* a list marker — `* `, `- `, or `1. `;
+* a code fence — three backticks;
+* a table row — a line beginning with `|`, recognised only inside a brace
+  block whose declaration head declares a table type;
+* the brace block delimiters — a line holding only `{` or only `}`;
+* the declaration line — a dotted name, a colon, and a phrase;
+* a paragraph line.
+
+=== State captures
+
+A construct that opens a state records it in a capture so that the rule after
+it can read it. Three states are captured explicitly:
+
+* `level` — the depth of a heading, taken from the count of tildes. The
+  consumer nests the flat sequence of sections by `level`; the grammar does
+  not nest them recursively.
+* the tilde fence — the state of being inside a `~`-delimited span, so that
+  the terminator of an inline span is recognised before a new span opens.
+* table state — the state of being inside a table row run, in which a line
+  beginning with `|` is a row and not a paragraph.
+
+A capture that is not consumed by the construct it describes is a grammar
+defect; the state captures are part of the contract of the rule layer.
+
+=== Inline rules
+
+The inline layer is ordered: a delimited construct is recognised before the
+shorthand that shares its delimiter, and the macro-like constructs — the
+interpolation `{ expr }`, the inline construct `{ declarations | content }`,
+the reference `#id`, the cross-reference `xref(...)` — are recognised before
+emphasis. An emphasis rule that ran first would consume the braces and the
+hash of a construct that opens the same way.
+
+The inline layer recognises the shared shorthand of Selagraph 2 (`**strong**`,
+`_emphasis_`, `` `code` ``, `^sup^`, `~sub~`, `~~strike~~`, `==highlight==`),
+the inline construct, the interpolation, the escape and the plain text run.
+It does not recognise shorthands declared by a model; a declared shorthand is
+read by the vocabulary-driven reader from the shorthand declaration of the
+loaded module, not by a rule of the grammar.
+
+== The sealed artifact
+
+The compiled artifact is a JSON document with a fixed set of fields: the
+grammar name and version, the two entries with their root rules, the compiled
+rule table, and two hashes.
+
+=== Fields
+
+`name`, `version`:: the grammar identity from the grammar declaration.
+
+`entries`:: an object mapping each entry name (`document`, `inline`) to its
+root rule and the index of its compiled rule set.
+
+`rules`:: the compiled rule table.
+
+`source_hash`:: the hash of the `.parg` source text from which the artifact
+was compiled.
+
+`semantics_hash`:: the hash of the grammar's semantics: the rule names and
+the capture names the source declares, taken independently of whitespace and
+comments.
+
+=== Staleness
+
+The artifact records the hashes of the source and of the semantics it was
+compiled from. A check recomputes both hashes from the committed `.parg`
+source and compares them with the artifact. A mismatch means the artifact is
+stale: it was compiled from a different source than the one committed. A
+stale artifact SHALL fail the check, and the check SHALL run in the test suite
+and in continuous integration.
+
+[source,text]
+----
+bundle exec rake grammar:check
+----
+
+The check compares the two hashes, not the whole artifact, so that a change
+that alters rule names or captures is distinguished from one that alters only
+the source text.
+
+== How a grammar change is made
+
+A grammar change is made in four steps, in order.
+
+. Edit `ceradoc-selagraph.parg`. The change is a rule, a terminal or a state
+  capture; it is never an edit of the artifact.
+. Recompile the artifact from the source.
+. Re-seal: the compiler writes the source and semantics hashes.
+. Run the round-trip suite: parse the corpus, render it back, and parse the
+  rendered form. The suite fails if a document parses to a graph, renders,
+  and re-parses to a different graph.
+
+A grammar change that alters a construct Selagraph 2 specifies also changes
+Selagraph 2. The spec is the authority; the grammar follows it.
+
+== Limits
+
+The grammar captures form, not meaning. Inside the grammar:
+
+* no type value is matched by a word — a type value is a dotted name, and any
+  dotted name is accepted;
+* no slot name is matched;
+* no declaration is checked against a model;
+* no reference is resolved;
+* no constraint from a model is evaluated.
+
+These are the work of the model layer (Selagraph 4) and of validation
+(Selagraph 17). A grammar that attempted them would make every vocabulary
+change a grammar change, contradicting the axiom that the vocabulary is data.
+
+== Conformance
+
+A conforming grammar SHALL be a PARG source that compiles to a sealed
+artifact.
+
+A conforming grammar SHALL declare both entry points, `document` and `inline`,
+and SHALL expose them in its artifact.
+
+A conforming grammar SHALL capture heading depth flat with a `level` capture,
+and SHALL record the tilde-fence and table states.
+
+A conforming grammar SHALL order inline rules so that the inline construct
+and the interpolation are recognised before the shared shorthand.
+
+A conforming grammar SHALL fail its check when the artifact is stale against
+the source.
+
+A conforming grammar SHALL recognise form only and SHALL NOT encode vocabulary
+terms.
+
+[bibliography]
+== Bibliography
+
+* [[[parsanol-the-parser-runtime-of-the-selag,Parsanol]]] Parsanol, the parser runtime of the Selagraph reference implementation
+* [[[ceradoc-the-selagraph-reference-implemen,Ceradoc]]] Ceradoc, the Selagraph reference implementation: grammar source and tests

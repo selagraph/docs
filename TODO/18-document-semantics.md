@@ -1,7 +1,7 @@
 # 18 — Document semantics
 
 - **Series:** Selagraph 18
-- **Status:** todo
+- **Status:** drafted — `sources/018/document.adoc`
 - **Budget:** ~7,000 words
 - **Depends on:** 4
 
