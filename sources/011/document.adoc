@@ -1,0 +1,390 @@
+= Selagraph 11: Projections and output
+:docnumber: 11
+:edition: 1
+:revdate: 2026-12-26
+:copyright-year: 2026
+:language: en
+:title-main-en: Projections and output
+:doctype: standard
+:status: working-draft
+:mn-document-class: ribose
+:mn-output-extensions: xml,html,pdf,rxl
+:local-cache-only:
+
+.Foreword
+This document is part of the Selagraph specifications series. It specifies
+projections and output: the pure functions that produce every output form
+from the model-text-graph, the materialization of model instances into wire
+formats, the projection matrix, and the directives that configure an output.
+
+== Introduction
+
+Everything produced from a Selagraph document is a *projection*. A document
+is a model-text-graph; a projection is a pure function from the graph, a
+target and options to an output representation. HTML, PDF, JSON-LD, SVG, a
+formula rendering, an attachment set — each is a projection.
+
+A projection is a *materialization* when it returns an instance of a model in
+a wire format the model declares; it is a *rendering* when it produces a
+presentation. Which projection exists for which type is declared by the model
+and not by the language (Selagraph 4).
+
+Output directives are the document's request to a projection. They state a
+target and its options — fonts, page flow, styling hooks — and they are read
+only by the projection they name. The language itself has no presentation
+semantics (Selagraph 1); the directives are options passed to a projection,
+not constructs of the graph.
+
+=== Purpose and scope
+
+This document specifies:
+
+* a projection: its signature, declaration and chaining;
+* materialization and the wire formats of a model;
+* the projection matrix: which projection exists for which type and target;
+* escaping: the projection's responsibility;
+* output directives: targets, fonts, and how a directive is resolved;
+* page flow;
+* styling hooks;
+* views, the default projection of a type.
+
+This document does not specify the value algebra (Selagraph 5), the templates
+and views by which a type is given a default projection (Selagraph 8), the
+resources a projection emits (Selagraph 12), or the domain models whose
+projections this document names (Selagraphs 18 to 23).
+
+=== Conformance
+
+A conforming projection SHALL be a pure function of the instance, the target
+and the options, and SHALL be deterministic.
+
+A conforming projection SHALL escape its own output syntax and SHALL NOT
+depend on the document to escape for it.
+
+A conforming projection SHALL report an unknown target and an unresolved
+directive as diagnostics.
+
+[bibliography]
+== Normative references
+
+* [[[selagraph-1-concepts-and-design,Selagraph 1]]] Selagraph 1, Concepts and design
+* [[[selagraph-4-the-model-layer,Selagraph 4]]] Selagraph 4, The model layer
+* [[[selagraph-5-values-and-types,Selagraph 5]]] Selagraph 5, Values and types
+* [[[selagraph-8-templates-and-views,Selagraph 8]]] Selagraph 8, Templates and views
+* [[[selagraph-12-resources-and-attachments,Selagraph 12]]] Selagraph 12, Resources and attachments
+* [[[selagraph-17-validation-diagnostics-and,Selagraph 17]]] Selagraph 17, Validation, diagnostics, and limits
+
+== Terms and definitions
+
+=== projection
+a pure function from an instance, a target and options to an output
+representation
+
+=== materialization
+a projection to an instance of a model in a wire format the model declares
+
+=== target
+the name of an output form: `html`, `pdf`, `xml`, `json`, `svg`, `jsonld`,
+`rxl`, and others
+
+=== projection declaration
+`projection <name> { … }` in the document profile of a model
+
+=== output directive
+the `output` declaration of a document that states a target and its options
+
+=== font rule
+a declaration in an output directive naming a font family, style, weight,
+size and role, per script or language
+
+=== page flow
+the break, orientation and keep declarations a paged projection honours
+
+=== styling hook
+a `class`, `role` or `span` value a document attaches to a node for a
+projection to style
+
+== Projection
+
+A projection is a pure function:
+
+[source,text]
+----
+project(instance, target, options) -> output
+----
+
+`instance`:: the node or value to project.
+`target`:: the output form: `html`, `pdf`, `xml`, `json`, `svg`, `jsonld`,
+`rxl`, or any other name a model declares.
+`options`:: the output directives and configuration that apply to the target.
+
+The result is the output representation: a string, a tree, or a set of
+resources. The projection is deterministic: the same instance, target and
+options produce the same output.
+
+=== Projection declaration
+
+A model declares a projection in its document profile (Selagraph 4):
+
+[source,lml]
+----
+profile math {
+  projection mathml { target: "mathml" }
+  projection svg    { target: "svg" }
+}
+----
+
+`projection <name> { … }` names the projection and the targets it serves. A
+projection is a function of its model's instances only: a projection declared
+for a class projects instances of that class and its subclasses.
+
+A projection chains: the output of one projection may be the input of another.
+A formula is projected to MathML and the MathML is projected to an HTML
+fragment; the chain runs left to right and each step is a projection of the
+same instance or of the value the previous step produced.
+
+=== Unknown target
+
+A target that no projection and no output directive declares is a diagnostic
+naming the target and the instance. A projection asked for a target it does
+not serve does not return an empty output; it reports the target.
+
+== Materialization
+
+A materialization is a projection to an instance of a model in a wire format
+the model declares. A model declares its wire mappings (Selagraph 4): `xml`,
+`key_value`, `yaml`, `json`, `toml`. One instance may be materialized in every
+mapping its schema declares.
+
+[source,text]
+----
+materialize(bibliographic-item, to: "json")
+----
+
+The materialization of a node is its value in the target format, written by
+the mapping the model declares (Selagraph 9). The mapping is the model's; the
+language has no serialization of its own. A node whose type declares no
+mapping for the target is a diagnostic.
+
+== The projection matrix
+
+The projection matrix is the reference of which projection exists for which
+type and target. It is data, generated from the projection declarations of
+the loaded models; the full matrix is the reference R4 of the series. The
+principal entries are:
+
+[cols="1,2,2",options="header"]
+|===
+| Type | Projection | Target
+
+| formula (math model) | MathML | `mathml`
+| formula | SVG (logifos) | `svg`
+| formula | LaTeX | `latex`
+| quantity (units model) | unit expression | `text`
+| chemical (chem model) | SVG, MathML, HTML, LaTeX, CML | `svg`, `mathml`, `html`, `latex`, `cml`
+| diagram (etassia) | SVG | `svg`
+| vector (eikogram) | SVG, PDF, CGM, EMF, WMF, PostScript | each target
+| raster (eikopixel) | PNG, APNG, MNG, JNG | each target
+| matrix (eikomatrix) | matrix symbols, QR | `svg`
+| document (document model) | HTML, PDF, XML, RXL | each target
+| any node | JSON-LD | `jsonld`
+| any node | RDF | `rdf`
+|===
+
+A row of the matrix names a type, the projection, and the target. A projection
+that the loaded vocabulary does not declare does not exist for that document;
+the matrix is a view of the vocabulary, not a fixed table of the language.
+
+=== Rendering
+
+A rendering is a projection that produces a presentation: HTML, PDF, SVG.
+The rendering of a node uses the view of its type (below); a rendering
+records nothing in the graph and changes nothing in the document.
+
+== Escaping
+
+The projection is responsible for the syntax it writes. An HTML projection
+escapes for HTML; a LaTeX projection escapes for LaTeX; a JSON projection
+escapes for JSON. The language has no markup syntax and no escaping of its
+own beyond its own surface (Selagraph 2).
+
+A projection SHALL NOT rely on the document to escape its content. The content
+of a node is text and nodes; the projection encodes it for its target.
+
+The language has no raw HTML and no HTML semantics (Selagraph 1). A `raw`
+block (Selagraph 10) is text attributed to a target; the projection for that
+target passes it through as text and every other projection does not render
+it.
+
+== Output directives
+
+An output directive is the document's declaration of a target and its
+options. It is the one place where presentation options are written:
+
+[source,text]
+----
+document {
+  output {
+    pdf {
+      font {
+        family: "Source Serif"
+        style: normal
+        weight: 400
+        size: 10pt
+        role: body
+      }
+      font {
+        family: "Noto Serif CJK JP"
+        role: body
+        lang.ja: true
+        script.jpne: true
+      }
+    }
+    site {
+      font {
+        family: "Source Sans"
+        role: body
+      }
+    }
+  }
+}
+----
+
+`document { output { <target> { … } } }` declares the options of one target.
+The options are read only by the projection of that target; a directive for a
+target that is not projected is not an error, and a directive for a target no
+projection knows is a diagnostic.
+
+=== Targets and directives
+
+Each target names the output form and the options the projection of that form
+understands. The directives of a target include:
+
+* fonts;
+* page flow;
+* styling hooks;
+* the selection of the projection of a type where it differs from the view
+  (Selagraph 8);
+* target-specific options the projection declares.
+
+=== Fonts
+
+A font directive names the fonts a projection uses:
+
+[source,text]
+----
+font {
+  family: "Source Serif"
+  style: normal
+  weight: 400
+  size: 10pt
+  role: body
+  script.jpne: true
+  lang.ja: true
+}
+----
+
+`family`, `style`, `weight`, `size`, `role`:: the family, style, weight, size
+and role (body, heading, code, formula, note) of the font.
+
+`script.<code>`:: applies the font to the script named by the ISO 15924 code
+(Selagraph 15).
+
+`lang.<code>`:: applies the font to the language named by the ISO 639 code.
+
+Fonts are output directives, not document content: the document names a font,
+and the projection resolves it. Resolution is the work of Fontist and Fontisan
+(the font model, Selagraph 21); the document does not embed a font, and a font
+that does not resolve is a diagnostic naming the declaration. Fonts are
+options: changing a font changes the projection and not the document.
+
+=== Page flow
+
+A paged projection honours page-flow declarations on a node:
+
+`break: page|column`:: break before the node to the next page or column.
+
+`orientation: portrait|landscape`:: the orientation of the page from the
+node.
+
+`keep: with-next|lines`:: keep the node with the next node, or keep its lines
+together.
+
+`columns: <n>`:: the number of columns of the node's content.
+
+A page-flow declaration is honoured by a paged projection (PDF) and ignored by
+a screen projection (HTML, site). A screen projection that ignores a
+page-flow declaration does so silently: the declaration is an option of a
+paged target and not a constraint of the graph.
+
+=== Styling hooks
+
+A node may carry a styling hook: a `class`, a `role`, or a `span` naming a
+category. A projection may style a node by its hook; a projection that does
+not know the hook renders the node without styling.
+
+[source,text]
+----
+{
+type: requirement
+class: safety
+role: emphasized
+
+The device shall be earthed.
+}
+----
+
+A stylesheet selection in an output directive names the stylesheet a target
+applies; a document may include a user style sheet for that target. The style
+values are honoured per projection: a class honoured by PDF is ignored by a
+projection that does not use it.
+
+== Views
+
+A view is the default projection of a type (Selagraph 8):
+
+[source,text]
+----
+view math.formula {
+  show: mathml
+}
+----
+
+A projection of a node whose type has a view uses the view's projection unless
+the output directive names another projection for that type. The view is the
+default; the directive overrides it for the nodes it names.
+
+== Conformance
+
+A conforming projection SHALL be a pure function of the instance, the target
+and the options, and SHALL be deterministic.
+
+A conforming projection SHALL declare the targets it serves and SHALL report an
+unknown target as a diagnostic.
+
+A conforming projection SHALL escape its output for its own syntax and SHALL
+NOT depend on the document to escape.
+
+A conforming processor SHALL read an output directive for every target it
+recognises and SHALL report a directive for an unknown target as a diagnostic.
+
+A conforming processor SHALL resolve a font directive through the font model
+and SHALL report an unresolved font as a diagnostic.
+
+A conforming paged projection SHALL honour the page-flow declarations of this
+document; a screen projection SHALL ignore them.
+
+A conforming projection SHALL use the view of a type as the default projection
+of that type.
+
+[bibliography]
+== Bibliography
+
+* [[[selagraph-4-the-model-layer-2,Selagraph 4]]] Selagraph 4, The model layer
+* [[[selagraph-8-templates-and-views-2,Selagraph 8]]] Selagraph 8, Templates and views
+* [[[selagraph-12-resources-and-attachments-2,Selagraph 12]]] Selagraph 12, Resources and attachments
+* [[[logifos-the-formula-rendering-projection,Logifos]]] Logifos, the formula rendering projection
+* [[[etassia-the-diagram-projection,Etassia]]] Etassia, the diagram projection
+* [[[fontist-and-fontisan-the-font-model-and,Fontist and Fontisan]]] Fontist and Fontisan, the font model and resolution
+* [[[eikogram-eikopixel-eikomatrix-and-claric,Eikogram]]] Eikogram, Eikopixel, Eikomatrix and Claricle, the vector, raster and matrix
+  projections

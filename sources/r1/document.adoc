@@ -1,0 +1,139 @@
+= Selagraph R1: Syntax reference card
+:docnumber: R1
+:edition: 1
+:revdate: 2026-12-26
+:copyright-year: 2026
+:language: en
+:title-main-en: Syntax reference card
+:doctype: standard
+:status: working-draft
+:mn-document-class: ribose
+:mn-output-extensions: xml,html,pdf,rxl
+:local-cache-only:
+
+.Foreword
+This document is the reference card of the Selagraph syntax (Selagraph 2).
+
+== Introduction
+
+The card lists the sigils, the keywords, the grammar of a type value and the
+shorthand set of the native Selagraph syntax. It refers to Selagraph 2 for the
+normative statement of every construct.
+
+== Sigils
+
+[cols="1,3",options="header"]
+|===
+| Sigil | Meaning
+
+| `~~~ Heading` | a section, one tilde per depth (two to six)
+| `{` on a line | open a block
+| `}` on a line | close the innermost block
+| `**text**` | strong
+| `_text_` | emphasis
+| `` `text` `` | code
+| `^text^` | superscript
+| `~text~` | subscript
+| `~~text~~` | strike
+| `==text==` | highlight
+| `\` | escape the next character
+| `//` | a comment to the end of the line
+| `#id` | a reference to the node with identifier `id`
+| ```` ``` ```` | a code fence
+| `\|` at line start | a table row; cells separated by `\|`
+| `* `, `- ` | an unordered list item
+| `1. ` | an ordered list item
+| `key: value` | a declaration
+| `key { … }` | a group or a text value
+| `key: { expr }` | an expression value
+| `{ declarations \| content }` | an inline construct
+| `{ expr }` | an interpolation
+| `{{{ … }}}` | an inline construct inside verbatim content
+| `preamble` (after `` ` ``) | opens the preamble
+| `=` and a space | the document title
+|===
+
+== Keywords
+
+[cols="1,3",options="header"]
+|===
+| Keyword | Meaning
+
+| `preamble` | the preamble block
+| `mode` | `markup` or `interpretive`
+| `use` | import a module; `from` a path
+| `prefixes` | prefix bindings
+| `include` | include a document; `as` a name
+| `data` | declare data from a file
+| `type` | the type value of a construct
+| `id` | the identifier of a node
+| `let` | an immutable binding
+| `fn` | a function
+| `template` | a typed model constructor
+| `view` | the default projection of a type; `show:`
+| `rule` | a derivation
+| `assert` | an assertion
+| `for` | iteration; `in`, `where`
+| `repeat` | repetition; `as`
+| `when` | a conditional block
+| `if … then … else` | a conditional expression
+| `else` | the alternative branch
+| `and`, `or`, `not` | boolean operators
+| `mod` | the modulo operator
+| `in` | membership
+| `where` | a predicate keyword in a loop
+| `limit`, `offset`, `reversed` | loop modifiers
+| `this`, `parent`, `root`, `doc`, `modules`, `types` | path axes
+| `nil`, `true`, `false` | literals
+| `shorthand` | a shorthand declaration
+|===
+
+== Type values
+
+[source,text]
+----
+type value  = segment ("." segment)*
+segment     = letter | digit | "_" | "-"
+----
+
+The first segment names the module whose vocabulary declares the type; the
+remaining segments walk that vocabulary. A type value resolves by vocabulary
+and never by a parser keyword.
+
+== Shorthand
+
+[cols="2,1",options="header"]
+|===
+| Spelling | Meaning
+
+| `**text**` | strong
+| `_text_` | emphasis
+| `` `text` `` | code
+| `^text^` | superscript
+| `~text~` | subscript
+| `~~text~~` | strike
+| `==text==` | highlight
+|===
+
+== Declarations
+
+[cols="1,3",options="header"]
+|===
+| Form | Meaning
+
+| `key: value` | a declaration
+| `key: { expr }` | an expression value
+| `key { text }` | a text value
+| `key { … }` | a group
+| `key.lang.en { text }` | a dotted key
+| `key:` | a boolean asserted, or a group opened
+| `[a, b]` | a list
+| `{k: v}` | an ordered map
+| `#id` | a reference
+|===
+
+[bibliography]
+== Bibliography
+
+* [[[selagraph-2-selagraph-syntax,Selagraph 2]]] Selagraph 2, Selagraph syntax
+* [[[selagraph-3-grammar-reference,Selagraph 3]]] Selagraph 3, Grammar reference

@@ -1,0 +1,805 @@
+= Selagraph 18: Document semantics
+:docnumber: 18
+:edition: 1
+:revdate: 2026-12-26
+:copyright-year: 2026
+:language: en
+:title-main-en: Document semantics
+:doctype: standard
+:status: working-draft
+:mn-document-class: ribose
+:mn-output-extensions: xml,html,pdf,rxl
+:local-cache-only:
+
+.Foreword
+This document is part of the Selagraph specifications series. It specifies
+the document semantics: the model of a document — its structure, its
+apparatus, its requirements, its change record, its index, its tables, its
+figures and its citations — as a Selagraph model.
+
+== Introduction
+
+The document semantics are a model. A clause, an annex, a requirement, a
+footnote, an index term, a figure and a citation are classes of the document
+model and nodes of the model-text-graph; their slots, their content model and
+their projections are declared in LML (Selagraph 4). The document model
+adopts the basic document model (basicdoc) and the standards document model
+(standoc) of Metanorma, and the ISO document model built on them. The
+document semantics of Selagraph are their profile.
+
+Because the document semantics are a model, the language has no document
+vocabulary of its own: there is no grammar keyword for a clause, a figure or an
+index term. A document types its nodes by value from the model, and a model
+may be extended without a change to the syntax.
+
+=== Purpose and scope
+
+This document specifies the document model and the constructs it declares:
+
+* document structure: the document, its sections and annexes, foreword,
+  introduction, bibliography, concepts, symbols and abbreviations, extension
+  container, prefatory order;
+* requirements and conformance tests;
+* change and review: reviewer annotations, machine-readable changes, change
+  sets, revision history;
+* the index;
+* the table of contents;
+* footnotes, forms, admonitions, tables and figures;
+* numbering and title variants;
+* boilerplate and document relations;
+* concept mentions, anchor aliasing and links;
+* citations and cross-references.
+
+This document does not specify the model language (Selagraph 4), the model
+layer's import and versioning (Selagraph 4), the projections of the document
+model (Selagraph 11), or the knowledge models of terminology and bibliography
+(Selagraph 19).
+
+=== Conformance
+
+A conforming document processor SHALL resolve every document class by its
+type value against the document model, and SHALL NOT recognise a document
+construct by a keyword of its parser.
+
+A conforming document processor SHALL implement a construct of this document
+by the model class this document names.
+
+A conforming document processor SHALL preserve a construct whose type does not
+resolve and SHALL report it as a diagnostic.
+
+[bibliography]
+== Normative references
+
+* [[[selagraph-4-the-model-layer,Selagraph 4]]] Selagraph 4, The model layer
+* [[[selagraph-5-values-and-types,Selagraph 5]]] Selagraph 5, Values and types
+* [[[selagraph-9-surfaces-data-and-inclusion,Selagraph 9]]] Selagraph 9, Surfaces, data, and inclusion
+* [[[selagraph-11-projections-and-output,Selagraph 11]]] Selagraph 11, Projections and output
+* [[[selagraph-12-resources-and-attachments,Selagraph 12]]] Selagraph 12, Resources and attachments
+* [[[selagraph-13-namespaces-iris-and-the-sem,Selagraph 13]]] Selagraph 13, Namespaces, IRIs, and the semantic graph
+* [[[selagraph-15-language-script-and-transli,Selagraph 15]]] Selagraph 15, Language, script, and transliteration
+* [[[selagraph-19-knowledge-semantics,Selagraph 19]]] Selagraph 19, Knowledge semantics
+* [[[basicdoc-models-and-standoc-models-the-m,basicdoc-models and standoc-models]]] basicdoc-models and standoc-models, the Metanorma document models
+* [[[modspec-the-requirements-and-conformance,ModSpec]]] ModSpec, the requirements and conformance-test model
+
+== Terms and definitions
+
+=== document model
+the model of a document: its classes, slots, content models and regions
+
+=== clause
+a numbered section of a document
+
+=== annex
+a section at the end of a document, of the annex class
+
+=== requirement
+a normative statement with an obligation and, optionally, a verification
+
+=== conformance test
+a test node that verifies a requirement, identified by a URI
+
+=== reviewer annotation
+an annotation of proposed change, with its kind, its reviewer, its date and
+its scope of visibility
+
+=== index term
+a term that points at a position of the document and appears in the index
+
+=== footnotes, tables, figures, admonitions
+the block and inline classes of the document model
+
+=== change set
+a set of machine-readable changes to a document, each with an action, a
+locality, a path range, a replacement and a numbering
+
+=== locality
+the part or position a citation or a cross-reference points at
+
+== Document structure
+
+The document model has a root document class and the section classes:
+
+[source,text]
+----
+{
+type: document.document
+…
+}
+
+~~ Scope
+type: iso-standard.section.scope
+----
+
+A document has a body of sections. The section classes are:
+
+`sections`:: clauses: the hierarchical body of the document.
+
+`annex`:: a section at the end of the document, with its own numbering and its
+own title convention.
+
+`foreword`:: the prefatory section before the introduction.
+
+`introduction`:: the introduction.
+
+`bibliography`:: the bibliography section, whose entries are the entries of the
+bibliography model (Selagraph 19).
+
+`terms`:: the terms and definitions section, whose entries are the concepts
+of the terminology model (Selagraph 19).
+
+`symbols`:: the symbols and abbreviations section.
+
+`extension container`:: a container for an extension class declared by a
+model, admitted by the content model of the document.
+
+=== Prefatory order
+
+The document model declares the order of the prefatory sections: the foreword
+before the introduction, the introduction before the clauses, the annexes
+after the clauses, the bibliography and the index after the annexes. The order
+is a constraint of the content model (Selagraph 4), and a section out of order
+is a diagnostic.
+
+=== Obligations
+
+A requirement class carries an obligation:
+
+[source,lml]
+----
+enum Obligation { normative, informative }
+----
+
+A statement that is not a requirement block may still carry an obligation, and
+the obligation is checked against the content model that admits it. The
+normative words are the modal verbs of the document model; the obligations
+SHALL, SHOULD, MAY are its values.
+
+== Requirements and conformance tests
+
+A requirement is a typed node: a normative statement, its obligation, and
+optionally a verification.
+
+[source,text]
+----
+{
+type: requirement
+obligation: normative
+id: req-moisture
+
+The mass fraction of moisture shall not exceed 15 %.
+}
+----
+
+A requirement has an identifier, used by a reference and, where the document
+declares one, by a URI. The URI pattern is a property of the requirements
+model; a requirement's identifier is resolved to its URI.
+
+=== Conformance tests
+
+A conformance test is a node that verifies a requirement:
+
+[source,text]
+----
+{
+type: conformance-test
+verifies: #req-moisture
+
+Determine the mass fraction of moisture in accordance with <<iso712>>.
+}
+----
+
+`verifies:`:: a reference to the requirement the test verifies.
+`id`:: the identifier of the test; the URI of the test is composed from the
+identifier by the requirements model.
+
+A requirement may carry its own verification, nested:
+
+[source,text]
+----
+{
+type: requirement
+obligation: normative
+
+The mass fraction of moisture shall not exceed 15 %.
+
+{
+type: requirement.verification
+
+Determine the mass fraction of moisture in accordance with <<iso712>>.
+}
+}
+----
+
+== Change and review
+
+=== Reviewer annotations
+
+A reviewer annotation is an inline or block node that states a proposed change:
+
+[source,text]
+----
+{
+type: annotation.change
+kind: insertion
+from: "the mass fraction of moisture"
+to: "the mass fraction of moisture, determined in accordance with ISO 712,"
+by: alice
+date: 2026-12-20
+visibility: [author, editor]
+
+…
+}
+----
+
+`kind`:: the kind of annotation: `comment`, `insertion`, `deletion`,
+`substitution`, `question`.
+`from`, `to`:: the text affected and its replacement.
+`by`:: the reviewer.
+`date`:: the date of the annotation.
+`visibility`:: the stages or roles that may see the annotation
+(Selagraph 16). An annotation whose visibility excludes a projection's stage
+is not emitted by that projection.
+
+=== Machine-readable changes
+
+A change is a machine-readable record with an action, a locality, a path
+range, a replacement and a numbering:
+
+[source,text]
+----
+{
+type: change
+action: replace
+path: "document.clause[7].requirement[2]"
+replacement: "The mass fraction of moisture shall not exceed 14 %."
+numbering: 3
+}
+----
+
+`action`:: `insert`, `delete`, `replace`, `move`.
+`path`:: the path of the changed node (Selagraph 6).
+`replacement`:: the value that replaces the node.
+`numbering`:: the number the change received in the change set.
+
+=== Change sets and revision history
+
+A change set is a group of changes. The revision history is a table of the
+versions of the document, each with its date, its change set and its author.
+A change set whose path does not resolve against the document is a
+diagnostic; it is preserved and reported.
+
+== Index
+
+An index is a section class of the document model; an index term is a node that
+points at a position of the document.
+
+=== Index terms
+
+An index term is an inline construct:
+
+[source,text]
+----
+Rice{ type: index-term, term: "rice" | }
+Rice{ type: index-term, term: "rice", secondary: "husked", tertiary: "milling" | }
+----
+
+`term`:: the heading of the term in the index.
+`secondary`, `tertiary`:: the subterms, at the second and third level.
+`id`:: the identifier of the term, for a `see` or a `see-also`.
+`see`:: a reference to another term, written as the index entry "see".
+`see-also`:: a reference to another term, written as the index entry "see
+also".
+`hidden`:: the term is not rendered at its position; its entry appears only in
+the index.
+`rich`:: whether the term's text is rich text (inline content) rather than
+plain text.
+
+An index term may be rendered at its position (the term's text appears in the
+content) or hidden. A hidden term produces an index entry and no visible text.
+
+=== Ranges
+
+A range index term spans a range of the document rather than a single
+position:
+
+[source,text]
+----
+{ type: index-range, term: "testing", start: true | }
+…
+{ type: index-range, term: "testing", end: true | }
+----
+
+A range term is opened at its start marker and closed at its end marker; an
+unclosed range is a diagnostic naming the term.
+
+=== The index section
+
+An index section is a section of the document model:
+
+[source,text]
+----
+~~ Index
+type: index.index
+----
+
+The index section is placed as the document model declares: after the
+bibliography and the annexes. Its entries are the index terms of the document,
+ordered by their terms in the language of the document. The index may be
+declared in a `document` block by a `toc`-like declaration:
+
+[source,text]
+----
+document {
+  index:
+}
+----
+
+=== Automated index terms
+
+A term may be generated rather than authored: a rule (Selagraph 7) produces
+an index term from a class of nodes:
+
+[source,text]
+----
+rule automated-index {
+  for t in terms {
+    { type: index-term, term: t.designation, hidden: true | }
+  }
+}
+----
+
+`automated: true` on an index section declares that the index admits automated
+terms; without it, only authored terms are indexed.
+
+=== Per-output locators
+
+Each output computes its own locators for an index entry: a page number in a
+paged projection, a heading or a link in a screen projection. The locator is a
+property of the projection and not of the index term; an index entry lists the
+locators of the output being produced.
+
+== Table of contents
+
+A table of contents is a typed node of the document model:
+
+[source,text]
+----
+{
+type: toc
+levels: 3
+}
+----
+
+A document may declare whether it has a table of contents and its depth:
+
+[source,text]
+----
+document {
+  toc:
+  sectnumlevels: 7
+}
+----
+
+`toc:`:: the document has a table of contents.
+`toclevels`:: the number of levels of the table of contents.
+`sectnumlevels`:: the number of levels of the sections that are numbered.
+
+The document model also declares lists of figures, tables and recommendations;
+each is a typed node like the table of contents:
+
+[source,text]
+----
+{
+type: list-of
+of: table
+}
+----
+
+A table of contents is honoured by a projection as a projection option: a
+projection that writes a table of contents reads the headings of the graph and
+the levels declared.
+
+== Footnotes, forms, admonitions, tables, figures
+
+=== Footnotes
+
+A footnote is an inline node:
+
+[source,text]
+----
+The moisture content{ type: footnote | determined as in ISO 712 } is measured.
+----
+
+A footnote may be anchored, named and reused:
+
+[source,text]
+----
+{ type: footnote, id: fn-1 | First note }
+…
+{ type: footnote, reuse: fn-1 | }
+----
+
+`id`:: the anchor of the footnote.
+`reuse`:: the identifier of a footnote whose text is reused: a second reference
+to the same footnote.
+`hidden`:: the reference mark of the footnote is hidden.
+
+A footnote in a table or a figure is numbered within that table or figure; a
+footnote in a heading is a title footnote.
+
+=== Forms
+
+A form is a block of form controls:
+
+[source,text]
+----
+{
+type: form
+id: consent
+
+{
+type: form.label
+for: name
+
+Full name
+}
+{
+type: form.input
+name: name
+required: true
+}
+{
+type: form.select
+name: grain
+{
+type: form.option
+value: paddy
+
+Paddy
+}
+{
+type: form.option
+value: milled
+
+Milled
+}
+}
+{
+type: form.textarea
+name: remarks
+rows: 4
+}
+{
+type: form.button
+label: Submit
+}
+}
+----
+
+The form classes are `form`, `form.label`, `form.input`, `form.select`,
+`form.option`, `form.textarea`, `form.button`. A form select's options are
+`form.option` children; a label names its control by `for`. A projection that
+does not render forms renders the label text and the values.
+
+=== Admonitions
+
+An admonition is a block with a kind:
+
+[source,text]
+----
+{
+type: admonition
+kind: warning
+
+Do not exceed the stated dose.
+}
+----
+
+The kinds of the taxonomy are `note`, `tip`, `important`, `caution`,
+`warning`, `danger` and `safety-precaution`. A model may declare further
+kinds in its enum (Selagraph 4); a kind outside the enum is a diagnostic.
+
+An admonition may omit its kind where its type names it:
+
+[source,text]
+----
+{
+type: note
+
+…
+}
+----
+
+=== Tables
+
+A table is a typed block whose rows are lines beginning with `|` (Selagraph
+2):
+
+[source,text]
+----
+{
+type: table
+id: tbl-defects
+header-rows: 1
+title: Maximum limits of defects
+alt: "Limits of defects in husked and milled rice"
+summary: "Defect limits by processing stage"
+key: true
+
+| Defect | in husked rice | in milled rice |
+| Extraneous matter: organic | 1,0 | 0,5 |
+}
+----
+
+`header-rows`:: the number of header rows.
+`title`:: the caption of the table.
+`alt`, `summary`:: the alternative text and the summary of the table.
+`key`:: the table is a key table (a legend).
+`notes`:: the notes of the table, written as `note` children.
+`source`:: a citation or a source of the table (Selagraph 19).
+
+A cell may carry an inline construct, a formula and a footnote. A table whose
+row length differs from its header row is a diagnostic.
+
+=== Figures
+
+A figure is a typed block whose content is an image or a group of subfigures:
+
+[source,text]
+----
+{
+type: figure
+id: fig-grain
+title: Rice grain structure
+
+{
+type: image
+path: "figures/grain.svg"
+alt: "A rice grain in longitudinal section"
+}
+}
+----
+
+A figure has `id`, `title`, `alt`, `key`, `source` and optionally subfigures in
+a tabular layout. A figure whose content is no image and no subfigure is a
+diagnostic.
+
+== Numbering and title variants
+
+A section may set its number and title explicitly:
+
+[source,text]
+----
+~~ Test report
+type: iso-standard.section.clause
+number: 7
+
+~~ Scope
+type: iso-standard.section.scope
+number: 1
+unnumbered: true
+
+~~ Annex A
+type: iso-standard.section.annex
+branch-number: A
+----
+
+`number`:: a manual number that overrides the derived number.
+`branch-number`:: the manual number of a branch of the outline.
+`unnumbered`:: the section takes no number.
+`inline-header`:: the section's title runs with its content at its first
+paragraph.
+`variant-title`:: a title variant of the section; the variant applies to the
+title in a projection that selects it.
+`floating-title`:: the section has a title and no content.
+`discrete`:: the heading does not open a section: it is a heading without
+content, in the position it is written.
+
+A numbered projection derives the number of a section from its position in the
+outline unless a manual number is declared; a manual number is honoured as
+authored.
+
+== Boilerplate and document relations
+
+=== Boilerplate
+
+A document may declare its copyright, its licence and a legal statement:
+
+[source,text]
+----
+{
+type: copyright
+year: 2026
+holder: Selagraph
+}
+{
+type: license
+name: CC-BY-4.0
+}
+{
+type: legal-statement
+
+The contents of this document are provided without warranty.
+}
+----
+
+The boilerplate classes are declared by the document model; a boilerplate
+statement is rendered in the language of the document (Selagraph 15).
+
+=== Document relations
+
+A document declares its relations to other documents:
+
+[source,text]
+----
+document {
+  part-of: #iso17301
+  translated-from: #iso17301-fr
+}
+----
+
+`part-of`:: the document is a part of the named document.
+`translated-from`:: the document is a translation of the named document.
+`is-a`:: the document is an instance of an abstract document class.
+
+=== Identifier, timestamp and URI
+
+The document carries its identifiers, its date and its URI:
+
+[source,text]
+----
+identifier {
+  docnumber: 17301
+  partnumber: 1
+  edition: 2
+  ref-docnumber: ISO 17301-1:2016(E)
+}
+revdate: 2016-05-01
+uri: "https://www.iso.org/standard/…"
+----
+
+An identifier is a value of the identifier model (Selagraph 19); a document
+identifier whose model resolves is validated against it.
+
+== Concept mentions, anchor aliasing, links
+
+=== Concept mentions
+
+A concept mention is an inline node that names a term of the terminology
+model:
+
+[source,text]
+----
+The { type: concept-mention, concept: paddy | paddy } is the rice in the husk.
+----
+
+A mention resolves the concept by its identifier in the terminology of the
+document (Selagraph 19). A mention whose concept does not resolve is preserved
+and reported.
+
+=== Anchor aliases and source identifiers
+
+A node may carry further identifiers by which a reference finds it:
+
+[source,text]
+----
+~~ Test report
+type: iso-standard.section.clause
+id: clause7
+aliases: [test-report, clause-test-report]
+source-id: ISO17301-7
+----
+
+`aliases`:: identifiers additional to `id`, by which the node is found.
+`source-id`:: the identifier the node carries in the source document the
+document was derived from.
+
+=== Links
+
+A link is an inline node:
+
+[source,text]
+----
+{ type: link, target: "https://www.iso.org", title: "ISO", style: plain | the ISO website }
+----
+
+`target`:: the target of the link: a URI, or a reference to a node.
+`title`:: the title of the link.
+`style`:: the presentation style requested of the link.
+`resolve`:: whether the target is resolved as a reference.
+
+A link whose target is a reference to a node resolves to that node; a link
+whose target is a URI is external. A target that resolves to neither is
+preserved and reported.
+
+== Citations and cross-references
+
+A citation cites a bibliography entry:
+
+[source,text]
+----
+{ type: citation, target: #iso712, locality: "clause 4" | ISO 712 }
+----
+
+`target`:: the bibliography entry cited, or its identifier.
+`locality`:: the part of the cited document the citation points at: a clause,
+a table, a paragraph, a page.
+`style`:: the citation style requested (Selagraph 19).
+
+A cross-reference refers to a node:
+
+[source,text]
+----
+{ xref(#clause7) }
+{ xref(#clause7, locality: "Table 3") }
+{ xref(#clause7, style: short) }
+----
+
+`locality`:: the part of the target the reference points at.
+`style`:: the style of the reference text: `short`, `full`, or the style the
+document's `xrefstyle` configuration selects.
+
+=== Derived reference text
+
+The text of a cross-reference is derived: from the number and title of the
+target, from the locality and from the style. The derived text is a projection
+result and not authored content: a reference may state its own text, and its
+own text overrides the derived one.
+
+A reference whose target does not resolve is preserved and reported; its
+derived text is the reference as authored.
+
+== Conformance
+
+A conforming document processor SHALL resolve every document class by its type
+value and SHALL NOT recognise a document construct by a parser keyword.
+
+A conforming document processor SHALL implement the document structure classes,
+their prefatory order and their obligation values.
+
+A conforming document processor SHALL implement requirements and conformance
+tests with their identifiers and verifications.
+
+A conforming document processor SHALL implement reviewer annotations, changes,
+change sets and revision history.
+
+A conforming document processor SHALL implement index terms with their levels,
+see, see-also, hidden and rich forms, ranges, the index section, automated
+index terms and per-output locators.
+
+A conforming document processor SHALL implement the table of contents, lists of
+figures, tables and recommendations, footnotes, forms, admonitions, tables and
+figures.
+
+A conforming document processor SHALL implement the numbering and title
+variants, the boilerplate, the document relations, the concept mentions, the
+anchor aliases, the links, the citations and the cross-references of this
+document.
+
+[bibliography]
+== Bibliography
+
+* [[[basicdoc-models-and-standoc-models-the-m-2,basicdoc-models and standoc-models]]] basicdoc-models and standoc-models, the Metanorma document models
+* [[[metanorma-model-iso-the-iso-document-mod,Metanorma model ISO]]] Metanorma model ISO, the ISO document model
+* [[[modspec-the-requirements-and-conformance-2,ModSpec]]] ModSpec, the requirements and conformance-test model
+* [[[selagraph-19-knowledge-semantics-2,Selagraph 19]]] Selagraph 19, Knowledge semantics

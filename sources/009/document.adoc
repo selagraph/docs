@@ -1,0 +1,418 @@
+= Selagraph 9: Surfaces, data, and inclusion
+:docnumber: 9
+:edition: 1
+:revdate: 2026-12-26
+:copyright-year: 2026
+:language: en
+:title-main-en: Surfaces, data, and inclusion
+:doctype: standard
+:status: working-draft
+:mn-document-class: ribose
+:mn-output-extensions: xml,html,pdf,rxl
+:local-cache-only:
+
+.Foreword
+This document is part of the Selagraph specifications series. It specifies
+how a text becomes a model instance, how data enters a document, and how a
+document includes another.
+
+== Introduction
+
+A Selagraph document is a model-text-graph (Selagraph 1). It is written in a
+*surface*: the native Selagraph syntax, or an imported syntax — AsciiDoc,
+Markdown, reStructuredText, CHAM — or a compact ASCII surface of a model,
+such as asciimath for a formula, asciiunits for a quantity, or Mermaid for a
+diagram. A surface is a parse/render pair bound to a type.
+
+Data enters a document in the same way: a data block declares its type and its
+format, and is read into instances of the type from JSON, YAML, LML, TOML or a
+table. The mapping that binds instances to a wire shape is declared by the
+model (Selagraph 4).
+
+Inclusion brings the root instance of another document into the graph at the
+position of the include.
+
+=== Purpose and scope
+
+This document specifies:
+
+* surfaces: the parse/render pair, the surface declaration and grammar
+  artifacts;
+* the ASCII surfaces of the domain models and the document surfaces;
+* data blocks and their formats, including the table format;
+* wire mappings and round-trip;
+* inclusion and embedding, anchors, cycles and type checking;
+* identity: the identity a model instance may carry and why it is citable.
+
+This document does not specify the projections that write the graph
+(Selagraph 11), the resources that travel with a document (Selagraph 12), the
+semantics of the domain models themselves (Selagraphs 18 to 23), or the
+collection-level composition of documents (Selagraph 14).
+
+=== Conformance
+
+A conforming surface SHALL be a parse/render pair bound to a type and SHALL
+parse the text form it claims into the model-text-graph and render it back to
+the same graph.
+
+A conforming processor SHALL read a data block in every format this document
+names, according to the mapping the model declares.
+
+A conforming processor SHALL resolve an include before evaluation and SHALL
+report a missing include, an include cycle or a type mismatch as diagnostic.
+
+[bibliography]
+== Normative references
+
+* [[[selagraph-1-concepts-and-design,Selagraph 1]]] Selagraph 1, Concepts and design
+* [[[selagraph-4-the-model-layer,Selagraph 4]]] Selagraph 4, The model layer
+* [[[selagraph-5-values-and-types,Selagraph 5]]] Selagraph 5, Values and types
+* [[[selagraph-11-projections-and-output,Selagraph 11]]] Selagraph 11, Projections and output
+* [[[selagraph-14-collections-and-multi-docum,Selagraph 14]]] Selagraph 14, Collections and multi-document composition
+* [[[selagraph-17-validation-diagnostics-and,Selagraph 17]]] Selagraph 17, Validation, diagnostics, and limits
+
+== Terms and definitions
+
+=== surface
+a text form with a parse and a render operation, bound to a type
+
+=== surface declaration
+the declaration `surface <name> { parse, render }` in the document profile
+
+=== ASCII surface
+a compact ASCII text form of a model, such as asciimath, asciiunits,
+asciichem, a pubid string, Mermaid or PlantUML
+
+=== document surface
+a surface that reads a whole document: native Selagraph, AsciiDoc, Markdown,
+reStructuredText, CHAM
+
+=== data block
+a block whose type, format and content are read into instances of its type
+
+=== wire mapping
+the binding declared by a model from a slot to its name in a wire format
+(xml, key_value, yaml, json, toml)
+
+=== inclusion
+the inclusion of the root instance of another document at a position in the
+graph
+
+=== embedding
+inclusion where the included document is a document instance filling a slot
+of a class
+
+=== identity
+a value that identifies a model instance externally (InChI, DOI, pubid, URN),
+making it citable
+
+=== round trip
+parse, render, parse again to the same graph
+
+== Surfaces
+
+A surface is a text form that reads into the model-text-graph and writes from
+it. Every surface is a parse/render pair bound to a type: the surface declares
+which type it reads and writes, and its parse produces instances of that type,
+its render reproduces its syntax from instances of that type.
+
+A surface is declared in the document profile of a model (Selagraph 4):
+
+[source,lml]
+----
+profile math {
+  surface asciimath {
+    parse: ...
+    render: ...
+  }
+}
+----
+
+`parse` reads the surface syntax into a model instance of the surface's type.
+`render` writes an instance of the type back into the surface syntax. Both are
+pure: a parse has no effect, and a render is a function of the instance and
+the surface options.
+
+A surface is a grammar artifact as well as a declaration: its grammar is a
+PARG source compiled to a sealed artifact (Selagraph 3), and all surfaces of a
+family share the PARG grammar family. A surface whose grammar does not compile
+is unavailable, and a diagnostic names it.
+
+=== Document surfaces
+
+A document surface reads a whole document into a model-text-graph:
+
+* the native Selagraph syntax (Selagraph 2);
+* AsciiDoc;
+* Markdown;
+* reStructuredText;
+* CHAM.
+
+Each document surface is a surface over the same document model that the
+native syntax writes. A document written in AsciiDoc, Markdown or
+reStructuredText reads into the same model that the equivalent native Selagraph
+document reads into. The document surfaces are therefore the superset claim:
+the constructs those syntaxes share are the shared shorthand of the native
+syntax (Selagraph 2), and the rest is read by the surface as constructs of the
+model.
+
+[source,text]
+----
+surface: asciidoc
+type: iso-standard.document
+----
+
+A document surface is selected by a `surface` declaration, or by the file
+extension of the included document (`.adoc`, `.md`, `.rst`, `.cham`, `.sel`).
+
+=== ASCII surfaces
+
+An ASCII surface is a compact text form of a single model instance. The
+surfaces are:
+
+[cols="1,2",options="header"]
+|===
+| Surface | Model
+
+| asciimath | a formula
+| asciiunits | a quantity with its unit
+| asciichem | a chemical formula
+| pubid string | an identifier of the pubid model
+| mermaid | a diagram, in the Mermaid family
+| plantuml | a diagram, in the PlantUML family
+| cham | a CHAM text with annotations (Selagraph 23)
+|===
+
+An ASCII surface is written directly in a typed construct:
+
+[source,text]
+----
+{
+type: math.formula
+surface: asciimath
+
+t_90
+}
+----
+
+The content of the construct is the surface text. The surface parse reads it
+into the model instance; the instance is the value of the construct and is
+materialized into every form the model declares (Selagraph 11). The text of
+the surface is retained alongside the instance, so that a rendering of the
+construct may write the surface back.
+
+=== Round trip
+
+A surface round-trips when its parse, render and parse again produce the same
+graph. The round trip is a requirement of a conforming surface, and the round
+trip suite of the implementation (Selagraph 3) exercises it. A surface that
+parses a text to an instance and renders the instance to a different text has
+a different graph on the second parse; the difference is a surface defect.
+
+== Data blocks and formats
+
+A data block is a block whose type and format are declared, and whose content
+is read as data:
+
+[source,text]
+----
+{
+type: relaton.bibliographic-item
+format: json
+
+{ "id": "ISO 17301-1:2016", "title": "…" }
+}
+----
+
+The formats of a data block are:
+
+`json`:: JSON
+`yaml`:: YAML
+`lml`:: LML
+`toml`:: TOML
+`table`:: tabular data
+
+A `format` the processor does not support is a diagnostic; the content is
+preserved as text.
+
+=== Declaring data from a file
+
+Data may be declared from a file with `data`:
+
+[source,text]
+----
+data terms from "terms.yaml"
+data terms from "terms.yaml" as term-set
+----
+
+`data <name> from "<path>"` reads the file as the data of its format and binds
+it to `<name>`. The binding is available in expressions (Selagraph 6). A file
+that cannot be read is a diagnostic.
+
+=== Tabular data
+
+A data block of `format: table` is a table whose header row names the slots of
+the type:
+
+[source,text]
+----
+{
+type: iso-standard.definition
+format: table
+
+| term | definition | source |
+| paddy | rice in the husk | ISO 7301 |
+| husked rice | rice after removal of the husk | ISO 7301 |
+}
+----
+
+Each row after the header row is an instance of the type. The header cell
+names the slot of its column; a header name that is not a slot of the type is
+a diagnostic. A cell is the value of its slot; a cell is parsed as a literal
+of the slot type.
+
+=== Reading and validation
+
+A data block is read before evaluation. The instances it produces are checked
+against the type: a missing required slot, a value of another type, a value
+violating a pattern or a permitted value are diagnostics (Selagraph 17). The
+position of the data block in the graph is the position of the instances it
+produces.
+
+== Wire mappings
+
+A model declares how its classes appear on the wire in the wire formats of
+LML (Selagraph 4): `xml`, `key_value`, `yaml`, `json`, `toml`. A mapping binds
+a slot to its wire name.
+
+[source,lml]
+----
+class Definition {
+  term: string
+  definition: string
+}
+
+mapping Definition json {
+  term: "term"
+  definition: "definition"
+}
+----
+
+A data block read in a format uses the mapping of the type for that format. A
+slot with no mapping for the format takes its name as written. A wire name
+that is not mapped to a slot of the type is a diagnostic naming the wire name
+and the type.
+
+A mapping round-trips: an instance written in a format and read back is the
+same instance. Serialization is the projection's (Selagraph 11); the mapping
+is the model's, and the language itself has no serialization of its own.
+
+== Inclusion and embedding
+
+=== Include
+
+`include "<path>"` includes the root instance of the Selagraph document at the
+path in the current position:
+
+[source,text]
+----
+include "clause6.sel"
+include "annexes/annex-a.sel" as annex-a
+----
+
+`include "<path>" as <name>` binds the included document's anchors under the
+name `<name>`: a reference to an anchor `clause7` in the included document is
+written `#annex-a#clause7` from the including document.
+
+An include is resolved before evaluation. The included document is parsed by
+its surface, its root instance is placed at the position of the include, and
+its content becomes content of the including graph. Anchors of the included
+document are added to the anchor table of the including document, under the
+name when one is given.
+
+=== Type check
+
+An include that cannot be read, a cycle of includes, or a root instance whose
+type does not fit the position is a diagnostic:
+
+* a root instance filling a slot must satisfy the slot type;
+* a root instance spliced into content must have a role (Selagraph 4) that
+  the content admits.
+
+An include whose type does not fit is preserved as text and reported; it is
+not silently dropped.
+
+=== Embedding
+
+Embedding is inclusion where the included document is a document instance
+filling a slot of a class: a document model wrapped in another document model.
+
+[source,text]
+----
+{
+type: iso-standard.annex
+title: Test report
+
+{
+type: iso-standard.embedded-document
+include "test-report.sel"
+}
+}
+----
+
+The embedded document's metadata is its own; an embedding document may inherit
+a declared field from its parent where the model declares the inheritance
+(Selagraph 14). Cross-document composition of many documents is Selagraph 14.
+
+== Identity
+
+A model instance may carry an *identity*: a value that identifies it outside
+the document and makes it citable. Identity values are those the models
+declare, for example:
+
+* an InChI for a chemical substance;
+* a DOI for a publication;
+* a pubid for an identifier of the pubid model;
+* a URN for a persistent name.
+
+[source,text]
+----
+{
+type: chem.substance
+identity: "InChI=1S/H2O/h1H2"
+}
+----
+
+An instance that carries an identity is citable: a reference may name it by
+its identity, and a bibliography entry may be built from it (Selagraph 19).
+An identity that does not resolve is preserved and reported.
+
+== Conformance
+
+A conforming surface SHALL declare its type and its parse/render pair, and
+SHALL parse and render the model-text-graph so that a round trip yields the
+same graph.
+
+A conforming processor SHALL support the ASCII surfaces and document surfaces
+of this document, and the data formats json, yaml, lml, toml and table.
+
+A conforming processor SHALL read a data block according to the wire mapping
+the model declares for its format.
+
+A conforming processor SHALL resolve includes before evaluation, add included
+anchors under the include name, and report a missing include, an include
+cycle or a type mismatch as a diagnostic.
+
+A conforming processor SHALL preserve an include or data block whose type or
+format does not resolve, with its text, and report it.
+
+[bibliography]
+== Bibliography
+
+* [[[selagraph-4-the-model-layer-2,Selagraph 4]]] Selagraph 4, The model layer
+* [[[selagraph-11-projections-and-output-2,Selagraph 11]]] Selagraph 11, Projections and output
+* [[[selagraph-14-collections-and-multi-docum-2,Selagraph 14]]] Selagraph 14, Collections and multi-document composition
+* [[[plurimath-the-formula-model-and-its-asci,Plurimath]]] Plurimath, the formula model and its asciimath surface
+* [[[unitsml-and-unitsdb-the-units-model-and,UnitsML and UnitsDB]]] UnitsML and UnitsDB, the units model and its asciiunits surface
+* [[[asciichem-the-chemistry-surface,AsciiChem]]] AsciiChem, the chemistry surface
+* [[[etassia-the-diagram-model-and-its-mermai,Etassia]]] Etassia, the diagram model and its Mermaid and PlantUML surfaces

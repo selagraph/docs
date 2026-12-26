@@ -1,0 +1,537 @@
+= Selagraph 4: The model layer
+:docnumber: 4
+:edition: 1
+:revdate: 2026-12-26
+:copyright-year: 2026
+:language: en
+:title-main-en: The model layer
+:doctype: standard
+:status: working-draft
+:mn-document-class: ribose
+:mn-output-extensions: xml,html,pdf,rxl
+:local-cache-only:
+
+.Foreword
+This document is part of the Selagraph specifications series. It specifies
+what a model is in Selagraph, how a document obtains its vocabulary, and how
+a model constrains the constructs typed by it. It adopts the LutaML Model
+Language (LML) as the model language and specifies the document profile that
+Selagraph adds to it.
+
+== Introduction
+
+The vocabulary of a Selagraph document is not fixed by the language. It is
+data: models written in the LutaML Model Language (LML). A document imports
+the models it uses and types its nodes by value from their vocabulary. Adding
+a semantic kind is importing a model, not changing a grammar (Selagraph 1).
+
+This document specifies the model layer in four parts: LML as the model
+language; the document profile that Selagraph adds to an LML model; the
+import and resolution of models; and the versioning and evolution of models.
+
+=== Purpose and scope
+
+This document specifies:
+
+* the elements of LML and their meaning in Selagraph, adopted wholesale;
+* the document profile: `role`, content model, `region`, `fn`, `surface`,
+  `projection`, `config`, `meta` and `shorthand`;
+* model import, resolution and the one resolved vocabulary;
+* schema import from non-LML schemas;
+* model versioning, deprecation, the model register and migration.
+
+This document does not specify the syntax by which a document uses a type
+value (Selagraph 2), the value algebra (Selagraph 5), the expression language
+(Selagraph 6), the evaluation of a document (Selagraph 7), the projections a
+model declares (Selagraph 11) or the diagnostics a violation produces
+(Selagraph 17).
+
+=== Conformance
+
+A conforming model SHALL be a valid LML document, optionally carrying the
+document profile declarations of this document.
+
+A conforming processor SHALL resolve every type value and slot name against
+one resolved vocabulary composed of the models the document imports.
+
+A conforming processor SHALL preserve and report a type value, slot or
+constraint it cannot resolve, and SHALL NOT discard it.
+
+A conforming processor SHALL NOT recognise a type value by a fixed list of
+words.
+
+[bibliography]
+== Normative references
+
+* [[[selagraph-1-concepts-and-design,Selagraph 1]]] Selagraph 1, Concepts and design
+* [[[selagraph-2-selagraph-syntax,Selagraph 2]]] Selagraph 2, Selagraph syntax
+* [[[selagraph-5-values-and-types,Selagraph 5]]] Selagraph 5, Values and types
+* [[[selagraph-7-evaluation-and-control,Selagraph 7]]] Selagraph 7, Evaluation and control
+* [[[selagraph-11-projections-and-output,Selagraph 11]]] Selagraph 11, Projections and output
+* [[[selagraph-17-validation-diagnostics-and,Selagraph 17]]] Selagraph 17, Validation, diagnostics, and limits
+* [[[lutaml-model-language-lml-rs-3001-rs-301,LutaML Model Language (LML)]]] LutaML Model Language (LML), RS 3001, RS 3010
+
+== Terms and definitions
+
+=== model
+a vocabulary declared in LML: classes, attributes, constraints, instances and
+mappings, and optionally the document profile
+
+=== vocabulary
+the set of types, slots, functions, regions and declarations that a set of
+models makes available to a document
+
+=== document profile
+the declarations Selagraph adds to an LML model for the concepts a document
+has and a data model does not: role, content model, region, fn, surface,
+projection, config, meta and shorthand
+
+=== role
+the structural position a class occupies in a document: section, block,
+inline, list, table, row, cell
+
+=== content model
+the `requires`, `allows` and `title` declarations of a class, stating the
+child classes it requires, the child classes it admits, and the region that
+supplies its title
+
+=== region
+a localized, titled region of a document, named by a type value
+
+=== module
+a model a document imports, named in the `use` declarations of its preamble
+
+=== module configuration
+the options a document or a model sets for a module, under a block named by
+the module
+
+=== model register
+the catalogue of models, their versions and their status
+
+=== schema import
+the derivation of a model from a non-LML schema: XSD, RNG, RNC, JSON Schema,
+EXPRESS, UML/XMI
+
+== LML as the model language
+
+The model language of Selagraph is LML, the LutaML Model Language. Selagraph
+adopts LML semantics wholesale. A model in Selagraph is an LML document; the
+LML constructs have the meaning LML gives them, and there is no Selagraph
+dialect of the data model.
+
+[source,lml]
+----
+lml "1.0"
+
+model iso-standard
+
+class Section {
+  id: string
+  title: string
+  obligation: enum(normative, informative)
+}
+
+class Scope < Section {
+  subject: [string]
+}
+----
+
+=== The elements of LML
+
+The following LML elements are adopted with their LML meaning.
+
+`class`:: a model class. `class X < Y` declares X a subclass of Y; X inherits
+the attributes of Y and satisfies any slot that admits Y.
+
+`abstract`:: a class that is not instantiated directly; only its subclasses
+are instantiated.
+
+`interface`:: a named set of attributes a class may implement.
+
+`attribute`:: a named slot of a class, with a type and optional cardinality.
+
+`cardinality`:: the number of values a slot holds: one, optional (`?`),
+zero-or-more, or one-or-more.
+
+`values`:: the closed set of values a slot admits.
+
+`enum`:: a closed enumeration of named values.
+
+`pattern`:: a regular expression a value must match.
+
+`default`:: the value a slot takes when it is not declared.
+
+`derive`:: a slot whose value is computed from the other slots of the
+instance.
+
+`instances`:: named instances declared by the model itself; a document
+references them by type value and name.
+
+`mapping`:: a wire shape for the class: `xml`, `key_value`, `yaml`, `json`,
+`toml`. A mapping binds a slot to the name it takes on the wire.
+
+`transform`:: a declared transformation between two models.
+
+`namespace` and `prefix`:: the namespace and prefix of the model (see
+Selagraph 13).
+
+`require`, `import`, `include`:: the other models a model requires, imports
+or includes.
+
+`version`:: the version of the model (see below).
+
+`visibility`:: the visibility of an attribute or class within the model.
+
+`association`:: a relation between two classes, named and typed.
+
+`string_format`:: the format of a string slot — a date, a duration, a
+quantity, a language tag, a pattern.
+
+`validation`:: a constraint the model states on an instance, evaluated at
+validation time (Selagraph 17).
+
+=== Adoption
+
+Selagraph does not redefine any of these elements. Where this document names
+one, it names the LML meaning. A model that is valid LML is a valid Selagraph
+model in the LML part of its vocabulary.
+
+The semantics of LML are the semantics of LML; the document profile of this
+document is the only addition. A Selagraph model that declares no document
+profile is a data model whose classes may still be used as type values; it
+contributes types and slots, and adds no document-level behaviour.
+
+== The document profile
+
+A document has concepts that a data model does not have: the structural role
+of a class in a document, the content its slots admit, a titled region it can
+be addressed by, functions, surfaces and projections, configuration options,
+a metadata vocabulary and a shorthand. Selagraph declares these in the
+*document profile* of a model.
+
+The document profile is written in the same model file as the LML part, in
+profile blocks. It is the only part of the model language that Selagraph
+itself defines.
+
+=== Role
+
+`role` declares the structural position a class occupies. A role is one of:
+
+`section`:: a hierarchical node with a title and content.
+
+`block`:: a leaf construct with content: a paragraph, a list, a table, an
+admonition, a requirement.
+
+`inline`:: a span inside the content of another node.
+
+`list`:: a list block; `table`, `row`, `cell`:: the parts of a table.
+
+The role decides which construct may type itself with the class: a class of
+role `section` may be the type of a heading, a class of role `inline` may be
+the type of an inline construct. A type value whose class role does not fit
+the construct is a diagnostic.
+
+[source,lml]
+----
+profile iso-standard {
+  class Scope < Section {
+    role: section
+  }
+}
+----
+
+=== Content model
+
+The content model states what a class requires of its content, what it allows,
+and where its title comes from.
+
+`requires`:: the child classes (or roles) the content of an instance must
+contain. A required child is at least one instance of the named class; where
+a cardinality is given, that cardinality.
+
+`allows`:: the child classes (or roles) the content of an instance may
+contain. A child whose type is not allowed is a diagnostic. A class that
+declares neither `requires` nor `allows` admits any content.
+
+`title`:: the region (see below) that supplies the title of an instance, or
+`string` for a literal title slot. A class that declares `title` takes its
+title from the declared region unless the document overrides it.
+
+[source,lml]
+----
+profile iso-standard {
+  class Clause {
+    role: section
+    content: {
+      requires: title
+      allows: [clause, note, table, figure, formula, list]
+      title: region(iso-standard.clause.title)
+    }
+  }
+}
+----
+
+The content model is checked at validation (Selagraph 17); the grammar has no
+knowledge of it (Selagraph 3).
+
+=== Region
+
+A *region* is a localized, titled named place in the document. It is the
+answer to the question: where does this section's title come from? A class
+that delegates its title to a region states the region in its `title`
+declaration; the document writes the heading as the type value of the region,
+and the title is resolved in the language of the document.
+
+[source,lml]
+----
+region iso-standard.clause.title {
+  lang.en { Clause }
+  lang.fr { Article }
+}
+----
+
+A region declaration carries a default title per language. A document may
+override the title of a region:
+
+[source,text]
+----
+~~ Scope
+type: iso-standard.section.scope
+
+~~ Scope of application
+title-from: iso-standard.clause.title
+----
+
+The language of a region is the language of the document (Selagraph 15). A
+region with no title in the document's language falls back through the
+fallback chain (Selagraph 15); a region with no title in any language is a
+diagnostic.
+
+Regions are the mechanism by which title text is delegated to the model. A
+heading may instead carry a literal title; a literal title is an override and
+is recorded as authored.
+
+=== Function declarations
+
+`fn` declares a function a model makes available to the expression language
+(Selagraph 6) and to its own behaviour. The declaration states the signature:
+the name, the typed parameters and the result type.
+
+[source,lml]
+----
+fn iso-standard.fn.refsig(kind: string) -> string {
+  match kind {
+    "clause" -> "Clause"
+    "annex" -> "Annex"
+    else -> kind
+  }
+}
+----
+
+`fn` has executable semantics, which LML operations do not have. A function
+declared by a model is pure: it reads its parameters and the constants of the
+model and nothing else. It is not a hook.
+
+=== Surfaces, projections, configuration, metadata
+
+A model declares the surfaces it reads and writes (Selagraph 9), the
+projections it offers (Selagraph 11), the configuration options a document may
+set for it (Selagraph 2), its metadata vocabulary (Selagraph 15) and the
+shorthands it adds to the syntax (Selagraph 2).
+
+[source,lml]
+----
+profile iso-standard {
+  surface asciiunits { parse: ...; render: ... }
+  projection mathml { target: "mathml" }
+  config {
+    section.refsig: { default: "Clause" }
+    table.caption:  { default: "Table" }
+  }
+  meta {
+    language: string
+    script: string
+    revdate: date
+  }
+  shorthand strong: "**"
+}
+----
+
+A module configuration set by a document overrides the default the model
+declares for that option. The configuration is read from the module block of
+the preamble (Selagraph 2).
+
+=== Shorthand
+
+`shorthand` declares a spelling a model adds to the inline syntax: a
+delimiter pair bound to a type. The declaration is part of the document
+profile because a shorthand is a surface facility bound to a model type, not
+a rule of the grammar (Selagraph 3).
+
+== Model import and resolution
+
+=== Import
+
+A document imports a model with the `use` declaration of its preamble:
+
+[source,text]
+----
+use iso-standard
+use stem from "../models/stem.selm"
+----
+
+`use <name>` imports a model the processor knows by name. `use <name> from
+"<path>"` imports the model declared by the document at the path.
+
+An `import` of a model by another model is resolved the same way: a model
+that declares `import`, `include` or `require` of another model resolves that
+model first, and the imported model's vocabulary is visible in the importing
+model.
+
+=== Resolution
+
+The vocabulary of a document is the union of the models the document imports
+and the models they import, transitively. Resolution takes place once per
+document, before evaluation, and produces *one resolved vocabulary*. Every
+mode of the processor reads the same resolved vocabulary: the markup reader,
+the interpretive evaluator, the validator and every projection.
+
+Resolution of a name is by type value: its first segment names the model, the
+remaining segments walk the vocabulary of that model.
+
+[source,text]
+----
+type: iso-standard.section.scope
+----
+
+A type value that resolves to no class of a loaded model is *unresolved*. An
+unresolved type value is preserved with its construct, its content is kept,
+and the resolution is reported as a diagnostic (Selagraph 17). The construct
+is not discarded and its content is not lost.
+
+A class reached through a subclass resolves to the subclass; a type value may
+name an abstract class or an interface only where a subclass is instantiated
+at the same time.
+
+=== Conflicts
+
+When two imported models define the same type or slot name:
+
+* a definition with the same name and the same declaration in both models is
+  one definition;
+* a definition with the same name and different declarations is a conflict,
+  reported as a diagnostic naming both models;
+* a document may disambiguate by prefixing the type value with the prefix of
+  the namespace (Selagraph 13).
+
+=== Schema import
+
+A model may be derived from a schema that is not written in LML. The schema
+import surfaces are:
+
+`LML`, `.selm`:: the native model language and its file suffix;
+
+`XSD`:: an XML Schema document, each complex type a class, each element and
+attribute a slot;
+
+`RNG`, `RNC`:: a Relax NG schema in XML or compact syntax;
+
+`JSON Schema`:: a JSON Schema document, each `$defs` entry a class;
+
+`EXPRESS`:: an EXPRESS data model (ISO 10303);
+
+`UML`, `XMI`, `EA`:: a UML model in XMI or an Enterprise Architect export.
+
+A schema import produces an LML model. The derived model may carry a
+document profile added by hand; the import itself creates the LML part only.
+Information the source schema carries that has no LML equivalent is recorded
+as an annotation on the derived class, not dropped.
+
+== Model versioning and evolution
+
+=== Version
+
+A model declares its version in its `version` declaration. The version is the
+version of the model's vocabulary, not of a document that uses it.
+
+A document may state the version of a model it requires. A model version
+that does not satisfy the requirement is a diagnostic.
+
+=== Deprecation
+
+A class, slot or function carries `@since` to state the version at which it
+was introduced and `@deprecated` to state that it is deprecated and the
+version at which its replacement was introduced.
+
+[source,lml]
+----
+@since: "1.0"
+class LegacyRequirement { ... }
+
+@deprecated: "1.2", replacement: iso-standard.requirement
+class Requirement { ... }
+----
+
+A document that uses a deprecated class or slot is valid and does not fail;
+the use is reported as a warning naming the replacement.
+
+A deprecated declaration is not removed while a document in the register
+uses it. Removal is a major version change and is recorded in the model
+register.
+
+=== The model register
+
+The model register is the catalogue of models: name, version, namespace,
+status, the classes and the functions each model declares, and the
+documents and other models it serves. The register is data; it is generated
+from the model declarations and is not maintained by hand.
+
+=== Migration
+
+A model change that alters a class, a slot or a type value is a migration.
+A migration declares its source version, its target version and the
+transformation that carries an instance of the source to an instance of the
+target (an LML `transform`). A document carries the version it was written
+against; a processor migrating the document applies the declared
+transformations in version order.
+
+=== Edition
+
+The edition of a model is its release identity in the Selagraph series. A
+document may declare the edition of the model layer it requires; the
+requirement is satisfied by any model of that edition or a later compatible
+edition.
+
+== Conformance
+
+A conforming model SHALL be valid LML, and SHALL declare its document profile
+declarations, where present, in the profile blocks of this document.
+
+A conforming model SHALL state the role, content model and region of each
+document class it declares.
+
+A conforming processor SHALL compose the vocabulary of a document from the
+models it imports, transitively, into one resolved vocabulary, and SHALL read
+that one vocabulary in every mode.
+
+A conforming processor SHALL resolve a type value by its first segment, name
+a class of a loaded model, and SHALL report an unresolved type value as a
+diagnostic while preserving the construct.
+
+A conforming processor SHALL NOT enumerate type values, slots, functions,
+surfaces or shorthands in its parser.
+
+A conforming processor SHALL report a conflict between two imported models
+that declare different definitions of the same name.
+
+A conforming processor SHALL report a use of a deprecated declaration with the
+replacement it names.
+
+[bibliography]
+== Bibliography
+
+* [[[lutaml-model-language-rs-3001-and-rs-301,LutaML Model Language]]] LutaML Model Language, RS 3001 and RS 3010, LutaML specifications series
+* [[[basicdoc-models-and-standoc-models-the-d,basicdoc-models and standoc-models]]] basicdoc-models and standoc-models, the document models of Metanorma
+* [[[relaton-models-the-bibliographic-model,relaton-models]]] relaton-models, the bibliographic model
+* [[[glossarist-concept-model-the-terminology,glossarist concept-model]]] glossarist concept-model, the terminology model
+* [[[pubid-the-identifier-model,pubid]]] pubid, the identifier model

@@ -1,0 +1,292 @@
+= Selagraph G1: Coming from AsciiDoc, Markdown, and RST
+:docnumber: G1
+:edition: 1
+:revdate: 2026-12-26
+:copyright-year: 2026
+:language: en
+:title-main-en: Coming from AsciiDoc, Markdown, and RST
+:doctype: standard
+:status: working-draft
+:mn-document-class: ribose
+:mn-output-extensions: xml,html,pdf,rxl
+:local-cache-only:
+
+.Foreword
+This guide is for a writer who knows AsciiDoc, Markdown or reStructuredText
+and is learning Selagraph. It explains what Selagraph keeps, what it changes
+and why.
+
+== Introduction
+
+You already know how to write a document: a heading, a paragraph, a list, a
+table, a bold word, a link, a footnote. Selagraph keeps that knowledge where
+it can. It adopts, in its native syntax, the constructs that AsciiDoc and
+Markdown share, and it writes every other construct in a native form that
+names the model behind it.
+
+The difference you will notice first is that Selagraph is *model-first*. A
+Selagraph document is a typed graph of model nodes; the text is the content of
+the nodes. There is no page, no font, no colour and no layout in the language.
+Type a construct by a type value from a vocabulary, not by a keyword of the
+syntax.
+
+This guide takes you through the shared syntax, the changes, and a migration.
+
+== What you already know
+
+These constructs are spelled as you know them:
+
+[cols="1,2,2",options="header"]
+|===
+| Construct | Selagraph | Shared with
+
+| Paragraph | a line | AsciiDoc, Markdown, RST
+| Unordered list | `* item` or `- item` | AsciiDoc, Markdown
+| Ordered list | `1. item` | Markdown
+| Strong | `**text**` | Markdown, AsciiDoc (variant)
+| Emphasis | `_text_` | AsciiDoc, Markdown (variant)
+| Code | `` `text` `` | AsciiDoc, Markdown
+| Fenced code | ```` ```ruby ```` | Markdown
+| Heading | `~~ Title` | nothing — see below
+| Table row | `| a | b |` | Markdown
+| Escape | `\` | AsciiDoc, Markdown
+| Comment | `//` | AsciiDoc
+|===
+
+A heading is the one spelling that differs, and it differs for a reason: the
+number of tildes is the depth of the section. `~~` is a section of depth 2,
+`~~~` a subsection, and so on, to `~~~~~~`. There is no ambiguity between a
+heading and a list marker, and no underline to maintain.
+
+== The shared-syntax rule
+
+Selagraph adopts, in its native syntax, only the constructs that AsciiDoc and
+Markdown share:
+
+* paragraphs;
+* lists (`*` or `-`, and `1.`);
+* the shared inline shorthand: `**strong**`, `_emphasis_`, `` `code` ``,
+  `^sup^`, `~sub~`, `~~strike~~`, `==highlight==`;
+* fenced code;
+* the backslash escape.
+
+Everything else is native Selagraph syntax. A construct that only one of the
+two syntaxes has — an AsciiDoc admonition, a Markdown block quote, a RST
+directive — is not given one syntax's spelling; it is written as a typed
+construct of the model.
+
+[source,text]
+----
+{
+type: admonition
+kind: warning
+
+Do not exceed the stated dose.
+}
+----
+
+Why: a language that copies the divergent syntaxes would have three spellings
+for one meaning and a grammar that grows with every source syntax. Selagraph
+keeps the common ground and makes the rest model-first.
+
+== What changes, and why
+
+=== A block has a type, and the type is a value
+
+In AsciiDoc a note is `[NOTE]` or `NOTE:`; in RST it is `.. note::`. In
+Selagraph a block's type is a declaration:
+
+[source,text]
+----
+{
+type: note
+
+The sample is drawn from the consignment.
+}
+----
+
+The first segment of the type value is the model that declares the class
+(`note`, `requirement`, `iso-standard.section.clause`). The parser does not
+know the word `note`; it reads a type value and resolves it against the loaded
+vocabulary (Selagraph 4). Adding a kind is importing a model, not extending a
+grammar.
+
+=== There is no presentation syntax
+
+AsciiDoc has roles and options for page breaks, columns and fonts; Markdown has
+none; Selagraph has none either — not because it is minimal, but because
+presentation is not part of a document. It is an output directive:
+
+[source,text]
+----
+document {
+  output {
+    pdf {
+      font { family: "Source Serif", role: body }
+    }
+  }
+}
+----
+
+The same document projects to HTML, PDF, JSON-LD or SVG without a change
+(Selagraph 11).
+
+=== Formatting is not a construct
+
+In AsciiDoc, a bold word is `*word*`. In Selagraph the shared shorthand
+`**word**` is a shorthand for an inline construct of a type:
+
+[source,text]
+----
+{ type: strong | word }
+----
+
+The shorthand is declared by the model (Selagraph 2, Selagraph 4). The graph
+holds a node of type `strong` whose content is the word; a projection renders
+it. This is why a shorthand is a convenience and not a special case of the
+grammar: the inline construct is the general form, and the shorthand expands to
+it.
+
+=== Constructs are model nodes
+
+A footnote, an index term, a cross-reference, a link, a formula are typed
+inline constructs:
+
+[source,text]
+----
+The moisture{ type: footnote | determined as in ISO 712 } is measured.
+
+See { xref(#clause7) } and { type: citation, target: #iso712 | ISO 712 }.
+
+Rice{ type: index-term, term: "rice" | }
+----
+
+In AsciiDoc the same things are written `footnote:[…]`, `\<<clause7>>`,
+`cite:[iso712]`, `((rice))`. In Selagraph the general form is the inline
+construct; the model classes define the slots.
+
+=== Cross-references and links
+
+An AsciiDoc `\<<clause7>>` is `{ xref(#clause7) }` in Selagraph; a link
+`link:url[text]` is `{ type: link, target: "url" | text }`. The reference
+`#clause7` is a value (Selagraph 5): it points to the node that carries the
+identifier.
+
+=== Metadata
+
+An AsciiDoc attribute entry `:revdate: 2026-01-01` is a declaration in the
+`meta` or module meta group:
+
+[source,text]
+----
+meta {
+  language: en
+  revdate: 2026-01-01
+}
+----
+
+Metadata is model data, declared against the metadata schema of its module.
+
+== A migration walkthrough
+
+Take an AsciiDoc fragment:
+
+[source,text]
+----
+= Rice
+
+== Scope
+
+This document specifies requirements for rice.
+
+NOTE: Paddy is rice in the husk.
+
+[source,ruby]
+puts "hello"
+
+* one
+* two
+
+A footnote.[1]
+
+[1] A note.
+----
+
+The same document in Selagraph:
+
+[source,text]
+----
+= Rice
+
+~~ Scope
+type: iso-standard.section.scope
+
+This document specifies requirements for rice.
+
+{
+type: admonition
+kind: note
+
+Paddy is rice in the husk.
+}
+
+```ruby
+puts "hello"
+```
+
+* one
+* two
+
+A footnote.{ type: footnote | A note. }
+----
+
+The heading became a section with a type; the NOTE became an admonition node;
+the code block kept the fence; the footnote became an inline construct. Every
+construct is a node of the graph; nothing was lost.
+
+== Reading documents without converting
+
+You do not have to convert to start. Selagraph reads AsciiDoc, Markdown and
+reStructuredText through their surfaces (Selagraph 9):
+
+[source,sh]
+----
+selagraph check chapter.adoc
+selagraph render chapter.adoc --target html
+----
+
+A document written in any of the three reads into the same model as a native
+document. The surface maps its constructs to classes of the document model;
+a construct that has no class is preserved with a diagnostic naming it.
+
+== Diagnostics that teach
+
+When a construct is wrong, the diagnostic names the slot, the value and the
+constraint, and it suggests a fix (Selagraph 17):
+
+[source,text]
+----
+SG-Type-001  document.clause[7].requirement[2].obligation
+  The value "shall" is not an obligation of iso-standard.requirement.
+  Use "normative" or "informative".
+----
+
+You never have to guess what the model expected. The message names the model,
+the class and the slot; the suggestion names the value that would satisfy it.
+
+== Where to go next
+
+* Selagraph 2, Selagraph syntax — the normative syntax.
+* Selagraph R1, Syntax reference card — the sigils and keywords.
+* Selagraph R2, Rosetta — one row per construct.
+* Selagraph G2, A document in ten minutes — the running example.
+
+[bibliography]
+== Bibliography
+
+* [[[selagraph-2-selagraph-syntax,Selagraph 2]]] Selagraph 2, Selagraph syntax
+* [[[selagraph-9-surfaces-data-and-inclusion,Selagraph 9]]] Selagraph 9, Surfaces, data, and inclusion
+* [[[selagraph-17-validation-diagnostics-and,Selagraph 17]]] Selagraph 17, Validation, diagnostics, and limits
+* [[[selagraph-r1-syntax-reference-card,Selagraph R1]]] Selagraph R1, Syntax reference card
+* [[[selagraph-r2-rosetta,Selagraph R2]]] Selagraph R2, Rosetta
+* [[[selagraph-g2-a-document-in-ten-minutes,Selagraph G2]]] Selagraph G2, A document in ten minutes

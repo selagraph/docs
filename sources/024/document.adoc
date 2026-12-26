@@ -1,0 +1,293 @@
+= Selagraph 24: Tooling
+:docnumber: 24
+:edition: 1
+:revdate: 2026-12-26
+:copyright-year: 2026
+:language: en
+:title-main-en: Tooling
+:doctype: standard
+:status: working-draft
+:mn-document-class: ribose
+:mn-output-extensions: xml,html,pdf,rxl
+:local-cache-only:
+
+.Foreword
+This document is part of the Selagraph specifications series. It specifies
+the implementations and the authoring tools of Selagraph: the engine and its
+runtimes, the command line, the language server, the formatter, and the
+conversion and migration of documents.
+
+== Introduction
+
+A Selagraph specification is implemented by an engine and by tools around it.
+The engine reads a surface, resolves the vocabulary, evaluates the document,
+validates it and exposes the graph; the tools are built on the engine and do
+not reimplement it.
+
+This document specifies the contract of the engine and the behaviour of the
+tools: the command line, the language server and editors, the formatter, the
+conversion from other syntaxes and the migration from earlier editions.
+
+=== Purpose and scope
+
+This document specifies:
+
+* the engine and its runtimes: the one engine behind every runtime;
+* the command line and its commands;
+* the language server and the editor features;
+* the canonical formatter;
+* conversion from AsciiDoc, Markdown and reStructuredText, and migration from
+  the edition-4 syntax and the sample documents.
+
+This document does not specify the grammar (Selagraph 3), the evaluation
+(Selagraph 7), the diagnostics (Selagraph 17) or the projections
+(Selagraph 11); it specifies the tools that call them.
+
+=== Conformance
+
+A conforming runtime SHALL expose the engine's operations with the same
+semantics in every language runtime.
+
+A conforming CLI SHALL implement the commands of this document and SHALL
+return a non-zero exit status when a document has a diagnostic of error
+severity.
+
+A conforming language server SHALL provide completion, hover, diagnostics and
+go-to-definition by the rules of this document.
+
+A conforming formatter SHALL produce a document that parses to the same graph.
+
+[bibliography]
+== Normative references
+
+* [[[selagraph-2-selagraph-syntax,Selagraph 2]]] Selagraph 2, Selagraph syntax
+* [[[selagraph-3-grammar-reference,Selagraph 3]]] Selagraph 3, Grammar reference
+* [[[selagraph-7-evaluation-and-control,Selagraph 7]]] Selagraph 7, Evaluation and control
+* [[[selagraph-11-projections-and-output,Selagraph 11]]] Selagraph 11, Projections and output
+* [[[selagraph-17-validation-diagnostics-and,Selagraph 17]]] Selagraph 17, Validation, diagnostics, and limits
+
+== Terms and definitions
+
+=== engine
+the implementation of parsing, resolution, evaluation, validation and
+projection, written once
+
+=== runtime
+a language binding of the engine: Ruby, Python, TypeScript, Rust
+
+=== CLI
+the command-line interface of the engine
+
+=== language server
+the server that implements the Language Server Protocol for Selagraph
+
+=== formatter
+the tool that writes a document in canonical form
+
+=== conversion
+the reading of a document in another syntax into a Selagraph document
+
+=== migration
+the rewriting of a document of an earlier edition into this edition
+
+== Runtime and engine
+
+The engine is written once and bound into every runtime. The engine is
+`ceradoc-rs`, the Rust implementation; the runtimes are Ruby, Python,
+TypeScript and Rust, and each binds the engine rather than reimplementing the
+language.
+
+=== The engine
+
+The engine provides:
+
+* the surfaces: the native syntax and the imported document and ASCII
+  surfaces;
+* the resolution of the vocabulary (Selagraph 4);
+* the evaluation (Selagraph 7);
+* the validation and the diagnostics (Selagraph 17);
+* the projections (Selagraph 11).
+
+The engine is a library: it reads and writes values, it does not read a
+terminal or the network. All input a document needs is passed to it.
+
+=== Runtimes and bindings
+
+A runtime exposes the engine's operations in its own language:
+
+[source,text]
+----
+document = Selagraph.parse(text)
+result   = Selagraph.evaluate(document, modules: …, options: …)
+graph    = Selagraph.project(result, target: "jsonld", options: …)
+----
+
+The operations are the same in every runtime: parse, resolve, evaluate,
+validate, project, materialize. A runtime may add its own idiom, but the
+semantics of the operations are the engine's. Two runtimes of the same engine
+version produce the same result for the same document, modules, inputs and
+options.
+
+== CLI
+
+The command-line interface `selagraph` exposes the engine:
+
+[source,sh]
+----
+selagraph check document.sel
+selagraph eval document.sel --mode interpretive
+selagraph materialize document.sel --to jsonld
+selagraph query document.sel "sections[type ~= '*.clause'] | count"
+selagraph transform document.sel --with transform.lml
+selagraph render document.sel --target html --out out/
+selagraph test document.sel
+selagraph fmt document.sel
+selagraph repl
+selagraph convert in.adoc --to selagraph
+----
+
+=== Commands
+
+`check`:: parse, resolve, evaluate and validate a document; report its
+diagnostics; exit non-zero on an error.
+`eval`:: evaluate a document and print the resulting graph.
+`materialize`:: project a document to a wire format: `--to jsonld`, `--to
+json`, `--to yaml`, `--to xml`, `--to rxl`.
+`query`:: evaluate an expression against a document (Selagraph 6) and print
+its result.
+`transform`:: apply a model transform (Selagraph 4) to a document.
+`render`:: project a document to a target: HTML, PDF, XML or a target of a
+model.
+`test`:: run the assertions and the conformance tests of a document, and
+report pass and failure.
+`fmt`:: write a document in canonical form (below).
+`repl`:: read expressions and evaluate them against a document.
+`convert`:: convert a document from another syntax (below).
+
+=== Common options
+
+`--mode <markup|interpretive>`:: the mode of evaluation.
+`--modules <dir>`:: the directories from which modules are resolved.
+`--target <name>`:: the target of a projection.
+`--out <path>`:: the path an output is written to.
+`--format <text|json>`:: the format of the diagnostics and results.
+`--strict`:: treat warnings as errors.
+
+A diagnostic is reported as text or as JSON (Selagraph 17). The exit status
+is 0 when the document has no error-severity diagnostic and non-zero otherwise.
+
+== Language server and editors
+
+The language server implements the Language Server Protocol over the same
+engine. Its capabilities are:
+
+completion:: a type value completes to the type values of the resolved
+vocabulary; a slot name completes to the slots of the type of the enclosing
+node; an anchor reference completes to the identifiers of the document; a
+type value in a predicate completes to the type values matching the pattern.
+
+hover:: a type value shows the `model.describe` of the type: its class, its
+slots, its role and its content model (Selagraph 7); a slot name shows its
+type and its constraints; an expression shows its type.
+
+diagnostics:: the diagnostics of the engine (Selagraph 17), at the path and
+the position of the node.
+
+go-to-definition:: a type value goes to its class declaration; an anchor
+reference goes to its anchor; an include goes to the included file; a function
+call goes to its declaration.
+
+document symbols:: the sections and the anchors of the document as a tree.
+
+A completion, a hover or a go-to-definition is derived from the resolved
+vocabulary; a server does not hard-code a list of types.
+
+== Formatter
+
+The formatter writes a document in canonical form:
+
+[source,text]
+----
+selagraph fmt document.sel
+selagraph fmt --check document.sel
+----
+
+The canonical form of a document is the form a conforming writer writes
+(Selagraph 2): one space after a colon, indentation of two spaces, one blank
+line between blocks, the shared shorthand as written. `fmt` rewrites a
+document into the canonical form; `--check` reports the documents that are
+not in canonical form and exits non-zero.
+
+The formatter preserves the meaning: a document and its canonical form parse
+to the same graph (Selagraph 17). The formatter never reorders declarations,
+never drops a comment and never rewrites a type value.
+
+== Conversion and migration
+
+=== Conversion from AsciiDoc, Markdown and reStructuredText
+
+The conversion reads a document of another syntax through its surface
+(Selagraph 9) into the model-text-graph and writes it in the native syntax:
+
+[source,sh]
+----
+selagraph convert chapter.adoc --to selagraph --out chapter.sel
+----
+
+A construct of the source syntax that is a construct of the document model is
+read as its class; a construct that is not is preserved with a diagnostic
+naming the construct and the position. The conversion is a surface read and a
+native write, not a text-to-text rewrite: the graph is the intermediate.
+
+=== Migration from the edition-4 syntax
+
+The edition-4 Selagraph syntax and the edition-5 syntax differ in their
+constructs: the edition-5 syntax has brace blocks with declaration heads, the
+tilde heading of depth, the inline construct and the brace-position rules
+(Selagraph 2). A migration reads an edition-4 document into its graph and
+writes it in the edition-5 syntax, reporting the constructs the edition-5
+syntax does not have:
+
+[source,sh]
+----
+selagraph migrate --from edition-4 document.sel --out document.sel
+----
+
+The migration of the sample documents, including `rice.sel`, is the worked
+migration: the terms and definitions are rewritten as model fill-ins
+(Selagraph 4), their titles delegated to the document model (Selagraph 15) and
+the metadata as declarations of the module's metadata schema.
+
+== Conformance
+
+A conforming runtime SHALL expose the engine's operations with the same
+semantics as every other runtime, and two runtimes of one engine version SHALL
+produce the same result.
+
+A conforming CLI SHALL implement `check`, `eval`, `materialize`, `query`,
+`transform`, `render`, `test`, `fmt`, `repl` and `convert`, and SHALL exit
+non-zero when a document has an error-severity diagnostic.
+
+A conforming language server SHALL provide completion, hover, diagnostics,
+go-to-definition and document symbols, derived from the resolved vocabulary.
+
+A conforming formatter SHALL write a document in the canonical form, and a
+document and its canonical form SHALL parse to the same graph.
+
+A conforming conversion SHALL read a document through its surface into the
+graph and write it in the native syntax, preserving a construct it cannot read
+with a diagnostic.
+
+A conforming migration SHALL read an edition-4 document and write it in the
+edition-5 syntax.
+
+[bibliography]
+== Bibliography
+
+* [[[selagraph-2-selagraph-syntax-2,Selagraph 2]]] Selagraph 2, Selagraph syntax
+* [[[selagraph-3-grammar-reference-2,Selagraph 3]]] Selagraph 3, Grammar reference
+* [[[selagraph-7-evaluation-and-control-2,Selagraph 7]]] Selagraph 7, Evaluation and control
+* [[[selagraph-17-validation-diagnostics-and-2,Selagraph 17]]] Selagraph 17, Validation, diagnostics, and limits
+* [[[language-server-protocol,Language Server Protocol]]] Language Server Protocol
+* [[[ceradoc-rs-the-selagraph-engine,ceradoc-rs]]] ceradoc-rs, the Selagraph engine
+* [[[ceradoc-the-selagraph-runtime,ceradoc]]] ceradoc, the Selagraph runtime

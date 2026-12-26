@@ -1,0 +1,286 @@
+= Selagraph 22: Governance semantics
+:docnumber: 22
+:edition: 1
+:revdate: 2026-12-26
+:copyright-year: 2026
+:language: en
+:title-main-en: Governance semantics
+:doctype: standard
+:status: working-draft
+:mn-document-class: ribose
+:mn-output-extensions: xml,html,pdf,rxl
+:local-cache-only:
+
+.Foreword
+This document is part of the Selagraph specifications series. It specifies
+the governance model: the edoxen information model of meetings, agendas,
+minutes, motions, voting and decisions.
+
+== Introduction
+
+An organization decides in meetings: it convenes, sets an agenda, considers
+topics, makes motions, votes and records decisions. The edoxen information
+model models these facts as classes of a Selagraph model — a meeting, its
+agenda, its minutes, its votes, its decisions (resolutions) and their
+relations.
+
+A decision is the formal outcome of a meeting. The `Decision` class is the
+resolution: its kind, its date, its approval and its relation to other
+decisions. The governance semantics are these classes and their relations.
+
+=== Purpose and scope
+
+This document specifies:
+
+* the edoxen model: meetings, collections, series and identifiers;
+* agenda and minutes;
+* motions, voting and counts;
+* decisions and the resolution model;
+* the corpus of resolutions;
+* the profile extensions by which a conference adds its own fields.
+
+This document does not specify the document model (Selagraph 18), the
+bibliography model (Selagraph 19) or the identifier model (Selagraph 19).
+
+=== Conformance
+
+A conforming processor SHALL resolve a governance class by its type value
+against the edoxen model.
+
+A conforming processor SHALL implement a decision as a `Decision` with its
+`DecisionKind` and its date, and SHALL NOT require the superseded
+`resolution_type` slot.
+
+[bibliography]
+== Normative references
+
+* [[[selagraph-4-the-model-layer,Selagraph 4]]] Selagraph 4, The model layer
+* [[[selagraph-18-document-semantics,Selagraph 18]]] Selagraph 18, Document semantics
+* [[[selagraph-19-knowledge-semantics,Selagraph 19]]] Selagraph 19, Knowledge semantics
+* [[[edoxen-model-the-governance-information,edoxen-model]]] edoxen-model, the governance information model
+* [[[bipm-resolutions-the-resolutions-corpus,bipm-resolutions]]] bipm-resolutions, the resolutions corpus
+
+== Terms and definitions
+
+=== meeting
+a scheduled gathering of a body, in person, virtual or hybrid
+
+=== agenda
+the list of items a meeting considers
+
+=== minutes
+the record of a meeting: its sections and their content
+
+=== motion
+a formal proposal put to a meeting
+
+=== voting
+the act of deciding a motion: its counts and its records
+
+=== decision
+the formal outcome of a meeting: a resolution, a declaration, a statement or
+an action
+
+=== resolution
+a decision of the `resolution` kind
+
+=== decision kind
+the kind of a decision: resolution, declaration, statement, action and
+others
+
+=== meeting extension
+a profile extension adding fields of a particular body or conference to a
+meeting
+
+== The edoxen model
+
+The governance model is the edoxen model. Its classes are:
+
+[cols="1,3",options="header"]
+|===
+| Class | Meaning
+
+| Meeting | a meeting of a body
+| MeetingCollection | a collection of meetings
+| MeetingSeries | a series of meetings
+| MeetingIdentifier | the identifier of a meeting
+| Agenda | the agenda of a meeting
+| AgendaItem | an item of an agenda
+| Minutes | the minutes of a meeting
+| MinutesSection | a section of the minutes
+| Motion | a formal proposal
+| Voting | the voting on a motion
+| VotingCounts | the counts of a vote
+| VoteRecord | the vote of one voter
+| Decision | the formal outcome: the resolution
+| DecisionKind | the kind of a decision
+| DecisionDate | the date of a decision
+| DecisionRelation | the relation of a decision to another decision
+| Approval | the approval of a decision
+| Action | an action assigned by a decision
+| Consideration | the consideration of a topic
+| Declaration | a declaration of the meeting
+| Statement | a statement of the meeting
+| Topic | a topic considered
+| Attendance | the attendance of a meeting
+| Officer | an officer of the body
+| Person | a person
+| Venue | the place of a meeting: physical or virtual
+| Recurrence | the recurrence of a series
+| DateRange | a range of dates
+| MeetingComponent | a component of a meeting
+| MeetingExtension | a profile extension of a meeting
+| Body | the body that meets
+| Contact | a contact of a body or a person
+| Url | a URL of a resource
+| StructuredIdentifier | a structured identifier
+| Visibility | the visibility of a meeting record
+|===
+
+=== Meetings, collections and series
+
+A meeting is an instance of `Meeting` with its identifier, its body, its
+dates, its venue and its minutes.
+
+[source,text]
+----
+{
+type: edoxen.meeting
+id: bipm-cipm-2026
+body: #cipm
+identifier { type: meeting-number, value: "112" }
+date-range { start: 2026-03-10, end: 2026-03-11 }
+venue { type: physical, place: Sèvres }
+}
+----
+
+A `MeetingCollection` groups meetings; a `MeetingSeries` is a series of meetings
+with its `Recurrence` and its `DateRange`. A `MeetingIdentifier` is the
+identifier of a meeting within its body or series.
+
+=== Agenda and minutes
+
+The agenda is the ordered list of the `AgendaItem`s a meeting considers; the
+minutes are the record of the meeting, with `MinutesSection`s that follow the
+agenda.
+
+[source,text]
+----
+{
+type: edoxen.agenda
+{
+type: edoxen.agenda-item
+number: 4
+topic: #topic-mise-en-pratique
+}
+}
+----
+
+A `MinutesSection` records the consideration of an `AgendaItem`, its
+`Consideration`, its `Motion` and its `Decision`. A minutes section whose
+agenda item does not resolve is a diagnostic naming the section.
+
+=== Motions and voting
+
+A `Motion` is a formal proposal; a `Voting` records the vote on it: its
+`VotingCounts` — the counts of those in favour, against and abstaining — and
+its `VoteRecord`s, the vote of each voter.
+
+[source,text]
+----
+{
+type: edoxen.voting
+counts { in-favour: 18, against: 1, abstain: 2 }
+record { person: #person-a, vote: in-favour }
+}
+----
+
+A count that does not equal the sum of the records, where records are
+complete, is a diagnostic.
+
+=== Decisions and the resolution model
+
+A `Decision` is the formal outcome of a meeting. Its kind is a `DecisionKind`;
+one of the kinds is `resolution`.
+
+[source,text]
+----
+{
+type: edoxen.decision
+id: resolution-2026-1
+kind: resolution
+date: 2026-03-11
+title: Adoption of the framework for rice quality
+approved-by: #bipm-cipm-2026
+decision-relation { type: supersedes, decision: #resolution-2025-3 }
+}
+----
+
+`kind`:: a `DecisionKind`. The kind `resolution` is the resolution of the
+model.
+`date`:: a `DecisionDate`: the date the decision was made.
+`approved-by`:: the `Approval` of the decision: the body, meeting or vote that
+approved it.
+`decision-relation`:: a `DecisionRelation` to another decision: `supersedes`,
+`amends`, `implements`, `withdraws`.
+`action`:: an `Action` assigned by the decision: the actor and the task.
+
+The `Decision` class is the resolution. A decision records an outcome in the
+same `Decision` class whatever its kind; the `DecisionKind` states the kind.
+The earlier `resolution_type` slot is superseded: a document that writes
+`resolution_type` is reported with a diagnostic naming `DecisionKind` as the
+replacement, and the value is preserved.
+
+== The corpus
+
+The corpus of resolutions is the bipm-resolutions collection: resolutions of
+the BIPM and its committees as edoxen instances. The corpus is the worked
+sample of the governance model: each resolution is a `Decision` of kind
+`resolution` with its date, its approval, its decision relations and its
+actions, attached to its meeting.
+
+A corpus document is a Selagraph document of the edoxen model; its records are
+the records of the governance semantics.
+
+== Extensibility
+
+A body or a conference adds its own fields to the governance model with a
+profile extension, `MeetingExtension`: a class that extends `Meeting` and
+declares its own slots.
+
+[source,lml]
+----
+class CipmMeeting < edoxen.meeting {
+  cipm-session: number
+}
+----
+
+The extension is a model declaration (Selagraph 4): it adds slots to the
+meeting class without a change to the edoxen model or to the syntax. An
+extension slot is validated like any slot of the model.
+
+== Conformance
+
+A conforming processor SHALL resolve the governance classes by their type
+values against the edoxen model.
+
+A conforming processor SHALL implement a meeting, its collection, series,
+identifier, agenda, items, minutes and sections.
+
+A conforming processor SHALL implement motions, voting, counts and vote
+records, and SHALL report a count inconsistent with its records as a
+diagnostic.
+
+A conforming processor SHALL implement a decision with its `DecisionKind`, its
+date, its approval, its relations and its actions, and SHALL report a use of
+the superseded `resolution_type` with the replacement it names.
+
+A conforming processor SHALL support a profile extension through
+`MeetingExtension`.
+
+[bibliography]
+== Bibliography
+
+* [[[edoxen-model-the-governance-information-2,edoxen-model]]] edoxen-model, the governance information model
+* [[[bipm-resolutions-the-resolutions-corpus-2,bipm-resolutions]]] bipm-resolutions, the resolutions corpus
+* [[[edoxen-the-meeting-and-resolution-toolin,Edoxen]]] Edoxen, the meeting and resolution tooling

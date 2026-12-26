@@ -1,429 +1,523 @@
-= Selagraph 2: Selagraph grammar reference
+= Selagraph 2: Selagraph syntax
 :docnumber: 2
 :edition: 1
-:revdate: 2026-12-25
+:revdate: 2026-12-26
 :copyright-year: 2026
 :language: en
-:title: Selagraph grammar reference
+:title-main-en: Selagraph syntax
 :doctype: standard
-:status: published
+:status: working-draft
 :mn-document-class: ribose
 :mn-output-extensions: xml,html,pdf,rxl
 :local-cache-only:
 
 .Foreword
-This document is a Selagraph specification. It is the grammar reference for
-Selagraph 1, *Selagraph syntax*: it describes the PARG source from which the
-Selagraph parser is compiled, its two entry points, the rule layer, and the
-sealed artifact the grammar compiles to. It is issued in the Selagraph
-specifications series and builds on the Ceradoc specifications published at
-link:https://www.ceradoc.org/docs/[www.ceradoc.org/docs/].
+This document is part of the Selagraph specifications series. It specifies
+the native Selagraph syntax: the text surface that reads into, and writes
+from, the model-text-graph.
 
 == Introduction
 
-The Selagraph grammar is a single PARG source,
-`ceradoc/grammar/ceradoc-selagraph.parg`, compiled to a sealed artifact,
-`ceradoc/grammar/ceradoc-selagraph.artifact.json`. PARG is Parsanol's grammar
-DSL; the runtime that reads the artifact is the `parsanol` gem. The `.parg`
-source is the single source of truth, and the artifact is derived from it:
-change the grammar by editing the `.parg` and recompiling, never by editing the
-artifact by hand.
+A Selagraph document is a model-text-graph (Selagraph 1). The native
+Selagraph syntax is the text surface of that graph. It is a line-oriented
+syntax whose constructs are declarations of values, typed blocks and typed
+inline spans.
 
-The grammar has two entry points: `document`, the block layer, and `inline`,
-the inline layer, which is run over the text the block layer captured. Both
-entry points are compiled into the one artifact, and each has its own root rule
-and its own compiled rule set.
-
-The grammar was derived from the only corpus that exists: the reference
-document `rice.sel` and the sample `sample.sel` in `selagraph/selagraph`. Every
-rule in the source is exercised by that corpus.
+This document specifies the lexical model, the shape of a document, the
+blocks, the declaration and value forms, the inline constructs and the
+references.
 
 === Purpose and scope
 
 This document specifies:
 
-* the grammar source and its two entry points;
-* the shape of the rule layer — terminals, block rules, state captures and
-  inline rules;
-* the sealed artifact: its fields, its entries, and how it is checked;
-* how a grammar change is made and verified.
+* the lexical model: lines, names, literals, comments and escapes;
+* the form of a document: preamble, title, headings and blocks;
+* the brace block and its declaration head;
+* declarations, groups and values;
+* typed constructs and type values;
+* the shared shorthand and the inline construct;
+* anchors, references and include;
+* the syntax of shorthand declarations.
 
 === Conformance
 
-A conforming Selagraph grammar SHALL compile from the `.parg` source to a
-sealed artifact that records the `document` and `inline` entries and the hashes
-of the source and of its semantics.
+A conforming Selagraph reader SHALL parse every construct this document
+specifies.
 
-A conforming Selagraph grammar SHALL fail its check when the committed artifact
-is stale against the `.parg` source.
+A conforming Selagraph reader SHALL resolve a type value against the
+vocabularies in scope, and SHALL NOT enumerate type values in the parser.
 
-== PARG and the grammar source
+A conforming Selagraph reader SHALL read a shorthand, an inline construct
+and a typed construct by the vocabulary and the declaration list that carry
+their type, and SHALL NOT read them by a fixed list of words.
 
-PARG is the grammar DSL of Parsanol, the parser runtime the Selagraph
-implementation uses. A PARG source declares a grammar and its version, names
-its rules, and composes them from sequence, ordered choice, repetition,
-lookahead, named captures (`as name`), state (`state`, `set`) and boundary
-patterns. The Selagraph source is `ceradoc-selagraph.parg`, 308 lines, and it
-opens with the grammar declaration:
+A conforming Selagraph writer SHALL write a document back in the same
+spelling it was written in, except where a normalization of Selagraph 17
+states otherwise.
+
+[bibliography]
+== Normative references
+
+* [[[selagraph-1-concepts-and-design,Selagraph 1]]] Selagraph 1, Concepts and design
+* [[[selagraph-4-the-model-layer,Selagraph 4]]] Selagraph 4, The model layer
+* [[[selagraph-5-values-and-types,Selagraph 5]]] Selagraph 5, Values and types
+* [[[selagraph-6-expressions-paths-and-filter,Selagraph 6]]] Selagraph 6, Expressions, paths, and filters
+* [[[selagraph-17-validation-diagnostics-and,Selagraph 17]]] Selagraph 17, Validation, diagnostics, and limits
+
+== Terms and definitions
+
+=== declaration
+a `key: value` line that assigns a value to a key
+
+=== declaration head
+the run of declarations at the top of a block body, or after a heading
+
+=== type value
+a dotted name, the first segment of which names the vocabulary of a module
+
+=== typed construct
+a block, section or inline that carries a `type:` declaration
+
+=== brace block
+a block delimited by `{` on its own line and the matching `}`
+
+=== inline construct
+a brace-delimited inline construct of the form `{ declarations | content }`
+
+=== shorthand
+a declared spelling, bound to a type, that expands to an inline construct
+
+== Lexical model
+
+=== Lines and whitespace
+
+A document is a sequence of lines terminated by U+000A or U+000D U+000A.
+Whitespace is U+0020 and U+0009. A line that contains only whitespace is a
+blank line.
+
+Indentation is the whitespace before the first non-whitespace character of
+a line. It is significant only where a group declaration is opened.
+
+=== Names
+
+A name segment is one or more of a Latin letter, a digit, `_` and `-`.
+
+A dotted name is a sequence of name segments separated by `.`.
+
+=== Literals
+
+Literals are specified in Selagraph 5. Numbers, quantities, dates and
+quoted strings may be written wherever a value is expected.
+
+=== Comments
+
+A line whose first non-whitespace characters are `//` is a comment. The
+comment runs to the end of the line. A comment is not a construct of the
+graph.
+
+=== Escapes
+
+A backslash escapes the next character. The escaped character is literal
+text and does not open a construct. `\{`, `\}`, `\\`, `\*`, `\_`, `` \` ``,
+`\#`, `\~` and `\|` are recognized in every context in which the unescaped
+character has a meaning.
+
+== Document form
+
+.A minimal Selagraph document
+[source,text]
+----
+#!/usr/bin/env selagraph
+
+`preamble
+mode: interpretive
+use iso-standard
+
+= Rice
+
+~~ Scope
+type: iso-standard.section.scope
+
+This document specifies minimum requirements for rice.
+----
+
+A document consists of an optional shebang, an optional preamble, an
+optional document title, and blocks.
+
+=== Shebang
+
+A shebang line, the first line of the document beginning `#!`, is ignored.
+
+=== Preamble
+
+The preamble is introduced by a line whose only non-whitespace content is
+the word `preamble` preceded by a backtick. The preamble is a sequence of
+declarations and imports and holds no content.
+
+=== Document title
+
+A line beginning with `=` and a space is the document title.
+
+== The preamble
+
+=== Mode
+
+The `mode` declaration states the evaluation mode: `markup` or
+`interpretive`. The default is `markup`.
+
+=== Imports
+
+`use <module>` imports a module's vocabulary. `use <module> from "<path>"`
+imports the module declared by the document at the path.
+
+=== Prefixes
+
+`prefixes { alias: "<iri>" … }` binds a namespace prefix to an IRI.
+
+=== Module configuration
+
+A block whose name is a module name sets that module's options for the
+document:
 
 [source,text]
 ----
-grammar CeradocSelagraph version "0.1.0" {
-----
-
-That is line 29 of the source. The grammar's name is `CeradocSelagraph` and its
-version is `0.1.0`, both of which the compiled artifact records.
-
-=== The two entry points
-
-The source's header states both entries, and why the block layer is written the
-way it is. Lines 18–27:
-
-[source,text]
-----
-# Compile with `Ceradoc::Native.compile_artifact`; `syntax_spec` fails on a
-# stale artifact. Two entry points:
-#
-#   document — the block layer. Line oriented; every construct is its own
-#              rule with typed captures. Sections are captured with their
-#              `level` and nested into a tree by Ceradoc::Selagraph::Parser
-#              (a flat capture keeps the block layer linear in the input —
-#              depth-unrolled section rules re-parse the tail of the
-#              document once per level, ceradoc#308).
-#   inline   — the inline layer, run over the text the block layer captured.
-----
-
-The entries are declared by `entry` lines inside the grammar body: line 249 for
-the block layer, line 297 for the inline layer.
-
-[source,text]
-----
-  entry document: document
-  entry inline: inline_document
-----
-
-`document` is the block layer. It is line oriented: every construct has its own
-rule with typed captures (`as name`). A section is captured flat with its
-`level`, and `Ceradoc::Selagraph::Parser` nests the sections into a tree. The
-flat capture is deliberate: depth-unrolled section rules re-parse the tail of
-the document once per level, so the flat capture keeps the block layer linear
-in the input (ceradoc#308).
-
-`inline` is the inline layer, run over the text the block layer captured. Its
-root rule is `inline_document`.
-
-[[rule-layer]]
-== The rule layer
-
-=== Terminals
-
-The terminals are the alphabet the block rules are written over. Lines 31–50:
-
-[source,text]
-----
-  # ---- terminals ----
-  any_char = %x00-10FFFF
-  line_ending_raw = ("\n" / "\r\n")
-  line_ending = (line_ending_raw / !any_char)
-  line_char = (!("\n" / "\r") any_char)
-  line_text = (1*line_char)
-  rest_of_line = (*line_char)
-  space = (" " / "\t")
-  spaces = (*space)
-  indent = (1*space)
-  blank_line = ((spaces line_ending_raw) / (1*space !any_char))
-
-  # Identifier: a name segment, or a dot-separated path (`iso-standard`,
-  # `section.refsig`, `this.iso-standard.meta.author.tc`).
-  name_char = (%x41-5A / %x61-7A / %x30-39 / "_" / "-")
-  name_segment = (1*name_char)
-  dotted_name = ((name_segment *(1*("." name_segment))) as name)
-  # A path that contains at least one dot — the `iso-standard.foreword`
-  # shape an insertion references.
-  qualified_name = ((name_segment 1*("." name_segment)) as name)
-----
-
-`any_char` covers every code point the grammar accepts, `%x00-10FFFF`.
-`line_ending` accepts a line feed, a carriage-return line feed, or the end of
-input. `blank_line` accepts a line that holds only spaces. The identifier rules
-give the language its names: a `name_segment` is a letter, digit, `_` or `-`;
-`dotted_name` captures a dot-separated path as `name`; and `qualified_name` is
-the same path with at least one dot, the shape an insertion references.
-
-=== A block rule
-
-The heading rule is representative of the block layer. Lines 137–150:
-
-[source,text]
-----
-  # ---- headings ----
-  # 2..6 tildes = heading, level = the number of tildes. A heading carries
-  # either a title or, when it is bare, an attribute block on the very
-  # next line — that lookahead is what tells the bare `~~` at rice.sel:175
-  # (a title-less typed section) apart from the bare `~~~~` at rice.sel:677
-  # (a delimited block), which is always followed by a blank line.
-  tilde_run = ((2*6"~") !"~")
-  heading = ((tilde_run as level) spaces (line_text as title) line_ending) as heading
-  bare_heading = ((tilde_run as level) line_ending &(attribute_line)) as heading
-  # `= Title` — the document title. Selagraph's heading marker is `~`, but
-  # the corpus (sample.sel) writes the document title the AsciiDoc way,
-  # exactly as it inherits `[cols=…]` tables and `image::` from AsciiDoc.
-  # Level 0 keeps it out of the section numbering.
-  document_title = (("=" !("=") spaces (line_text as title) line_ending)) as document_title
-----
-
-The tilde run is captured as `level` (two through six tildes), so the parser
-reads the depth from the capture and not from the rule that matched.
-`bare_heading` carries the lookahead `&(attribute_line)`: a bare tilde run
-starts a heading only when an attribute line follows, which is what tells the
-title-less typed section at `rice.sel` line 175 apart from the delimited block
-at line 677. The comment next to the rule records that decision, as it does for
-every ambiguous reading in the source.
-
-At the bottom of the block layer, the document rule composes the block
-alternatives. Lines 246–249:
-
-[source,text]
-----
-  block = (blank_line / comment_block / comment_line / shebang / preamble_directive / document_title / module_import / brace_block / review_annotation / term_constructor / method_call / assignment / admonition_line / document_attribute / anchor_line / block_title / block_attribute / block_image / definition_line / attribute_line / bibliography / heading / bare_heading / tilde_block / delimited_block / table / list / paragraph)
-
-  document = ([(shebang)] *(block) as blocks) as document
-  entry document: document
-----
-
-`block` is an ordered choice of the constructs the block layer reads, and
-`document` is an optional shebang followed by any number of blocks, captured as
-`blocks`.
-
-=== State captures
-
-A delimiter that is not known until it has been matched is captured as grammar
-state. The source declares four states: `fence`, `tilde_fence`, `tdc` and `tdf`.
-Lines 176–185:
-
-[source,text]
-----
-  state fence: string
-  delimited_block = ((set fence = ((2*"-" / 2*"+" / 2*"_" / 2*"="))) as delimiter line_ending (*(fence_line) as lines) (state fence) spaces line_ending) as delimited_block
-  fence_line = (!(((state fence) spaces line_ending)) ((line_text as text) line_ending / (spaces line_ending_raw)))
-
-  # A bare tilde run on its own line — `~~~~` — delimits a block whose
-  # body is markup, so the body is parsed as blocks (rice.sel:677-687 and
-  # 727-733 wrap titled images and a `[source,ruby]` listing).
-  state tilde_fence: string
-  tilde_block = ((set tilde_fence = (tilde_run)) as delimiter line_ending (*(tilde_block_line) as content) (state tilde_fence) spaces line_ending) as tilde_block
-  tilde_block_line = (!(((state tilde_fence) spaces line_ending)) ((block) as block))
-----
-
-`set fence = …` records the delimiter the block opened with, and
-`(state fence)` requires the same run to close it — so a `++++` body may
-contain `++` without closing the block early. The table rules use two states in
-the same way: `tdc` captures the cell delimiter the table declares, and `tdf`
-the table fence. The artifact records `states` as 4 and `dynamic` as `true`,
-because these values are read while matching.
-
-=== An inline rule
-
-The inline layer is an ordered choice over the inline constructs. Lines
-251–254:
-
-[source,text]
-----
-  # ---- inline layer ----
-  # Run over the text the block layer captured. Order is load-bearing:
-  # the macro forms (stem/footnote) precede the emphasis forms so
-  # `stem:[t_90]` never reads as italic `_90`.
-----
-
-The order is load-bearing because the choice is ordered: the macro forms
-precede the emphasis forms, so `stem:[t_90]` is read as a stem, not as an
-italic run with `_90`. The rule closes the inline layer. Lines 288–297:
-
-[source,text]
-----
-  inline = (cross_reference_double / cross_reference_single / insertion / interpolation / stem / footnote / footnoteref / role_span / link / entity / escape_char / bold_unconstrained / bold_constrained / italic_unconstrained / italic_constrained / monospace_unconstrained / monospace_constrained / superscript / subscript)
-  inline_chars = ("<" / "{" / "*" / "_" / "`" / "[" / "&" / "\\" / "^" / "~" / ("h" "ttp" / "f" "tp") / macro_kw)
-  text_formatted = (&(inline_chars) inline)
-  # A character in inline_chars only starts markup when the whole inline
-  # rule matches there — the guard re-runs `inline`, so prose containing
-  # the word "stem" or a stray "[" stays text.
-  text_unformatted = (1*(1*%x80-10FFFF / (!(&(inline_chars) inline) !("\n") %x01-7F) / ("\n" !("\n"))))
-
-  inline_document = (*(text_formatted / (text_unformatted) as text)) as content
-  entry inline: inline_document
-----
-
-`text_formatted` starts markup only where `inline_chars` matches and the whole
-`inline` rule matches at that position. Where it does not, `text_unformatted`
-consumes the character as text; the guard re-runs `inline`, so prose containing
-the word `stem` or a stray `[` stays text. `inline_document` is the root of the
-`inline` entry: any run of formatted and unformatted text, captured as
-`content`.
-
-=== Embedded tests
-
-The source ends with an embedded test block. Lines 299–308:
-
-[source,text]
-----
-  test document {
-    accept "#!/usr/bin/env selagraph\n\n`preamble\n\nuse iso-standard\n"
-    accept "~~ Scope\n  type: iso-standard.section.scope\n\nText.\n"
-    accept "meta {\n  language: en\n}\n"
-    accept "iso-standard {\n  table.caption: Table\n}\n"
-    accept "{ iso-standard.meta.identifier.docnumber }\n"
-    accept "review(name: ISO) {\nA note.\n}\n"
-    accept "~~\ntype: iso-standard.section.normref\ntitle: Normative References\n"
-  }
+iso-standard {
+  section.refsig: Clause
+  table.caption: Table
 }
 ----
 
-There are seven `accept` cases. The compiled artifact records them, and a
-grammar change that breaks one of them fails compilation.
+=== Metadata and document settings
 
-[[artifact]]
-== The sealed artifact
+`<module>.meta { … }` declares metadata in the module's metadata schema.
+`meta { … }` declares document-local metadata. `document { … }` declares
+document settings; a key with no value asserts a boolean.
 
-`ceradoc-selagraph.artifact.json` is the compiled form of the grammar: the rule
-set of both entry points in the `parsanol-tree/v2` shape, the source embedded,
-the compiler's version, and the checksums. It is *sealed*: the artifact
-records the hash of the source (`source_hash`), a hash of the compiled
-semantics (`semantics_hash`), a `checksum` and a `byte_checksum`, so a reader
-can tell whether it was produced from the source it claims.
-
-[cols="1.5,1.5,3",options="header"]
-|===
-| Field | Value | Meaning
-
-| `grammar`
-| `CeradocSelagraph`
-| the grammar's name
-
-| `version`
-| `0.1.0`
-| the grammar's version, as declared in the source
-
-| `shape`
-| `parsanol-tree/v2`
-| the shape of the compiled rule set
-
-| `schema_version`
-| `1.0.0`
-| the artifact envelope's schema version
-
-| `binding_version`
-| `1`
-| the version of the binding table shape; the Selagraph artifact carries no binding table
-
-| `entries`
-| `document`, `inline`
-| the two entry points: `document` has root `document`, and `inline` has root `inline_document`
-
-| `bindings`
-| `null`
-| the artifact carries no model-bindings table; the spoke parses through the PARG artifact lane (ceradoc-rs#30)
-
-| `compiler_version`
-| `1.8.18`
-| the Parsanol compiler that produced the artifact
-
-| `edition`
-| `2`
-| the artifact format edition
-
-| `states`
-| `4`
-| the number of grammar states: `fence`, `tilde_fence`, `tdc`, `tdf`
-
-| `dynamic`
-| `true`
-| the grammar reads state while matching
-
-| `tests`
-| `7`
-| the embedded `accept` cases
-
-| `unicode_tables`
-| `regex (parsanol 1.8.18)`
-| the Unicode tables the compiler used
-
-| `source_hash`
-| `a279df263c2bf826c512f650ead22bf3d965ee73159fcb3c146dba0bf0648c88`
-| SHA-256 of the `.parg` source
-
-| `semantics_hash`
-| `sha256:9ced6ba11e3374883c2eb9a2b90b985e9905bb89d0001f06d80acdbf83f9dffe`
-| hash of the compiled semantics
-
-| `checksum`
-| `sha256:1045758bc8d39fefb49789314d783a1fb8042e059ee54e0327e8d370c429843b`
-| the artifact checksum
-
-| `byte_checksum`
-| `sha256:49d51351a2d7c7806006a30c63cdfc024b420f385efe820744ae5107e9a768ef`
-| the byte checksum of the artifact
-|===
-
-The `entries` object has one member per entry point. `document` has root rule
-`document` and `inline` has root rule `inline_document`; each member carries
-its own compiled grammar and an empty `bindings` list.
-
-=== How the artifact is checked
-
-The artifact is checked against its source, so a stale artifact fails rather
-than being used:
-
-* `rake grammar:check` is the task that fails a stale artifact: it loads a
-  compiled artifact and aborts when `fresh_against?` finds it stale against its
-  `.parg` source;
-* for Selagraph, the parse spec makes the same check: it recompiles the source
-  with `Ceradoc::Native.compile_artifact` and fails when the committed
-  artifact's `semantics_hash` or `source_hash` differs.
-
-The check is what makes the seal meaningful: an artifact compiled from an
-earlier source, or edited by hand, is detected before it is shipped.
-
-[[grammar-change]]
-== How a grammar change is made
-
-A grammar change is made in the source and carried through the artifact; it is
-never made in the artifact. The steps are:
-
-. Edit the source. Change `ceradoc/grammar/ceradoc-selagraph.parg`. The `.parg`
-  is the single source of truth; the artifact is derived from it.
-. Recompile the artifact. Compile the source with
-  `Ceradoc::Native.compile_artifact` and write the result to
-  `Ceradoc::Selagraph::Parser::ARTIFACT_PATH`, which is
-  `ceradoc/grammar/ceradoc-selagraph.artifact.json`.
-+
-[source,ruby]
+[source,text]
 ----
-File.write(
-  Ceradoc::Selagraph::Parser::ARTIFACT_PATH,
-  Ceradoc::Native.compile_artifact(
-    File.read(Ceradoc::Selagraph::Parser::SOURCE_PATH), nil
-  )
-)
+meta {
+  language: en
+  script: latn
+  revdate: 2016-05-01
+}
+
+document {
+  toc:
+  sectnumlevels: 7
+}
 ----
-+
-The second argument is the model-bindings table; the Selagraph artifact carries
-none (`nil`), as stated at <<artifact>>.
-. Re-seal. Compilation recomputes `source_hash`, `semantics_hash`, `checksum`
-  and `byte_checksum`; the committed artifact must carry the seal of the
-  current source, or the check of <<artifact>> fails.
-. Run the round-trip suite. The Selagraph parse, serializer and transform specs,
-  and the round-trip suite, must pass. A grammar change is finished only when
-  the suite is green.
 
-== Limits
+== Headings
 
-The grammar specifies the form of the constructs, not their meaning: the grammar
-captures a type value as data and does not enumerate the values a module
-declares. A module's vocabulary, metadata schema and function signatures are
-declared by the module, as Selagraph 1 specifies.
+A heading is a line whose first non-whitespace character is a run of two to
+six tildes, followed by a space and a title. The number of tildes is the
+depth of the section.
 
-The grammar also does not parse through the engine's declarative bindings lane:
-the artifact carries no `model_bindings` table (`bindings: null`), and the
-spoke parses through the Parsanol PARG artifact lane. The gap is tracked as
-ceradoc-rs#30; the grammar and the core-model transforms are the same either
-way.
+[source,text]
+----
+~~ Scope
+type: iso-standard.section.scope
+
+~~~ Physical and chemical characteristics
+type: iso-standard.section.clause
+----
+
+The declaration head of a heading immediately follows the heading line and
+ends at the first blank line or the first line that is not a declaration.
+
+A heading whose title is the reserved interpolation `{blank}` is written
+with no title.
+
+A heading takes its title and its type from a declared region when it is
+written as a title interpolation:
+
+[source,text]
+----
+~~ { iso-standard.foreword }
+----
+
+== Blocks
+
+Blocks are delimited by nested braces.
+
+=== The brace block
+
+A line whose only non-whitespace character is `{` opens a block; a line
+whose only non-whitespace character is `}` closes the innermost open block.
+Blocks may nest to any depth.
+
+[source,text]
+----
+{
+type: requirement
+obligation: normative
+
+{
+type: requirement.verification
+
+Determine the mass fraction of moisture in accordance with <<iso712>>.
+}
+}
+----
+
+The header of a block is its declaration head: the run of `key: value`
+lines at the top of the block body. A declaration head ends at the first
+blank line or the first line that is not a declaration.
+
+A block whose declaration head contains no `type:` is an anonymous block
+whose content is blocks.
+
+=== Text blocks
+
+A paragraph is one or more lines of text that do not start another block.
+A blank line ends a paragraph.
+
+A list is introduced by a list marker: `* ` or `- ` for an unordered list,
+and `1. ` for an ordered list. A list item is one line; nesting follows
+indentation.
+
+A code block is introduced by a fence of three backticks; the fence may be
+followed by an information string that names a language.
+
+[source,text]
+----
+```ruby
+puts "Hello, world."
+```
+----
+
+A table is a block of type `table`. A table row is a line beginning with
+`|`; cells are separated by `|`.
+
+[source,text]
+----
+{
+type: table
+header-rows: 1
+
+| Defect | in husked rice | in milled rice |
+| Extraneous matter: organic | 1,0 | 0,5 |
+}
+----
+
+== Declarations
+
+=== The declaration line
+
+A declaration is a line of the form `key: value`, where `key` is a dotted
+name. The first colon separates the key from the value. The value is a
+phrase running to the end of the line.
+
+[source,text]
+----
+obligation: normative
+docnumber: 17301
+----
+
+A key with no value opens a group (see <<groups>>); in a `document` block
+it asserts a boolean.
+
+=== Dotted keys
+
+A dotted key addresses a key in the nested group of its preceding segments.
+`identifier.docnumber: 17301` is the same declaration as:
+
+[source,text]
+----
+identifier {
+  docnumber: 17301
+}
+----
+
+[[groups]]
+=== Groups
+
+A group is a declaration with declarations inside it. It is written with
+braces, or with an indented sequence of declarations:
+
+[source,text]
+----
+title {
+  lang.en { Foreword }
+  lang.fr { Avant-propos }
+}
+----
+
+A group is a value whose type is a class or a record. Whether a braced body
+follows the group form or the text value form is decided by the declared
+type of its slot.
+
+=== Text values
+
+A text value is written as `key { … }`. The braces carry the value as
+literal text: the common indentation is removed, leading and trailing blank
+lines are discarded, a single newline becomes a space, and a blank line
+separates paragraphs. A literal closing brace is written `\}`.
+
+[source,text]
+----
+title.lang.en {
+  Foreword
+}
+----
+
+=== Expression values
+
+A value may be an expression, written `key: { expr }`. The expression is
+evaluated and its result is the value.
+
+[source,text]
+----
+subject: { subjects.first }
+----
+
+=== Quoted values
+
+A value that is a quoted string is literal; it is not interpolated.
+
+== Values
+
+A value is one of: a phrase, a quoted string, an expression, a text value,
+a group, a list `[ … ]`, a map `{ … }`, or a reference `#id`. Literal and
+composite forms are specified in Selagraph 5.
+
+== Typed constructs
+
+A typed construct is a section, block or inline whose declaration head
+carries a `type:` declaration.
+
+[source,text]
+----
+~~ Scope
+type: iso-standard.section.scope
+
+{
+type: note
+
+This document concerns paddy rice.
+}
+----
+
+The value of `type:` is a type value: a dotted name whose first segment
+names the module whose vocabulary declares the type, and whose remaining
+segments walk that vocabulary.
+
+A field line at the head of a typed construct fills the slot named by its
+key. A typed construct nested inside another typed construct is a component
+of it, and occupies the slot its type names.
+
+A type value that resolves to no type of a loaded module is preserved with
+its construct and reported as a diagnostic.
+
+== Inline constructs
+
+=== The shared shorthand
+
+The following shorthands are shared with AsciiDoc and Markdown and are
+always available:
+
+[cols="1,2",options="header"]
+|===
+| Spelling | Meaning
+| `**text**` | strong
+| `_text_` | emphasis
+| `` `text` `` | code
+| `^text^` | superscript
+| `~text~` | subscript
+| `~~text~~` | strike
+| `==text==` | highlight
+|===
+
+=== The inline construct
+
+An inline construct is written `{ declarations | inline content }`. The
+declarations are comma-separated `key: value` pairs; the content is inline
+content. A leading bare word is the value of `type:`.
+
+[source,text]
+----
+{ type: underline | this is underlined }
+{ color: "#c00", highlight: yellow | highlighted text }
+{ type: ruby, annotation: とうきょう, lang: ja, script: Hira | 東京 }
+----
+
+=== Interpolation
+
+A brace-delimited expression in inline content is an interpolation: its
+value is spliced as content.
+
+[source,text]
+----
+The symbol { math("t_90") } is the time for 90 % of the kernels.
+----
+
+A braced span is resolved by its position: a lone `{` on a line opens a
+block; a braced span in a paragraph is an interpolation or an inline
+construct; a braced body after a key is a group or a value.
+
+=== Escaping braces
+
+A literal brace in content is written `\{` or `\}`.
+
+== Anchors and references
+
+A declaration `id: <name>` gives a node its identifier. A reference is
+written `#<name>` as a value, or `xref(#<name>)` as an inline construct.
+
+[source,text]
+----
+[[clause7]]
+~~ Test report
+type: iso-standard.section.clause
+
+Report the results as specified in { xref(#clause7) }.
+----
+
+A reference may carry a locality: `xref(#iso712, locality: "section 3.1")`.
+
+== Include
+
+`include "<path>"` includes the root instance of the Selagraph document at
+the path in the current position. `include "<path>" as <name>` binds the
+included document's anchors under the name `<name>`.
+
+An include is resolved before evaluation. An include that cannot be read,
+a cycle of includes, or a root instance whose type does not fit the position
+is reported as a diagnostic.
+
+== Shorthand declarations
+
+A model declares the shorthands it adds in its document profile (Selagraph
+4). A shorthand declaration binds a spelling to a type; a shorthand expands
+to the inline construct of that type.
+
+[source,text]
+----
+shorthand strong: "**"
+shorthand emphasis: "_"
+----
+
+== Conformance
+
+A conforming Selagraph reader SHALL parse the constructs of the lexical
+model, the document form, headings, brace blocks, declarations, values,
+typed constructs and inline constructs.
+
+A conforming Selagraph reader SHALL read a shorthand from the shorthand
+declarations of the loaded modules, and SHALL NOT read shorthands from a
+fixed list.
+
+A conforming Selagraph reader SHALL resolve the brace position to a block, a
+group, a text value or an expression according to this document.
+
+A conforming Selagraph reader SHALL preserve a construct whose type value,
+filter or reference does not resolve.
+
+[bibliography]
+== Bibliography
+
+* [[[selagraph-1-concepts-and-design-2,Selagraph 1]]] Selagraph 1, Concepts and design
+* [[[selagraph-4-the-model-layer-2,Selagraph 4]]] Selagraph 4, The model layer
+* [[[selagraph-5-values-and-types-2,Selagraph 5]]] Selagraph 5, Values and types
+* [[[selagraph-17-validation-diagnostics-and-2,Selagraph 17]]] Selagraph 17, Validation, diagnostics, and limits

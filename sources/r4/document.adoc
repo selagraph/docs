@@ -1,0 +1,133 @@
+= Selagraph R4: Projection matrix
+:docnumber: R4
+:edition: 1
+:revdate: 2026-12-26
+:copyright-year: 2026
+:language: en
+:title-main-en: Projection matrix
+:doctype: standard
+:status: working-draft
+:mn-document-class: ribose
+:mn-output-extensions: xml,html,pdf,rxl
+:local-cache-only:
+
+.Foreword
+This document is the projection matrix of Selagraph: the types of the domain
+models and the targets to which each projects.
+
+== Introduction
+
+A projection is a pure function from an instance, a target and options to an
+output (Selagraph 11). The projection matrix names, for each type, the
+projections its model declares and the targets they serve. The matrix is data:
+it is generated from the projection declarations of the loaded models and is
+not a fixed table of the language. This document records the matrix of the
+series' models.
+
+== Reading the matrix
+
+A row names a type, its model, the projection and the target. A projection
+the loaded vocabulary does not declare does not exist for that document. The
+target of a projection is the target name of the output directive
+(Selagraph 11).
+
+== Mathematics and units
+
+[cols="2,2,2,1",options="header"]
+|===
+| Type | Model | Projection | Target
+
+| math.formula | plurimath | mathml | `mathml`
+| math.formula | plurimath | svg (logifos) | `svg`
+| math.formula | plurimath | latex | `latex`
+| math.formula | plurimath | omml | `omml`
+| math.formula | plurimath | openmath | `openmath`
+| units.quantity | unitsml | unit expression | `text`
+| units.quantity | unitsml | mathml | `mathml`
+| units.quantity | unitsml | svg | `svg`
+| chem.substance | asciichem, chemicalml | svg | `svg`
+| chem.substance | asciichem, chemicalml | mathml | `mathml`
+| chem.substance | asciichem, chemicalml | html | `html`
+| chem.substance | asciichem, chemicalml | latex | `latex`
+| chem.substance | asciichem, chemicalml | cml | `cml`
+| chem.substance | chemomer | inchi | `inchi`
+|===
+
+== Diagrams and visual
+
+[cols="2,2,2,1",options="header"]
+|===
+| Type | Model | Projection | Target
+
+| diagram | etassia | svg | `svg`
+| diagram (Mermaid) | etassia | mermaid source | `mermaid`
+| diagram (PlantUML) | etassia | plantuml source | `plantuml`
+| vector.graphic | eikogram | svg | `svg`
+| vector.graphic | eikogram | pdf | `pdf`
+| vector.graphic | eikogram | cgm | `cgm`
+| vector.graphic | eikogram | emf | `emf`
+| vector.graphic | eikogram | wmf | `wmf`
+| vector.graphic | eikogram | postscript | `ps`
+| raster.image | eikopixel | png | `png`
+| raster.image | eikopixel | apng | `apng`
+| raster.image | eikopixel | mng | `mng`
+| raster.image | eikopixel | jng | `jng`
+| matrix.symbol | eikomatrix | svg | `svg`
+| visual.value | claricle | lens projection | target of the lens
+| gml.feature | ogc-gml | gml | `gml`
+|===
+
+== Documents and values
+
+[cols="2,2,2,1",options="header"]
+|===
+| Type | Model | Projection | Target
+
+| document.document | document | html | `html`
+| document.document | document | pdf | `pdf`
+| document.document | document | xml | `xml`
+| document.document | document | rxl | `rxl`
+| any node | — | jsonld | `jsonld`
+| any node | — | rdf | `rdf`
+| any node | — | json | `json`
+| any node | — | yaml | `yaml`
+| any node | — | lml | `lml`
+| any node | — | toml | `toml`
+| any node | — | xml (per mapping) | `xml`
+| glossarist.concept | glossarist | skos | `skos`
+| relaton.bibliographic-item | relaton | citation style | `text`
+| pubid.* | pubid | string | `text`
+| pubid.* | pubid | urn | `urn`
+| version | versionian | string | `text`
+|===
+
+== The matrix and the vocabulary
+
+A projection is declared by the model that declares the type:
+
+[source,lml]
+----
+profile math {
+  projection mathml { target: "mathml" }
+  projection svg    { target: "svg" }
+}
+----
+
+A model that the document does not import contributes no row to the matrix of
+that document. The view of a type (Selagraph 8) selects the default projection
+of the type; the output directive may name another projection for the nodes it
+names.
+
+== Conformance
+
+A conforming processor SHALL generate the projection matrix from the
+projection declarations of the loaded models and SHALL NOT rely on a fixed
+table.
+
+[bibliography]
+== Bibliography
+
+* [[[selagraph-11-projections-and-output,Selagraph 11]]] Selagraph 11, Projections and output
+* [[[selagraph-8-templates-and-views,Selagraph 8]]] Selagraph 8, Templates and views
+* [[[selagraph-20-quantitative-temporal-and-v,Selagraph 20]]] Selagraph 20, Quantitative, temporal, and version semantics
+* [[[selagraph-21-visual-semantics,Selagraph 21]]] Selagraph 21, Visual semantics

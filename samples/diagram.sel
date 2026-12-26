@@ -1,0 +1,20 @@
+#!/usr/bin/env selagraph
+
+`preamble
+mode: markup
+use diagram
+
+~~ Sequence diagram
+type: demo.section
+
+{
+type: diagram
+surface: mermaid
+kind: sequence
+
+sequenceDiagram
+  participant A as Author
+  participant M as Model
+  A->>M: declare
+  M-->>A: resolve
+}

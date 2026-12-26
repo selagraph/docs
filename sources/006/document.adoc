@@ -1,0 +1,469 @@
+= Selagraph 6: Expressions, paths, and filters
+:docnumber: 6
+:edition: 1
+:revdate: 2026-12-26
+:copyright-year: 2026
+:language: en
+:title-main-en: Expressions, paths, and filters
+:doctype: standard
+:status: working-draft
+:mn-document-class: ribose
+:mn-output-extensions: xml,html,pdf,rxl
+:local-cache-only:
+
+.Foreword
+This document is part of the Selagraph specifications series. It specifies
+the expression language of Selagraph: its operators and precedence, its paths
+over the model-text-graph, its predicates, filters and pipelines, and its
+calls.
+
+== Introduction
+
+A declaration may take an expression as its value, and content may
+interpolate an expression. An expression reads the model-text-graph: it walks
+from the current node along the axes of the graph, selects nodes by
+predicate, and produces a value. The expression language is the query and
+computation surface of Selagraph.
+
+The language is strict. A condition is a boolean, not a truthy value. An
+unresolved step is a diagnostic, not an empty result. An expression that
+selects nothing selects nothing explicitly — an empty list, which is a value —
+and does not silently disappear.
+
+=== Purpose and scope
+
+This document specifies:
+
+* the expression grammar and operator precedence;
+* the operators and the type tests;
+* paths and the axes of the graph;
+* predicates;
+* filters and pipelines;
+* function calls, methods and lambdas;
+* strictness and diagnostics of an expression;
+* the result algebra: what an expression may produce and how it splices.
+
+This document does not specify the values and types themselves (Selagraph 5),
+the evaluation of a document (Selagraph 7), or the function library of each
+domain model (Selagraphs 18 to 23).
+
+=== Conformance
+
+A conforming processor SHALL evaluate every expression this document
+specifies with the precedence this document states.
+
+A conforming processor SHALL require a boolean for every condition and SHALL
+NOT treat a non-boolean value as a condition.
+
+A conforming processor SHALL report an unresolved step, name or call as a
+diagnostic naming the expression and the step.
+
+A conforming processor SHALL NOT return an empty result in place of a failed
+step.
+
+[bibliography]
+== Normative references
+
+* [[[selagraph-5-values-and-types,Selagraph 5]]] Selagraph 5, Values and types
+* [[[selagraph-7-evaluation-and-control,Selagraph 7]]] Selagraph 7, Evaluation and control
+* [[[selagraph-17-validation-diagnostics-and,Selagraph 17]]] Selagraph 17, Validation, diagnostics, and limits
+
+== Terms and definitions
+
+=== expression
+a computation over the model-text-graph that produces a value
+
+=== axis
+a named starting point of a path: `this`, `parent`, `root`, `doc`,
+`modules`, `types`
+
+=== step
+one component of a path: a named slot, an index, a wildcard or a predicate
+
+=== predicate
+a boolean expression inside brackets that selects path nodes
+
+=== filter
+a named operation applied after `|` to a value
+
+=== pipeline
+a left-to-right chain of operations joined by `|>`
+
+=== lambda
+an anonymous function written `(x) -> expr`
+
+=== type pattern
+a string pattern matched against a type value with `~=`
+
+== The expression grammar
+
+An expression is a sequence of terms combined by operators. The terms are:
+
+* a literal (Selagraph 5): a number, a string, a quantity, a date, a range,
+  a list, an ordered map, a reference `#id`;
+* a name: `this`, an axis name, a function name, a slot name;
+* a parenthesised expression;
+* a lambda: `(x) -> expr`, `(x, y) -> expr`.
+
+A term is followed by any number of postfix steps: `.name`, `[index]`,
+`[predicate]`, `?`, `?.name`, and a call `(arguments)`.
+
+=== Precedence
+
+Operators are listed from highest to lowest precedence. Operators on the same
+line associate left to right, except `^`, which associates right to left.
+
+[cols="1,3",options="header"]
+|===
+| Precedence | Operators
+
+| 1 | primary: literal, name, `( … )`, `{ expr }` interpolation, lambda
+| 2 | postfix: `.step`, `[index]`, `[predicate]`, `?`, `?.step`, call
+| 3 | unary: `-`, `not`
+| 4 | `^`
+| 5 | `*`, `/`, `mod`
+| 6 | `+`, `-`
+| 7 | range: `..`, `..<`
+| 8 | type tests: `<:`, `~=`
+| 9 | comparisons: `==`, `!=`, `<`, `<=`, `>`, `>=`
+| 10 | `in`
+| 11 | `??`
+| 12 | `and`
+| 13 | `or`
+| 14 | filter and pipeline: `|`, `|>`
+| 15 | `if … then … else …`
+|===
+
+=== The operators
+
+`+`, `-`, `*`, `/`:: arithmetic. Arithmetic on numbers is arithmetic on
+numbers; arithmetic on quantities requires compatible dimensions (Selagraph
+5). `+` on two strings concatenates them; `+` on two lists concatenates them.
+
+`mod`:: the remainder of the division of two numbers. The modulo operator is
+written `mod`; `%` is the symbol of the percent unit, not an operator.
+
+`^`:: exponentiation.
+
+unary `-`:: negation of a number or a quantity.
+
+`not`:: the negation of a boolean.
+
+`==`, `!=`:: equality and inequality (Selagraph 5).
+
+`<`, `<=`, `>`, `>=`:: ordering of two numbers, quantities of compatible
+dimension, strings, dates, durations or intervals.
+
+`in`:: membership: `x in xs` is true when `x` is equal to an element of the
+list or range `xs`.
+
+`<:`:: subtype: `T <: U` is true when the type `T` is `U` or a subtype of
+`U`. A node value on the left is tested by its type.
+
+`~=`:: type pattern: `type ~= pattern` is true when the type value of the
+left operand matches the pattern. A pattern is a string with `.`-separated
+segments; `*` matches one whole segment:
+
+[source,text]
+----
+type ~= "*.clause"
+type ~= "iso-standard.section.*"
+----
+
+`..`, `..<`:: a range from a start to an end, inclusive or exclusive
+(Selagraph 5).
+
+`??`:: nil-coalescing. `a ?? b` is `a` when `a` is not nil, and `b` when `a`
+is nil. It does not test truthiness; `false ?? "x"` is `false`.
+
+`?.`:: safe access. `a?.b` is `a.b` when `a` is not nil, and nil when `a` is
+nil. `a?` is a test that `a` is not nil.
+
+`and`, `or`:: conjunction and disjunction of booleans. They do not
+short-circuit away a diagnostic; both operands are well-formed expressions.
+
+`if … then … else …`:: conditional expression; the condition is a boolean,
+and the expression yields the branch selected.
+
+[source,text]
+----
+if this.has-children then count(sections) else 0
+----
+
+=== Disambiguation of `|`
+
+The bar `|` has two uses in the syntax: it separates the declarations from
+the content of an inline construct (Selagraph 2), and it introduces a filter
+in an expression. The two are disambiguated by declaration syntax: a brace
+span whose text before the first top-level `|` is a declaration list — a
+`key: value` pair or a bare type word — is an inline construct; a brace span
+whose content is an expression is an interpolation, and inside it a `|`
+introduces a filter.
+
+[source,text]
+----
+{ type: underline | this is underlined }
+{ sections | count }
+----
+
+The first line is an inline construct of type `underline`. The second is an
+interpolation whose expression filters `sections` through `count`.
+
+== Paths and axes
+
+A path starts at an axis and walks the graph with steps.
+
+[cols="1,3",options="header"]
+|===
+| Axis | Starting point
+
+| `this` | the node in which the expression is evaluated
+| `parent` | the parent of the current node
+| `root` | the root of the document
+| `doc` | the document being evaluated
+| `modules` | the loaded modules of the document
+| `types` | the vocabulary of the document
+|===
+
+[source,text]
+----
+this
+parent.sections
+root.title
+doc.meta.language
+types
+modules.loaded
+----
+
+A step selects from the value before it:
+
+`.name`:: the slot or field named `name`. On a record it is the declared slot;
+on an ordered map it is the entry with that key; on a node it is the slot, the
+named child or the named value.
+
+`[index]`:: the element at index `index` of a list; indexes start at 0. A
+negative index counts from the end.
+
+`[predicate]`:: the elements satisfying the predicate.
+
+`*`:: the wildcard: every child of a node, every element of a list, every
+value of a map.
+
+`#id`:: the node carrying the identifier `id`; a `#id` term is a reference
+(Selagraph 5), and `#id.slot` walks from the referenced node.
+
+[source,text]
+----
+sections[type ~= "*.clause"]
+this.sections
+parent.*
+#clause7.title
+----
+
+A step that selects no node is an empty list. A step that names a slot that
+does not exist on the value reached is a diagnostic, not an empty list. The
+two are different outcomes: a predicate may select nothing, a name that is not
+a slot is an error.
+
+== Predicates
+
+A predicate is a boolean expression in brackets after a path step. It is
+evaluated for each node the step would otherwise select; the node is kept when
+the predicate is true.
+
+[source,text]
+----
+sections[type ~= "*.clause"]
+sections[obligation == "normative"]
+requirements[unit == "mg"]
+terms[where defined == true]
+----
+
+Inside a predicate the node under test is the implicit current node: its
+slots are named without an axis. A predicate may compare against a literal or
+against another path. A predicate that evaluates to a non-boolean is a
+diagnostic.
+
+A path step may carry `where` before its predicate as an explicit keyword:
+
+[source,text]
+----
+sections where type ~= "*.clause"
+----
+
+The two forms are equivalent.
+
+== Filters and pipelines
+
+=== The filter
+
+A filter applies a named operation to the value on its left:
+
+[source,text]
+----
+sections | count
+terms | first
+"東京" | ruby(annotation: "とうきょう", lang: ja)
+text | transliterate(to: "latn", scheme: "iso24229")
+----
+
+The names accepted after `|` are the functions of the loaded modules (below)
+and the types of the vocabulary. A type name used as a filter builds a typed
+node of that type from the value on its left: `text | underline` is an inline
+node of type `underline` whose content is `text`. A filter whose name
+resolves to neither a function nor a type is a diagnostic.
+
+=== The pipeline
+
+A pipeline chains operations left to right with `|>`:
+
+[source,text]
+----
+sections |> filter(type ~= "*.clause") |> count
+terms |> sort(by: "designation") |> map((t) -> t.designation) |> join(", ")
+----
+
+A pipeline passes the value on the left as the first argument of the operation
+on the right. Operations chain left to right without ambiguity. A filter
+applies one operation; a pipeline applies a chain.
+
+== Function calls
+
+A call is a name followed by parenthesised arguments:
+
+[source,text]
+----
+count(sections)
+count(sections[type ~= "*.clause"])
+convert(2.5 µg, to: "g")
+round(3.14159, digits: 3)
+----
+
+An argument is positional or named. A named argument is written `name: value`.
+Positional arguments come first. A call whose arity or argument types do not
+match the declared signature of the function is a diagnostic.
+
+A method call is a postfix call on a value: `xs.count()`, `s.split(",")`,
+`d.add(P30D)`. A method is a function whose first argument is the value
+before the dot.
+
+=== Built-in functions
+
+The built-in functions are:
+
+[cols="1,3",options="header"]
+|===
+| Function | Meaning
+
+| `count(xs)` | the number of elements of a list, or 1 for a scalar
+| `sum(xs)` | the sum of a list of numbers or quantities
+| `min(xs)`, `max(xs)` | the least and greatest element
+| `join(xs, separator)` | the elements joined as a string
+| `split(s, separator)` | the parts of a string
+| `format(x, pattern)` | a value formatted by a pattern
+| `unit(x)` | the unit of a quantity
+| `convert(q, to: u)` | a quantity converted to a unit
+| `round(x, digits: n)` | a number rounded to n digits
+| `sigfigs(q)` | the significant figures of a quantity
+| `date(s)` | a date parsed from a string
+| `duration(s)` | a duration parsed from a string
+| `transliterate(s, to:, scheme:)` | a transliteration (Selagraph 15)
+| `sort(xs, by: f)` | a list sorted
+| `filter(xs, p)` | the elements satisfying the predicate `p`
+| `map(xs, f)` | the elements with `f` applied
+| `any(xs, p)`, `all(xs, p)` | whether some or every element satisfies `p`
+| `first(xs)`, `last(xs)` | the first and last element
+| `length(xs)` | the number of elements, as `count`
+| `resolve(#id)` | the node a reference points to (Selagraph 7)
+| `type_of(x)` | the type value of a value
+|===
+
+A domain model may declare further functions in its model (Selagraph 4);
+they are called the same way. A name that resolves to no function is a
+diagnostic.
+
+=== Lambdas
+
+A lambda is an anonymous function:
+
+[source,text]
+----
+(x) -> x.obligation
+(x, y) -> x.order < y.order
+----
+
+A lambda is a value (Selagraph 5). It is passed to `filter`, `map`, `sort`
+and any function that declares a function parameter. The parameters of a
+lambda are typed by the function that takes it; a lambda of the wrong arity
+is a diagnostic.
+
+== Strictness
+
+The expression language is strict in four statements.
+
+A condition is a boolean. The condition of `if`, of a predicate, of a `where`
+filter, of `and` and `or` and of `not` is a boolean. A non-boolean condition
+is a diagnostic; there is no truthiness (Selagraph 5).
+
+An unresolved step, name or call is a diagnostic naming the expression and the
+step. It is not an empty result.
+
+A step that selects no node is an empty list and is a value; a step that names
+something that does not exist is a diagnostic. The distinction is never
+blurred by returning nil or an empty list for an unresolved name.
+
+`??` and `?.` handle nil explicitly. They do not mask a diagnostic: they
+apply to a value that evaluated to nil, not to a name that does not exist.
+
+== Result algebra
+
+An expression produces one of three results:
+
+a node:: a node of the model-text-graph. A node spliced into content becomes
+content; a node spliced into a slot fills the slot.
+
+a list:: a list of values. A list spliced into content splices its elements in
+order; a list spliced into a slot fills the slot.
+
+a scalar:: a scalar value (Selagraph 5). A scalar spliced into content is its
+text as a node.
+
+An expression whose result is nil splices nothing, and its absence is visible
+as nil, not as an empty string.
+
+[source,text]
+----
+The document has { sections[type ~= "*.clause"] | count } clauses.
+See { #clause7.title }.
+{ this.terms }
+----
+
+== Conformance
+
+A conforming processor SHALL evaluate expressions with the operators, the
+precedence and the associativity of this document.
+
+A conforming processor SHALL implement the axes, the path steps and the
+predicates of this document.
+
+A conforming processor SHALL implement filters and pipelines, and SHALL
+resolve the name after `|` as a function or a type of the vocabulary.
+
+A conforming processor SHALL require a boolean condition and SHALL report a
+non-boolean condition as a diagnostic.
+
+A conforming processor SHALL report an unresolved step, name or call as a
+diagnostic naming the expression and the step.
+
+A conforming processor SHALL NOT return an empty result for an unresolved
+name, and SHALL return an empty list for a predicate that selects no node.
+
+A conforming processor SHALL splice a node result as content, a list result
+elementwise and a scalar result as text.
+
+[bibliography]
+== Bibliography
+
+* [[[selagraph-5-values-and-types-2,Selagraph 5]]] Selagraph 5, Values and types
+* [[[selagraph-7-evaluation-and-control-2,Selagraph 7]]] Selagraph 7, Evaluation and control
+* [[[selagraph-15-language-script-and-transli,Selagraph 15]]] Selagraph 15, Language, script, and transliteration

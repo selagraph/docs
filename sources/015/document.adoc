@@ -1,0 +1,485 @@
+= Selagraph 15: Language, script, and transliteration
+:docnumber: 15
+:edition: 1
+:revdate: 2026-12-26
+:copyright-year: 2026
+:language: en
+:title-main-en: Language, script, and transliteration
+:doctype: standard
+:status: working-draft
+:mn-document-class: ribose
+:mn-output-extensions: xml,html,pdf,rxl
+:local-cache-only:
+
+.Foreword
+This document is part of the Selagraph specifications series. It specifies
+the language layer of Selagraph: language, script and conversion-system
+codes, localized values and variants, title delegation, transliteration,
+ruby annotations, writing direction and locale formatting.
+
+== Introduction
+
+A document is written in a language and a script, and it may carry text in
+more than one of either. Selagraph types the language of every localized
+value: a language code, a script code and, where a text is a conversion of
+another, a conversion-system code.
+
+The codes are the codes of three registers: ISO 639 for languages, ISO 15924
+for scripts, and ISO 24229 for written-language conversion systems. Each is a
+typed code value, validated against its register (Selagraph 5, Selagraph 17).
+The names of languages and scripts are values; the syntax does not enumerate
+them.
+
+=== Purpose and scope
+
+This document specifies:
+
+* the language, script and conversion-system code values and their
+  registers;
+* the `lang:`, `script:` and `tag:` declarations and the language of the
+  document;
+* localized values: the `LocalizedString`, the `lang.<code>` groups and the
+  nested `lang { … }` form;
+* localization variants: language, script and tag; adjacency; the
+  `translates:` relation; the fallback chain;
+* title delegation from a model region and its override;
+* transliteration and the transliteration registry;
+* ruby annotations;
+* writing direction and layout;
+* locale formatting profiles.
+
+This document does not specify the value algebra (Selagraph 5), the model
+layer (Selagraph 4) or the knowledge models of terminology (Selagraph 19).
+
+=== Conformance
+
+A conforming processor SHALL read a language code, a script code and a
+conversion-system code as typed code values and SHALL validate them against
+their registers.
+
+A conforming processor SHALL read a localized value in the language of the
+document and SHALL resolve a missing language through the fallback chain.
+
+A conforming processor SHALL implement transliteration through an ISO 24229
+conversion system and SHALL report an unknown scheme as a diagnostic.
+
+[bibliography]
+== Normative references
+
+* [[[selagraph-4-the-model-layer,Selagraph 4]]] Selagraph 4, The model layer
+* [[[selagraph-5-values-and-types,Selagraph 5]]] Selagraph 5, Values and types
+* [[[selagraph-17-validation-diagnostics-and,Selagraph 17]]] Selagraph 17, Validation, diagnostics, and limits
+* [[[iso-639-1-iso-639-2-iso-639-3-codes-for,ISO 639-1]]] ISO 639-1, ISO 639-2, ISO 639-3, Codes for the representation of names of
+  languages
+* [[[iso-15924-codes-for-the-representation-o,ISO 15924]]] ISO 15924, Codes for the representation of names of scripts
+* [[[iso-24229-information-and-documentation,ISO 24229]]] ISO 24229, Information and documentation — Codes for written language
+  conversion systems
+* [[[unicode-standard-annex-29-text-segmentat,Unicode Standard Annex #29 (text segmentation)]]] Unicode Standard Annex #29 (text segmentation), UAX #9 (bidirectional)
+
+== Terms and definitions
+
+=== language code
+an ISO 639 code of a language
+
+=== script code
+an ISO 15924 code of a script
+
+=== conversion-system code
+an ISO 24229 code of a written-language conversion system, of the four
+segments `authority:sourceSpelling:targetSpelling:identifying`
+
+=== localized value
+a value that carries a value per language: a LocalizedString, a localized
+node, or a region
+
+=== localization variant
+a value declared with a language, a script and a tag
+
+=== tag
+the identifying segment of an ISO 24229 code, aligned with the variant it
+describes
+
+=== fallback chain
+the order in which a localized value is resolved when it has no value in the
+required language
+
+=== transliteration
+the conversion of a text from one script or spelling to another by a
+conversion system
+
+=== ruby
+an annotation written above or beside a run of text, typically a reading
+
+=== direction
+the reading direction of a text, derived from its script
+
+=== locale formatting
+the formatting of numbers, dates and lists by the conventions of a locale
+
+== Language, script and conversion-system codes
+
+=== Language
+
+A language is named by an ISO 639 code: a two-letter or three-letter code
+(`en`, `fr`, `ja`, `ara`), or a three-letter code with a subtag (`zh-Hant`).
+A language code is a typed code value: a string that is validated against the
+ISO 639 register. A code that is not in the register is a diagnostic naming
+the code and the register.
+
+=== Script
+
+A script is named by an ISO 15924 code — four letters (`Latn`, `Arab`, `Hira`,
+`Hans`, `Jpan`) — or by its numeric code. A script code is a typed code value,
+validated against the ISO 15924 register.
+
+=== Conversion systems
+
+A written-language conversion system is named by an ISO 24229 code of four
+segments:
+
+[source,text]
+----
+authority:sourceSpelling:targetSpelling:identifying
+----
+
+For example:
+
+[source,text]
+----
+UN:ara-Arab:Latn:2017
+----
+
+`authority`:: the authority that registers the system.
+`sourceSpelling`:: the source language and script of the conversion.
+`targetSpelling`:: the target language and script of the conversion.
+`identifying`:: the identifying segment of the system.
+
+The conversion-system code is a typed code value, validated against the
+ISO 24229 register. It is the identifier used by a transliteration
+(`transliterate(text, to:, scheme:)` below) and by an annotation that records
+the conversion of a text.
+
+[source,text]
+----
+{ type: transliteration, scheme: "UN:ara-Arab:Latn:2017" | … }
+----
+
+=== Registers
+
+The three registers — the ISO 639 language data, the ISO 15924 script data and
+the ISO 24229 conversion-system data — are data of the language module. A
+processor reads a register and does not embed a fixed list of codes in its
+syntax.
+
+== Declarations
+
+The language of a document is declared in its metadata:
+
+[source,text]
+----
+meta {
+  language: en
+  script: latn
+}
+----
+
+`language:`:: the language of the document, an ISO 639 code.
+`script:`:: the script of the document, an ISO 15924 code.
+`tag:`:: the identifying segment of an ISO 24229 conversion system, where the
+document is a conversion of another.
+
+A node may declare its own language and script, and they override the
+document's for the node's content:
+
+[source,text]
+----
+{
+type: quote
+lang: fr
+script: Latn
+
+Céréales et légumineuses
+}
+----
+
+The language of a node is inherited from its parent unless the node declares
+its own. A declaration that names a code not in its register is a diagnostic;
+the value is preserved as written.
+
+== Localized values
+
+A localized value carries a value per language. The type is `LocalizedString`
+for a string value; the same grouping applies to a node.
+
+=== The nested form
+
+[source,text]
+----
+title {
+  lang {
+    en { Foreword }
+    fr { Avant-propos }
+  }
+}
+----
+
+The `lang` group takes each language code as a child group whose value is the
+localized value. The value may be a text value or a group.
+
+=== The dotted form
+
+[source,text]
+----
+title.lang.en { Foreword }
+title.lang.fr { Avant-propos }
+----
+
+A dotted key `lang.<code>` addresses the language group of a localized value.
+The two forms declare the same localized value (Selagraph 2).
+
+=== Script and tag in a localized value
+
+A localized value may name a script and a tag as well as a language:
+
+[source,text]
+----
+title {
+  lang.ja {
+    script.Hira { ごはん }
+  }
+  lang.en { Rice }
+}
+----
+
+Localization variants are specified below.
+
+=== The language of a document
+
+A localized value that has no value in the language of the document resolves
+through the fallback chain (below). A value that has no value in any language
+of the chain is a diagnostic naming the localized value and the language
+required.
+
+== Localization variants
+
+A localization variant is a value declared with a language, a script and a
+tag. The variant is written as a group named by its declarations:
+
+[source,text]
+----
+text {
+  lang: ja
+  script: Hira
+  tag: "2017"
+
+  ごはん
+}
+----
+
+`lang`:: the language code of the variant.
+`script`:: the script code of the variant.
+`tag`:: the identifying segment of the ISO 24229 conversion system of the
+variant, aligned with the variant it describes.
+
+Two variants of the same language and script are *adjacent*: they differ in
+tag, and the tag states which conversion system produced one of them.
+
+=== Translates
+
+A variant that is a translation of another carries the `translates` relation:
+
+[source,text]
+----
+text {
+  lang: en
+  script: Latn
+  translates: #title-fr
+}
+----
+
+`translates: #id` states that this value translates the value carrying the
+identifier. The relation is recorded as an edge of the graph (Selagraph 1)
+and is available to introspection and to the semantic projection.
+
+=== The fallback chain
+
+A localized value is resolved for a required language by the fallback chain,
+in order:
+
+. a value in the required language and script;
+. a value in the required language in any script;
+. a value in the fallback language of the vocabulary (for example, `en`);
+. a value in any language, in declaration order — and the use is recorded as
+  a fallback diagnostic.
+
+A localized value with no value in any language is unresolved; it is
+preserved and reported.
+
+== Title delegation
+
+A section's title may be delegated to the model. A class that declares its
+`title` as a region (Selagraph 4) takes the title from the region in the
+language of the document:
+
+[source,text]
+----
+~~ { iso-standard.foreword }
+----
+
+The heading above has no literal title: its title is the region
+`iso-standard.foreword`, resolved in the language of the document. The same
+document in French takes the title of the region in French.
+
+A literal title overrides the region:
+
+[source,text]
+----
+~~ Avant-propos
+type: iso-standard.section.foreword
+----
+
+An override is recorded as authored. A title override in one language does
+not change the title in another; each language may override independently.
+
+== Transliteration
+
+Transliteration converts a text from one script or spelling to another
+through a conversion system:
+
+[source,text]
+----
+transliterate(text, to: "Latn", scheme: "UN:ara-Arab:Latn:2017")
+transliterate(text, to: "Latn")
+----
+
+`text`:: the text to convert.
+`to`:: the target script code, or the target language and script.
+`scheme`:: the ISO 24229 conversion-system code. Where the scheme is absent,
+the default conversion system of the target and source, as the
+transliteration registry records it, is used.
+
+The conversion is a function of the expression language (Selagraph 6) and a
+projection (Selagraph 11): the original text is preserved, the transliteration
+is a value derived from it.
+
+=== The transliteration registry
+
+The transliteration registry is the data that maps a source and target script
+to the conversion system that converts between them: the system code, its
+authority and its status. A scheme that the registry does not declare is a
+diagnostic naming the scheme.
+
+== Ruby annotations
+
+A ruby annotation is an inline construct with a reading written beside a run
+of text:
+
+[source,text]
+----
+{ type: ruby, annotation: とうきょう, lang: ja, script: Hira | 東京 }
+{ type: ruby, annotation: "とうきょう", position: over, | 東京 }
+----
+
+`annotation`:: the annotation text.
+`lang`, `script`:: the language and script of the annotation.
+`position`:: `over` or `under` (a double-sided annotation has both sides).
+`type`:: the kind of ruby where the model distinguishes the kinds (mono, jukugo,
+ateji, okurigana, kumimoji; standard, group, base, inline).
+
+The ruby is an inline node of the graph: its content is the base text and its
+annotation is a slot. A projection that supports ruby renders it; a projection
+that does not renders the base text and the annotation in the projection's
+fallback form. The annotation is preserved whether or not a projection renders
+it.
+
+== Direction and layout
+
+The direction of a text is derived from its script: the left-to-right
+scripts, the right-to-left scripts (the bidirectional algorithm, UAX #9), and
+the vertical scripts. A document may declare a direction explicitly where the
+script does not determine it:
+
+[source,text]
+----
+direction: rtl
+direction: ltr
+----
+
+Direction is a property of the text and its script (Selagraph 5), not a layout
+instruction; the layout of a projection is the projection's (Selagraph 11).
+A vertical layout is an output directive option of the target.
+
+== Locale formatting
+
+A localized value is formatted by the conventions of its locale: the decimal
+and thousands separators of its number system, the order and the names of its
+dates, the separators and the conjunction of its lists.
+
+[source,text]
+----
+number: 1.4
+number: { 1,4 }
+----
+
+=== The number and date profile
+
+The locale profile of a document declares the conventions by which its numbers
+and dates are written:
+
+[source,text]
+----
+locale {
+  language: fr
+  decimal-separator: ","
+  thousands-separator: " "
+  date-format: "d MMMM yyyy"
+}
+----
+
+`decimal-separator`:: the decimal separator of a number literal (Selagraph 5).
+`thousands-separator`:: the group separator.
+`date-format`:: the pattern by which a date is formatted.
+`list-separator`, `list-conjunction`:: the separators and conjunction of a
+list.
+`punctuation-tradition`, `punctuation-variant`:: the punctuation convention of
+the locale — its quotation marks, its spacing before a colon or a semicolon —
+and its sub-variant.
+
+The profile is data. A projection that formats a number, a date or a list
+reads the profile of the locale; a formatting function takes the profile as
+its options (Selagraph 6).
+
+== Conformance
+
+A conforming processor SHALL read a language code, a script code and a
+conversion-system code as typed code values and SHALL validate them against
+their registers.
+
+A conforming processor SHALL read a localized value in the nested and the
+dotted form, and SHALL resolve it through the fallback chain.
+
+A conforming processor SHALL read a localization variant with its language,
+script and tag and its `translates:` relation.
+
+A conforming processor SHALL resolve a delegated title from its model region in
+the language of the document, and SHALL record a literal title as an override.
+
+A conforming processor SHALL implement `transliterate` through an ISO 24229
+conversion system and SHALL report an unknown scheme as a diagnostic.
+
+A conforming processor SHALL read a ruby annotation and preserve it.
+
+A conforming processor SHALL derive the direction of a text from its script
+and SHALL format numbers, dates and lists by the locale profile.
+
+[bibliography]
+== Bibliography
+
+* [[[iso-639-1-iso-639-2-iso-639-3-codes-for-2,ISO 639-1]]] ISO 639-1, ISO 639-2, ISO 639-3, Codes for the representation of names of
+  languages
+* [[[iso-15924-codes-for-the-representation-o-2,ISO 15924]]] ISO 15924, Codes for the representation of names of scripts
+* [[[iso-24229-information-and-documentation-2,ISO 24229]]] ISO 24229, Information and documentation — Codes for written language
+  conversion systems
+* [[[unicode-standard-uax-9-bidirectional-alg,Unicode Standard]]] Unicode Standard, UAX #9, Bidirectional Algorithm
+* [[[unicode-standard-uax-29-text-segmentatio,Unicode Standard]]] Unicode Standard, UAX #29, Text Segmentation
+* [[[cldr-unicode-common-locale-data-reposito,CLDR]]] CLDR, Unicode Common Locale Data Repository

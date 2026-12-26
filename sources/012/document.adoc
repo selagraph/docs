@@ -1,0 +1,302 @@
+= Selagraph 12: Resources and attachments
+:docnumber: 12
+:edition: 1
+:revdate: 2026-12-26
+:copyright-year: 2026
+:language: en
+:title-main-en: Resources and attachments
+:doctype: standard
+:status: working-draft
+:mn-document-class: ribose
+:mn-output-extensions: xml,html,pdf,rxl
+:local-cache-only:
+
+.Foreword
+This document is part of the Selagraph specifications series. It specifies
+the resources of a document: the attachments and images that travel with it
+and are not content nodes, and the rules by which a projection emits them.
+
+== Introduction
+
+A document has content and it has resources. Content is the model-text-graph:
+sections, blocks, inline nodes and values. A resource is a file that travels
+with the document: an attachment, an image, a dataset, a media file, or a
+value embedded as a data URI.
+
+A resource is declared and anchored, not written into content. A declaration
+names a resource, gives it an identifier and states its relationship to the
+document; a reference points to it from content. How the resource travels in
+an output — embedded in a PDF, copied beside an HTML page, encoded as a data
+URI — is the decision of the projection.
+
+=== Purpose and scope
+
+This document specifies:
+
+* attachment declarations and their anchors;
+* the behaviour of projections toward attachments;
+* images and media: alt text, dimensions, media variants and data URIs;
+* the resource set of a document and the relationship vocabulary.
+
+This document does not specify the projection machinery (Selagraph 11), the
+inclusion of a document as content (Selagraph 9), or the storage of resources
+in a collection (Selagraph 14).
+
+=== Conformance
+
+A conforming processor SHALL read an attachment declaration and add the
+resource to the resource set of the document under its identifier.
+
+A conforming processor SHALL preserve a resource whose path does not resolve
+and SHALL report it as a diagnostic.
+
+A conforming projection SHALL emit a resource according to the behaviour this
+document specifies for its target.
+
+[bibliography]
+== Normative references
+
+* [[[selagraph-11-projections-and-output,Selagraph 11]]] Selagraph 11, Projections and output
+* [[[selagraph-14-collections-and-multi-docum,Selagraph 14]]] Selagraph 14, Collections and multi-document composition
+* [[[iso-32000-2-pdf-2-0-pdf-a-and-pdf-ua,ISO 32000-2 (PDF 2.0)]]] ISO 32000-2 (PDF 2.0), PDF/A and PDF/UA
+* [[[rfc-2397-the-data-uri-scheme,RFC 2397]]] RFC 2397, the data URI scheme
+
+== Terms and definitions
+
+=== resource
+a file or value that travels with a document and is not a content node
+
+=== attachment
+a resource declared with a path, an identifier, a description and a
+relationship
+
+=== resource set
+the set of attachments and media of a document
+
+=== relationship
+the relation of a resource to the document, given by an AFRelationship value
+
+=== media variant
+one of a set of alternative renditions of a resource for different targets,
+formats or screen conditions
+
+=== data URI
+a resource encoded inline as a URI of the form `data:<type>;base64,<data>`
+
+== Attachment declarations
+
+An attachment is declared with a typed block:
+
+[source,text]
+----
+{
+type: attachment
+id: annex-a-data
+path: "data/annex-a.csv"
+description: "Measured moisture values for Annex A"
+relation: data
+embed: true
+}
+----
+
+`id`:: the identifier of the attachment. The attachment is anchored under its
+id and is referenced from content as any node is (Selagraph 2).
+`path`:: the path of the file relative to the document.
+`description`:: the description of the attachment, in the language of the
+document (Selagraph 15).
+`relation`:: the relationship of the attachment to the document (below).
+`embed`:: whether a projection embeds the resource rather than linking it.
+`media-type`:: the media type of the resource; where absent, it is derived
+from the path.
+
+An attachment is referenced from content by its identifier:
+
+[source,text]
+----
+The measured values are given in { xref(#annex-a-data) }.
+----
+
+The declaration may be written as a self-closing block or inline in a
+declaration head where the model of the attachment admits it. In either form
+the attachment occupies the resource set and not the content: it produces no
+node in the content stream.
+
+A path that does not resolve is a diagnostic; the attachment is preserved with
+its path and reported.
+
+== Projection behaviour
+
+How a resource travels in an output is the projection's decision:
+
+* a paged projection (PDF) embeds an attachment when `embed` is true and links
+  it otherwise;
+* a screen projection (HTML, site) copies the resource beside the output page
+  and links it;
+* a resource with `embed` true and a data URI form is written as a data URI by
+  a projection that admits data URIs.
+
+The description of an attachment is emitted where the projection admits it: as
+the document-level attachment entry of a PDF, as the `description` attribute of
+a link, as a caption.
+
+=== Conformance, PDF/A and PDF/UA
+
+A paged projection that declares conformance to PDF/A or PDF/UA SHALL emit
+every attachment so that the conformance is met: embedded, with its media type,
+its description, its relationship and, where the conformance requires it, its
+embedded file name.
+
+=== AFRelationship
+
+The `relation` declaration takes an AFRelationship value:
+
+[cols="1,2",options="header"]
+|===
+| Value | Meaning
+
+| `source` | the attachment is the source of the document
+| `data` | the attachment is data the document uses
+| `alternative` | an alternative representation of the document
+| `supplement` | a supplement to the document
+| `form-data` | the attachment is form data
+| `schema` | a schema the document refers to
+| `unspecified` | no relationship is stated
+|===
+
+A value outside this set is a diagnostic.
+
+=== Volatile
+
+A resource may be declared volatile: its content changes independently of the
+document, and it is not part of the document's identity for signing or
+hashing (Selagraph 16). A projection that signs a document does not sign a
+volatile resource.
+
+[source,text]
+----
+{
+type: attachment
+id: live-index
+path: "data/index.csv"
+volatile: true
+}
+----
+
+== Images and media
+
+An image is a typed block whose resource is a picture:
+
+[source,text]
+----
+{
+type: image
+id: fig-grain
+path: "figures/rice-grain.svg"
+alt: "A rice grain in its husk"
+width: 80
+height: 40
+aspect: preserve
+}
+----
+
+`path`:: the path of the image file.
+`alt`:: the alternative text of the image, in the language of the document.
+`width`, `height`:: the dimensions of the image; a dimension without a unit is
+in pixels for a screen projection and in the document's unit for a paged
+projection.
+`aspect`:: whether the aspect ratio is preserved when one dimension is given;
+`preserve` by default.
+`title`:: a caption for the image.
+`anchor`:: an identifier for a cross-reference to the image.
+
+An image without `alt` is a diagnostic: alt text is required. A media block
+carries the alt text and the media type of the resource.
+
+=== Media variants
+
+A media resource may declare variants, each for a target, a format or a media
+condition:
+
+[source,text]
+----
+{
+type: image
+path: "figures/rice-grain.svg"
+alt: "A rice grain in its husk"
+variant {
+  path: "figures/rice-grain.pdf"
+  target: pdf
+}
+variant {
+  path: "figures/rice-grain.png"
+  media: "screen and (max-width: 600px)"
+}
+}
+----
+
+A variant names `path`, and one or more of `target`, `format` and `media`. A
+projection selects the variant of its target, its format or its media
+condition, and the declared `path` when no variant applies. A variant whose
+path does not resolve is a diagnostic; the base path is used.
+
+=== Inline images and data URIs
+
+An image may be inline: a typed inline construct whose content is an image
+value, or a data URI.
+
+[source,text]
+----
+{ type: image, path: "figures/icon.svg", alt: "Rice", inline: true | }
+----
+
+A data URI is a resource value written in place of a path:
+
+[source,text]
+----
+{ type: image, uri: "data:image/svg+xml;base64,PHN2Zy…", alt: "Rice" }
+----
+
+A data URI is a complete resource: the projection emits it as written and does
+not look for a file.
+
+== Resources
+
+The resource set of a document is the set of its attachments and media,
+indexed by identifier. A resource is declared once; a second declaration of
+the same identifier is a diagnostic naming both.
+
+The relationship of a resource to the document is stated by its `relation`
+where it is an attachment, and by its use where it is an image. The resource
+set does not contain a resource that is only a value or a content node.
+
+A projection receives the resource set as an argument of its options: a
+projection that must emit a resource receives it, and a projection that does
+not emit it does not read the file. The resource set is part of the inputs of
+a projection, not of the document's content graph.
+
+== Conformance
+
+A conforming processor SHALL read an attachment declaration, add it to the
+resource set under its identifier and anchor it.
+
+A conforming processor SHALL read an image declaration, its alt text, its
+dimensions and its media variants.
+
+A conforming processor SHALL report a missing path, a duplicate resource
+identifier, an image without alt text and an AFRelationship value outside the
+vocabulary, while preserving the declaration.
+
+A conforming projection SHALL embed or copy a resource, and emit its
+description and relationship, according to the behaviour this document
+specifies for its target.
+
+A conforming paged projection that declares PDF/A or PDF/UA conformance SHALL
+emit every attachment so that the conformance is met.
+
+[bibliography]
+== Bibliography
+
+* [[[iso-32000-2-document-management-portable,ISO 32000-2]]] ISO 32000-2, Document management — Portable document format
+* [[[iso-19005-pdf-a-iso-14289-pdf-ua,ISO 19005 (PDF/A)]]] ISO 19005 (PDF/A), ISO 14289 (PDF/UA)
+* [[[rfc-2397-the-data-url-scheme,RFC 2397]]] RFC 2397, The "data" URL scheme
+* [[[metanorma-attachment-and-image-documenta,Metanorma attachment and image documentation]]] Metanorma attachment and image documentation
