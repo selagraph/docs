@@ -1,10 +1,11 @@
 ---
 metanorma:
   source:
+    # Documents of the edition-5 series are added here as they are drafted.
+    # The full programme is in TODO/00-programme.md.
     files:
       - sources/001/document.adoc
       - sources/002/document.adoc
-      - sources/003/document.adoc
 
   collection:
     organization: "Selagraph"

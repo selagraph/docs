@@ -14,30 +14,23 @@ Metanorma's site generator assembles the individual specification documents into
 a single navigable collection, renders each in multiple formats, and GitHub
 Actions deploys the result to GitHub Pages.
 
-The site publishes the official specifications for Selagraph, a model-authoring
-language in which the vocabulary that types documents is itself written: a
-module declares its semantic types, its metadata vocabulary and its function
-signatures in the same syntax that types documents in. Selagraph is a carrier
-syntax of the Ceradoc document transformation library; the Ceradoc
-specifications it builds on are published at
-link:https://www.ceradoc.org/docs/[www.ceradoc.org/docs/].
+The site publishes the official specifications for Selagraph, a model-driven
+text language in which a document is a typed model-text-graph: model nodes
+that carry text, joined by containment, slot, reference and relation edges.
+The vocabulary that types the graph is data, written in the LutaML Model
+Language (LML); a document imports the models it uses, and every output is a
+projection of the same graph.
 
-The collection is named and organized as a numbered series, one directory per
-specification under `sources/`:
+The collection is a numbered series of 24 specifications, one concern each,
+one directory per specification under `sources/`. The programme, the writing
+order and one TODO file per specification are in `TODO/`:
 
-Selagraph 1:: Selagraph syntax
-Selagraph 2:: Selagraph grammar reference
+* `TODO/00-programme.md` — the programme and the status of every document
+* `TODO/NN-*.md` — the scope, clause outline and open items of Selagraph
+  N
 
-Each specification is an independent document with its own clause numbering, so
-it can be cited on its own; the series is bound together by the collection
-manifest, which is what the site generator reads to build the collection index
-and the cross-document navigation.
-
-Selagraph 1 specifies the syntax: the constructs, the module system, model
-authoring, modes, evaluation, contexts, introspection, rules and derivation,
-executable conformance, purity, normalizations and limits. Selagraph 2 is the
-grammar reference: the PARG source, its two entry points, the rule layer and
-the sealed artifact the grammar compiles to.
+The edition-4 sources are preserved in `archive/edition-4/` and are
+superseded by the edition-5 series.
 
 == Document structure
 
@@ -50,8 +43,15 @@ written against.
 `sources/`:: source files for Selagraph specifications in Metanorma format, one
 directory per specification.
 
-`sources/001/document.adoc`::: Selagraph 1: Selagraph syntax
-`sources/002/document.adoc`::: Selagraph 2: Selagraph grammar reference
+`sources/001/document.adoc`::: Selagraph 1: Concepts and design
+
+`sources/002/document.adoc`::: Selagraph 2: Selagraph syntax
+
+`TODO/`:: the specification programme: the master TODO and one TODO per
+document (scope, clause outline, inputs, open items).
+
+`archive/edition-4/`:: the superseded edition-4 sources: Selagraph 1 syntax,
+Selagraph 2 grammar reference, Selagraph 3 Metanorma semantics.
 
 `.github/workflows/generate.yml`:: the site build and deployment workflow.
 
