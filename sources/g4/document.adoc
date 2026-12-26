@@ -18,32 +18,34 @@ reference document `rice.sel`.
 == Introduction
 
 The sample corpus is a set of documents in the `samples/` directory of the
-repository. Each sample demonstrates a feature of Selagraph; the reference
-document `rice.sel` is the worked example of the whole language, a standards
-document rewritten in the edition-5 syntax.
+repository. Each sample demonstrates a feature of Selagraph. The reference
+document `rice.sel` is preserved as it was received; the other samples are
+written in the syntax of this edition.
 
 The samples are illustrative. Where a sample and a specification differ, the
 specification governs.
 
 == The reference document: rice.sel
 
-`samples/rice.sel` is the reference document. It is the rice specification
-written as a Selagraph document in the interpretive mode: a preamble with
-`use` declarations, the module metadata of the ISO document model, the document
-settings, module configuration, typed sections, terms and definitions as
-concepts of the terminology model, requirements, formulas and tests,
-references, rules and assertions.
+`samples/rice.sel` is the reference document. It is a complete international
+standard for rice, converted from its AsciiDoc source in 2018 and modernized
+to the syntax of edition 4; it is preserved unchanged in this corpus.
 
 The reference document exercises:
 
 * the preamble, imports and module metadata;
 * the typed sections, clauses, annexes and terms section;
-* the terms and definitions as model fill-ins, with titles delegated to the
-  document model regions;
+* the terms and definitions, in the field-line form of edition 4;
 * requirements and their verification;
 * formulas and units;
 * references and cross-references;
-* the interpretive control: `let`, rules and `assert`.
+* the interpretive control: rules and `assert`.
+
+Its migration to this edition is the next pass: the terms and definitions as
+fill-ins of the terminology model (Selagraph 19), the metadata as the
+metadata schema of its module (Selagraph 4), the bibliography as Relaton
+items (Selagraph 19), and the titles delegated to the document model
+(Selagraph 15).
 
 == The samples
 
@@ -51,7 +53,27 @@ The reference document exercises:
 |===
 | Sample | Feature
 
-| `samples/rice.sel` | the reference document: a standards document in Selagraph
+| `samples/rice.sel` | the reference document, in the syntax of edition 4
+
+| `samples/fill-in.sel` | filling an imported model schema: a typed section and typed blocks, slots, components, an attachment and a bibliographic item
+
+| `samples/repeats.sel` | procedural repeats: `for` with a limit, `repeat` with a loop object, `when`
+
+| `samples/introspection.sel` | introspection: `this.path`, `this.type`, `modules.loaded`, `types.available`, `model.describe`
+
+| `samples/templating.sel` | a template as a typed model constructor, a view, and the concepts it is called with
+
+| `samples/data-structures.sel` | data blocks in JSON, YAML and the table format, with data declared from a file
+
+| `samples/transforms.sel` | a model transform and a materialization
+
+| `samples/relations.sel` | relations between concepts, links, anchors, aliases and citations
+
+| `samples/quantities.sel` | numbers, quantities and units, dates, intervals, durations and ranges
+
+| `samples/notebook.sel` | the notebook form: prose, declarations, code and derived output in one document
+
+| `samples/pseudocode.sel` | code, pseudocode, verbatim and raw blocks
 
 | `samples/formula.sel` | formulas and quantities: `math.formula` with the asciimath surface, `units.quantity` with the asciiunits surface, an explicit conversion
 
