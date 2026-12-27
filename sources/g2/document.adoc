@@ -52,7 +52,6 @@ line opens it:
 [source,text]
 ----
 `preamble
-mode: interpretive
 use iso-standard
 use stem
 
@@ -64,7 +63,7 @@ iso-standard.meta {
 
 `use iso-standard` imports the document model; `use stem` imports the model
 of mathematical notation. `meta` declares the document's metadata against the
-metadata schema of its module. The preamble is specified in Selagraph 2.
+metadata schema of its module. The preamble is specified in Selagraph Core I.
 
 == Step 3 — Type a section
 
@@ -81,7 +80,7 @@ Rice is the seed of the grass species Oryza sativa.
 
 The type value `iso-standard.section.scope` names a class of the vocabulary:
 the module `iso-standard`, the section class `scope`. The parser knew no word
-of this; it resolved the value against the loaded model (Selagraph 4).
+of this; it resolved the value against the loaded model (Selagraph Core II).
 
 A class may delegate its title to a region. Then the heading is written with
 the region's type value as its title:
@@ -154,8 +153,7 @@ This document has { count(sections[type ~= "*.clause"]) } clauses.
 
 An expression walks the graph: `sections` is the sections of the current node;
 the predicate `[type ~= "*.clause"]` keeps the clauses; `count` counts them.
-The expression language is specified in Selagraph 6 and evaluated by Selagraph
-7.
+The expression language is specified in Selagraph Core I and evaluated by Selagraph Core II.
 
 == Step 7 — Let, rule and assert
 
@@ -186,7 +184,7 @@ assert count(sections[type ~= "*.section.scope"]) == 1
 ----
 
 The assertion is evaluated after the rules; a failed assertion is a diagnostic
-naming the assertion (Selagraph 7).
+naming the assertion (Selagraph Core II).
 
 == Step 8 — A template
 
@@ -208,7 +206,7 @@ Call it in content:
 ----
 
 The template returns a node of its declared type; the result is spliced into
-the graph as authored content (Selagraph 8).
+the graph as authored content (Selagraph Extension 4).
 
 == Step 9 — A view and a projection
 
@@ -222,7 +220,7 @@ view math.formula {
 ----
 
 A projection is a pure function from an instance, a target and options to an
-output (Selagraph 11). Project the document to JSON-LD:
+output (Selagraph Extension 3). Project the document to JSON-LD:
 
 [source,sh]
 ----
@@ -248,9 +246,9 @@ Each diagnostic has a stable code, the path of the node and a suggestion.
 
 == Where to go next
 
-* Selagraph 2, Selagraph syntax — the syntax in full.
-* Selagraph 4, The model layer — where the types come from.
-* Selagraph 5, Values and types — the values a slot may take.
+* Selagraph Core I, The language — the syntax in full.
+* Selagraph Core II, Models and evaluation — where the types come from.
+* Selagraph Extension 6, Types and values — the values a slot may take.
 * Selagraph R1, Syntax reference card — the cheat sheet.
 * Selagraph G3, Authoring a model in LML — write a model.
 

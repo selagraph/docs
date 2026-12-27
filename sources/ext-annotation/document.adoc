@@ -1,0 +1,869 @@
+= Selagraph Extension 8: Annotation profiles
+:docnumber: Extension 8
+:edition: 1
+:revdate: 2026-12-27
+:copyright-year: 2026
+:language: en
+:title-main-en: Annotation profiles
+:doctype: standard
+:status: working-draft
+:mn-document-class: ribose
+:mn-output-extensions: xml,html,pdf,rxl
+:local-cache-only:
+
+.Foreword
+This document is the eighth of the Selagraph Extension documents. It specifies
+the annotation extension point: the base annotation model, its CHAM profile for
+Classical Han texts, and how a domain declares a profile of its own.
+
+== Introduction
+
+An annotation is a node attached to a target: a comment, a reading, a
+translation, a variant, a cross-reference. Annotation semantics generalise the
+annotation of a text over any domain: a base annotation model declares the
+classes of an annotation, and a domain profile declares its kinds, its natures
+and its registries.
+
+CHAM — Classical Han with Annotations Markup — is the profile of the annotation
+model for Classical Han texts. CHAM is a profile: the base annotation model is
+extensible to other annotation domains.
+
+=== Purpose and scope
+
+This specification:
+
+* specifies the annotation extension contract;
+* specifies the base annotation model: its classes and their semantics;
+* specifies CHAM: file structure, frontmatter, text blocks, markers, entries,
+  kinds, layers, sections, registries and cross-references;
+* specifies how a domain declares a profile of its own.
+
+=== Conformance
+
+A conforming processor SHALL resolve an annotation by the base annotation model
+and a domain annotation by its profile.
+
+A conforming processor SHALL read a CHAM text and its annotations, and SHALL
+report an annotation whose target does not resolve as a diagnostic.
+
+A conforming processor SHALL support a domain annotation profile that extends the
+base annotation model with its own kinds, natures and registries.
+
+=== How to read this document
+
+Each construct is presented in four subsections: Purpose, Syntax, Notes and
+Implementation notes.
+
+== Normative references
+
+[bibliography]
+== Normative references
+
+* [[[nr-core-1,Core I]]] Selagraph Core I, The language
+* [[[nr-core-2,Core II]]] Selagraph Core II, Models and evaluation
+* [[[nr-ext-1,Extension 1]]] Selagraph Extension 1, Model import and vocabulary
+* [[[nr-ext-2,Extension 2]]] Selagraph Extension 2, Surfaces and data
+* [[[nr-ext-9,Extension 9]]] Selagraph Extension 9, Domain models
+* [[[nr-r1,R1]]] Selagraph R1, Syntax reference card
+* [[[nr-r3,R3]]] Selagraph R3, Diagnostics catalogue
+
+== Terms and definitions
+
+=== annotation
+
+A node attached to a target that states something about it.
+
+=== target
+
+The text or node an annotation refers to.
+
+=== marker
+
+An inline mark in the text that delimits an annotation target.
+
+=== entry
+
+The record of an annotation: its kind, its parameters and its value.
+
+=== kind
+
+The kind of an annotation; open in the base model and declared by a profile.
+
+=== nature
+
+The semantic nature of an annotation section in CHAM.
+
+=== layer
+
+One of the annotation layers of a profile.
+
+=== registry
+
+The data that defines the kinds, the natures and the named entities of a
+profile.
+
+=== profile
+
+A domain's declaration of the kinds, natures and registries of its annotations.
+
+== The extension contract
+
+=== What a profile declares
+
+==== Purpose
+
+A domain profile declares its kinds, its natures, its layers and its registries.
+The base annotation model keeps the kind open.
+
+==== Syntax
+
+.A profile declaration
+[example]
+====
+The profile declares the kinds of its annotations.
+
+[source,lml]
+----
+namespace legal-annotation prefix legal-annotation iri "https://example.org/ns/legal#"
+
+profile legal-annotation {
+  class Annotation < annotation.entry {
+    kind: enum(order, precedent, dissent, holding) <1>
+  }
+  class Registry < annotation.registry { … } <2>
+}
+----
+<1> The kinds of the profile
+<2> The registry of the profile
+====
+
+.A registry
+[example]
+====
+The registry declares the named entities of the domain.
+
+[source,text]
+----
+{
+type: legal-annotation.registry
+id: cases
+names: [Brown, Marbury, Miranda] <1>
+}
+----
+<1> The names the profile recognises
+====
+
+==== Notes
+
+The profile reuses the classes of the base model; it does not redefine them.
+
+==== Implementation notes
+
+1. A conforming processor SHALL read the kinds, natures and registries a
+   profile declares.
+
+=== What a profile may not change
+
+==== Purpose
+
+A profile may not change the meaning of the base annotation classes or the
+resolution of a target.
+
+==== Syntax
+
+.The base classes
+[example]
+====
+A profile extends a base class; it does not redefine `annotation.entry`.
+
+[source,text]
+----
+{
+type: annotation.entry
+target: #m1
+kind: pron <1>
+}
+----
+<1> The kind is declared by the profile, not by the base model
+====
+
+==== Implementation notes
+
+1. A conforming processor SHALL keep the base annotation classes and their
+   meaning in every profile.
+
+== The base annotation model
+
+=== The text and the text block
+
+==== Purpose
+
+An annotation text is a text that carries annotations. A text block is a block
+of the text: the unit to which annotations attach.
+
+==== Syntax
+
+.Annotation text and text block
+[example]
+====
+The text carries a text block with markers and entries.
+
+[source,text]
+----
+{
+type: annotation.text
+{
+type: annotation.text-block
+text: "子曰學而時習之"
+
+{ type: annotation.marker, id: m1 | 學 }
+{ type: annotation.entry, target: #m1, kind: pron | … }
+}
+}
+----
+====
+
+==== Notes
+
+A blank line separates text blocks.
+
+==== Implementation notes
+
+1. A conforming processor SHALL read an annotation text and its text blocks.
+2. A conforming processor SHALL read the markers and entries of a text block.
+
+=== Markers and targets
+
+==== Purpose
+
+A marker delimits an annotation target in the text.
+
+==== Syntax
+
+.A marker
+[example]
+====
+The marker names the span it delimits.
+
+[source,text]
+----
+子曰{1}學{/1}而時習之 <1>
+----
+<1> The span between `{1}` and `{/1}` is the target of entries with target `1`
+====
+
+.An unresolved target
+[example]
+====
+An entry whose target does not resolve is reported.
+
+[source,text]
+----
+{1|pron|學而|xué ér}
+{2|meaning|學習} <1>
+----
+<1> A diagnostic when no marker `2` exists in the text
+====
+
+==== Notes
+
+An unclosed marker is a diagnostic naming the marker.
+
+==== Implementation notes
+
+1. A conforming processor SHALL read the markers of a text block and the target
+   they delimit.
+2. A conforming processor SHALL report an unclosed marker and an unresolved
+   target as diagnostics.
+
+=== Entries and kinds
+
+==== Purpose
+
+An annotation entry is the record of an annotation: its target, its kind, its
+parameters and its bracket values.
+
+==== Syntax
+
+.An entry
+[example]
+====
+The entry names its target, its kind and its parameters.
+
+[source,text]
+----
+{1|pron|學而|xué ér} <1>
+{1|meaning|學習}
+{2|person|孔子|Confucius}
+----
+<1> The target is `1`, the kind is `pron`, the parameters are the reading
+====
+
+.A kind not in the registry
+[example]
+====
+A kind the registry does not declare is a diagnostic.
+
+[source,text]
+----
+{1|nosuchkind|學而} <1>
+----
+<1> A diagnostic: the kind is not in the registry
+====
+
+==== Notes
+
+The kinds are open in the base model: the base model declares that an annotation
+has a kind, and a profile declares which kinds there are.
+
+==== Implementation notes
+
+1. A conforming processor SHALL read an annotation entry with its target, its
+   kind, its parameters and its bracket values.
+2. A conforming processor SHALL report a kind that is not in the registry as a
+   diagnostic.
+
+=== Layers, sections and natures
+
+==== Purpose
+
+An annotation layer is a set of annotations a reader may show or hide
+independently. An annotation section groups annotations by their nature.
+
+==== Syntax
+
+.A layer
+[example]
+====
+An annotation may belong to a layer.
+
+[source,text]
+----
+{
+type: cham.annotation
+target: #m1
+kind: meaning
+layer: commentator <1>
+}
+----
+<1> The layer of the annotation
+====
+
+.An annotation section
+[example]
+====
+A section groups the annotations of one nature.
+
+[source,text]
+----
+{
+type: cham.annotation-section
+nature: commentary <1>
+
+…
+}
+----
+<1> The semantic nature of the section
+====
+
+.An override
+[example]
+====
+A layer may override an annotation of the layer below it.
+
+[source,text]
+----
+{
+type: cham.annotation
+target: #m1
+kind: meaning
+layer: commentator
+overrides: #annotation-1 <1>
+}
+----
+<1> The overridden annotation is preserved
+====
+
+==== Notes
+
+An override is recorded in the layer; the overridden annotation is preserved.
+
+==== Implementation notes
+
+1. A conforming processor SHALL read the layers and sections of an annotation
+   text.
+2. A conforming processor SHALL preserve an annotation that is overridden.
+
+=== Registries and hierarchy
+
+==== Purpose
+
+A registry declares the kinds, natures and named entities of a profile. A
+hierarchy declares the levels of a text.
+
+==== Syntax
+
+.The hierarchy
+[example]
+====
+A profile declares the levels of its text.
+
+[source,text]
+----
+{
+type: annotation.hierarchy
+levels: [book, piece, part, subordinate] <1>
+}
+----
+<1> The levels of the hierarchy, from the root down
+====
+
+.The hierarchy path
+[example]
+====
+A reference may name a target by its hierarchy path.
+
+[source,text]
+----
+{ type: cham.reference, target: "xue-er#1", kind: see-also | } <1>
+----
+<1> The path names the piece and the marker
+====
+
+==== Implementation notes
+
+1. A conforming processor SHALL read the hierarchy of an annotation text.
+2. A conforming processor SHALL resolve a reference by the hierarchy path of its
+   target.
+
+== CHAM
+
+=== The file structure
+
+==== Purpose
+
+CHAM is the profile of the annotation model for Classical Han texts. Its file
+structure is a hierarchy: a book, its pieces, the parts of a piece and the
+subordinate units.
+
+==== Syntax
+
+.A CHAM text
+[example]
+====
+The text is a tree of book, piece, part and subordinate nodes.
+
+[source,text]
+----
+{
+type: cham.book
+id: analects
+title: 論語
+
+{
+type: cham.piece
+id: xue-er
+title: 學而
+
+{
+type: cham.part
+id: xue-er-1
+
+子曰學而時習之，不亦說乎。
+}
+}
+}
+----
+====
+
+==== Implementation notes
+
+1. A conforming processor SHALL read a CHAM text as a tree of its hierarchy
+   levels.
+
+=== Frontmatter
+
+==== Purpose
+
+The frontmatter of a CHAM text declares its metadata: id, title, contributors,
+date, genre, source and hierarchy.
+
+==== Syntax
+
+.The frontmatter
+[example]
+====
+The frontmatter declares the metadata of the text.
+
+[source,text]
+----
+{
+type: cham.frontmatter
+id: analects <1>
+title: 論語
+contributors: [孔子, 朱熹]
+date: 前475
+genre: classical
+source: 四書章句集注
+hierarchy: [book, piece, part]
+}
+----
+<1> The identifier of the text
+====
+
+==== Implementation notes
+
+1. A conforming processor SHALL read the frontmatter of a CHAM text.
+
+=== Text blocks and markers
+
+==== Purpose
+
+The text of a CHAM text is a sequence of text blocks separated by blank lines.
+An annotation target is delimited by an opening marker and a closing marker.
+
+==== Syntax
+
+.Markers in the text
+[example]
+====
+The marker identifier delimits the target.
+
+[source,text]
+----
+子曰{1}學{/1}而時習之，不亦說乎。 <1>
+----
+<1> The span of marker `1` is 「學」
+====
+
+.An unclosed marker
+[example]
+====
+A marker that does not close before the end of the block is reported.
+
+[source,text]
+----
+子曰{1}學而時習之 <1>
+----
+<1> A diagnostic: the marker is unclosed
+====
+
+==== Implementation notes
+
+1. A conforming processor SHALL read the markers of a CHAM text and report an
+   unclosed marker as a diagnostic.
+
+=== Annotation entries
+
+==== Purpose
+
+A CHAM annotation entry is the record of an annotation: its target, its kind,
+its parameters and its bracket values.
+
+==== Syntax
+
+.Entries
+[example]
+====
+The entries of a CHAM text.
+
+[source,text]
+----
+{1|pron|學而|xué ér} <1>
+{1|meaning|學習}
+{2|person|孔子|Confucius}
+----
+<1> An entry of the kind `pron`
+====
+
+==== Implementation notes
+
+1. A conforming processor SHALL read the annotation entries of a CHAM text.
+
+=== The kinds
+
+==== Purpose
+
+The CHAM profile declares the kinds of its annotations.
+
+==== Syntax
+
+.The kinds
+[example]
+====
+The annotation kinds of CHAM.
+
+[cols="1,3",options="header"]
+|===
+| Kind | Meaning
+
+| pron | a pronunciation of the target
+| meaning | the meaning of the target
+| person | a person named by the target
+| place | a place named by the target
+| event | an event described by the target
+| date | a date named by the target
+| allusion | an allusion the target makes
+| commentary | a commentary on the target
+| translation | a translation of the target
+| collation | a collation of the target with a witness
+| variant | a variant reading of the target
+| see-also | a cross-reference to another annotation
+| speaker | the speaker of a text
+| skqs-variant | a variant of the Siku Quanshu edition
+|===
+====
+
+==== Notes
+
+A kind declares its parameters: the kind `pron` declares a reading and a
+romanization; `person` a name and a Western form; `allusion` the source of the
+allusion.
+
+==== Implementation notes
+
+1. A conforming processor SHALL read the kinds declared by the CHAM profile and
+   the parameters of each kind.
+2. A conforming processor SHALL report a kind not in the registry as a
+   diagnostic.
+
+=== The three layers
+
+==== Purpose
+
+CHAM has three annotation layers: the author, the commentator and the editor. A
+layer may override an annotation of the layer below.
+
+==== Syntax
+
+.The three layers
+[example]
+====
+An annotation of the commentator layer overrides an annotation of the author
+layer.
+
+[source,text]
+----
+{
+type: cham.annotation
+target: #m1
+kind: meaning
+layer: commentator
+overrides: #annotation-1
+}
+----
+====
+
+==== Implementation notes
+
+1. A conforming processor SHALL read the layers of a CHAM text and preserve an
+   overridden annotation.
+
+=== Registries and textual criticism
+
+==== Purpose
+
+The CHAM registry is the data of the profile: its kinds, its natures and its
+named entities. Textual criticism is the comparison of the variants of a text.
+
+==== Syntax
+
+.The registry
+[example]
+====
+The registry declares the kinds and the named entities.
+
+[source,text]
+----
+{
+type: cham.registry
+id: analects-registry
+kinds: [pron, meaning, person, place, event, date, allusion] <1>
+names: [孔子, 朱熹]
+}
+----
+<1> The kinds the registry declares
+====
+
+.A variant annotation
+[example]
+====
+A variant annotation records a reading of a witness.
+
+[source,text]
+----
+{ type: cham.annotation, target: #m1, kind: variant | 學 } <1>
+----
+<1> A variant reading of the target
+====
+
+.A collation
+[example]
+====
+A collation annotation records the agreement of witnesses.
+
+[source,text]
+----
+{ type: cham.annotation, target: #m1, kind: collation, witnesses: [A, B] | 學 }
+----
+====
+
+==== Implementation notes
+
+1. A conforming processor SHALL read the registries and the criticism
+   annotations of a CHAM text.
+2. A conforming processor SHALL report a name, a kind or a nature not in the
+   registry as a diagnostic.
+
+== Declaring a new profile
+
+=== Kinds: an open enumeration
+
+==== Purpose
+
+A domain declares its own kinds. The base model keeps the kind open; a profile
+closes it to the enum its domain defines.
+
+==== Syntax
+
+.A new profile
+[example]
+====
+A legal annotation profile declares its kinds.
+
+[source,lml]
+----
+namespace legal-annotation prefix legal-annotation iri "https://example.org/ns/legal#"
+
+profile legal-annotation {
+  class Annotation < annotation.entry {
+    kind: enum(order, precedent, dissent, holding)
+  }
+}
+----
+====
+
+.A document of the new profile
+[example]
+====
+A document uses a kind of the new profile.
+
+[source,text]
+----
+{
+type: legal-annotation.annotation
+target: #m1
+kind: holding <1>
+}
+----
+<1> The kind is declared by the profile
+====
+
+==== Implementation notes
+
+1. A conforming processor SHALL read the kinds declared by a profile.
+2. A conforming processor SHALL report a kind outside the profile's enum as a
+   diagnostic.
+
+=== Natures and registries
+
+==== Purpose
+
+A profile declares its natures and its registries, and reuses the classes of the
+base model.
+
+==== Syntax
+
+.A profile with a registry
+[example]
+====
+The profile declares its registry class and its natures.
+
+[source,lml]
+----
+profile legal-annotation {
+  class Registry < annotation.registry {
+    cases: [string]
+  }
+}
+----
+====
+
+==== Implementation notes
+
+1. A conforming processor SHALL read the natures and registries of a profile.
+
+== A worked example
+
+=== A CHAM text with a profile
+
+==== Purpose
+
+A worked example reads a CHAM text with markers, entries, a layer override and
+a reference.
+
+==== Syntax
+
+.The text
+[example]
+====
+The text exercises the constructs of the profile.
+
+[source,text]
+----
+`preamble
+use annotation
+use cham
+
+~~ 論語
+type: cham.piece
+id: xue-er
+
+子曰{1}學{/1}而時習之，不亦說乎。
+
+{1|pron|學而|xué ér}
+{1|meaning|學習}
+
+{
+type: cham.annotation
+target: #m1
+kind: commentary
+layer: commentator
+overrides: #annotation-1
+}
+
+{ type: cham.reference, target: "xue-er#1", kind: see-also | }
+----
+====
+
+==== Implementation notes
+
+1. A conforming processor SHALL read the worked CHAM text and resolve its
+   targets and its reference.
+
+== Conformance
+
+A conforming processor SHALL implement the classes of the base annotation model
+and SHALL keep `annotation.kind` open in the base model.
+
+A conforming processor SHALL read a CHAM text: its hierarchy, frontmatter, text
+blocks, markers, entries, sections, natures, layers, registries and
+cross-references.
+
+A conforming processor SHALL report an unclosed marker, a target that does not
+resolve, a kind or nature not in the registry, and a cross-reference that
+resolves to no target, as diagnostics.
+
+A conforming processor SHALL support a domain annotation profile that extends
+the base annotation model with its own kinds, natures and registries.
+
+[bibliography]
+== Bibliography
+
+* [[[core-1-language,Core I]]] Selagraph Core I, The language
+* [[[core-2-evaluation,Core II]]] Selagraph Core II, Models and evaluation
+* [[[ext-1-vocabulary,Extension 1]]] Selagraph Extension 1, Model import and vocabulary
+* [[[ext-2-surfaces,Extension 2]]] Selagraph Extension 2, Surfaces and data
+* [[[ext-9-domains,Extension 9]]] Selagraph Extension 9, Domain models
+* [[[r1-syntax,R1]]] Selagraph R1, Syntax reference card
+* [[[r3-diagnostics,R3]]] Selagraph R3, Diagnostics catalogue

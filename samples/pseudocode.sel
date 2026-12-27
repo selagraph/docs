@@ -1,8 +1,4 @@
-#!/usr/bin/env selagraph
-
 `preamble
-mode: markup
-
 ~~ Code, pseudocode and verbatim
 type: demo.section
 

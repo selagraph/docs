@@ -1,8 +1,4 @@
-#!/usr/bin/env selagraph
-
 `preamble
-mode: markup
-
 meta {
   language: ja
   script: Jpan

@@ -165,8 +165,8 @@ a left-to-right chain of operations joined by `|>` (6)
 the pure computation from a document, its models, its inputs and its options
 to the model-text-graph (7)
 
-=== mode
-`markup` or `interpretive`: whether the document is read or computed (7)
+=== nesting style
+the style in which a construct nests its body: `delimiters` or `indentation`, a configuration of the current context (Core I)
 
 === assertion
 a document statement `assert <expr>` that must hold (7)

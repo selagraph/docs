@@ -1,0 +1,1105 @@
+= Selagraph Extension 2: Surfaces and data
+:docnumber: Extension 2
+:edition: 1
+:revdate: 2026-12-27
+:copyright-year: 2026
+:language: en
+:title-main-en: Surfaces and data
+:doctype: standard
+:status: working-draft
+:mn-document-class: ribose
+:mn-output-extensions: xml,html,pdf,rxl
+:local-cache-only:
+
+.Foreword
+This document is the second of the Selagraph Extension documents. It specifies
+the surface extension point: how a text form reads into the model-text-graph
+and writes from it, how the ASCII surfaces of the domain models are written,
+how data enters a document, and how a document includes another.
+
+== Introduction
+
+A surface is a text form with a parse and a render operation, bound to a type.
+The native Selagraph syntax is one surface; AsciiDoc, Markdown,
+reStructuredText and CHAM are document surfaces over the same model; the ASCII
+surfaces of the domain models — asciimath, asciiunits, asciichem, a pubid
+string, Mermaid, PlantUML — read compact text forms into model instances.
+
+Data enters a document in the same way: a data block declares its type and its
+format and is read into instances of the type from JSON, YAML, LML, TOML or a
+table. Inclusion brings the root instance of another document into the graph.
+
+=== Purpose and scope
+
+This specification:
+
+* states the surface contract: a parse and a render bound to a type;
+* specifies the document surfaces and the ASCII surfaces;
+* specifies data blocks, their formats and the wire mappings;
+* specifies inclusion and embedding;
+* specifies identity: the identity a model instance may carry;
+* gives a worked example of a surface and a data block.
+
+=== Conformance
+
+A conforming surface SHALL be a parse/render pair bound to a type, and SHALL
+parse the text form it claims into the model-text-graph and render it back to
+the same graph.
+
+A conforming processor SHALL read a data block in every format this document
+names, according to the mapping the model declares.
+
+A conforming processor SHALL resolve an include before evaluation and SHALL
+report a missing include, an include cycle or a type mismatch as a diagnostic.
+
+=== How to read this document
+
+Each construct is presented in four subsections: Purpose, Syntax, Notes and
+Implementation notes.
+
+== Normative references
+
+[bibliography]
+== Normative references
+
+* [[[nr-core-1,Core I]]] Selagraph Core I, The language
+* [[[nr-core-2,Core II]]] Selagraph Core II, Models and evaluation
+* [[[nr-ext-1,Extension 1]]] Selagraph Extension 1, Model import and vocabulary
+* [[[nr-ext-3,Extension 3]]] Selagraph Extension 3, Projections and output
+* [[[nr-ext-6,Extension 6]]] Selagraph Extension 6, Types and values
+* [[[nr-ext-9,Extension 9]]] Selagraph Extension 9, Domain models
+* [[[nr-r1,R1]]] Selagraph R1, Syntax reference card
+* [[[nr-r3,R3]]] Selagraph R3, Diagnostics catalogue
+
+== Terms and definitions
+
+=== surface
+
+A text form with a parse and a render operation, bound to a type.
+
+=== parse
+
+The operation that reads a surface text into a model instance.
+
+=== render
+
+The operation that writes a model instance back into a surface text.
+
+=== document surface
+
+A surface that reads a whole document: the native syntax, AsciiDoc, Markdown,
+reStructuredText or CHAM.
+
+=== ASCII surface
+
+A compact ASCII text form of a model, such as asciimath, asciiunits,
+asciichem, a pubid string, Mermaid or PlantUML.
+
+=== data block
+
+A block whose type, format and content are read into instances of its type.
+
+=== wire mapping
+
+The binding declared by a model from a slot to its name in a wire format.
+
+=== inclusion
+
+The inclusion of the root instance of another document at a position in the
+graph.
+
+=== embedding
+
+Inclusion where the included document is a document instance filling a slot of
+a class.
+
+=== identity
+
+A value that identifies a model instance externally, such as an InChI, a DOI, a
+pubid or a URN.
+
+== The surface contract
+
+=== What a surface is
+
+==== Purpose
+
+A surface is a parse and a render bound to a type. Its parse reads the surface
+syntax into a model instance of the type; its render writes an instance back
+into the surface syntax.
+
+==== Syntax
+
+.A surface in use
+[example]
+====
+A formula is written in the asciimath surface and read into the math model.
+
+[source,text]
+----
+{
+type: math.formula
+surface: asciimath <1>
+t_90 = (0.5 (x - mu)^2) / sigma
+}
+----
+<1> The surface names the text form
+====
+
+.A surface declaration
+[example]
+====
+A model declares its surface with a parse and a render.
+
+[source,lml]
+----
+profile math {
+  surface asciimath {
+    parse: ... <1>
+    render: ... <2>
+  }
+}
+----
+<1> Reads the surface into the model
+<2> Writes the model into the surface
+====
+
+==== Notes
+
+A parse has no effect; a render is a function of the instance and the surface
+options. Both are pure.
+
+==== Implementation notes
+
+1. A conforming surface SHALL declare the type it reads and writes.
+2. A conforming surface SHALL be pure in both directions.
+
+=== Declaring a surface
+
+==== Purpose
+
+A surface is declared in the document profile of a model. Its grammar is a
+grammar artifact.
+
+==== Syntax
+
+.A surface declaration
+[example]
+====
+The declaration names the surface, its type and its operations.
+
+[source,lml]
+----
+profile math {
+  surface asciimath {
+    parse: asciimath-parse
+    render: asciimath-render
+  }
+}
+----
+====
+
+.A surface with options
+[example]
+====
+A surface may read options from its block.
+
+[source,text]
+----
+{
+type: math.formula
+surface: asciimath
+numbered: true <1>
+
+t_90
+}
+----
+<1> An option of the surface
+====
+
+==== Notes
+
+A surface whose grammar does not compile is unavailable, and a diagnostic names
+it.
+
+==== Implementation notes
+
+1. A conforming processor SHALL read a surface declaration of a model.
+2. A conforming processor SHALL report a surface that cannot be compiled as a
+   diagnostic.
+
+=== Round trip
+
+==== Purpose
+
+A surface round-trips when its parse, render and parse again produce the same
+graph.
+
+==== Syntax
+
+.A round trip
+[example]
+====
+Parse, render and parse again; the two graphs are equal.
+
+[source,text]
+----
+parse(text) → graph
+render(graph) → text
+parse(text) → graph
+----
+====
+
+==== Notes
+
+A surface that parses a text to an instance and renders the instance to a
+different text has a different graph on the second parse; the difference is a
+surface defect.
+
+==== Implementation notes
+
+1. A conforming surface SHALL round-trip to the same graph.
+2. A conforming processor SHALL report a surface that does not round-trip.
+
+== Document surfaces
+
+=== The native syntax
+
+==== Purpose
+
+The native Selagraph syntax is the primary document surface. It reads into the
+model-text-graph and writes from it.
+
+==== Syntax
+
+.The native syntax
+[example]
+====
+A document in the native syntax.
+
+[source,text]
+----
+`preamble
+use iso-standard
+
+= Rice
+
+~~ Scope
+type: iso-standard.section.scope
+
+This document specifies minimum requirements for rice.
+----
+====
+
+==== Notes
+
+The native syntax is specified in Selagraph Core I.
+
+==== Implementation notes
+
+1. A conforming processor SHALL read and write the native syntax.
+
+=== AsciiDoc, Markdown and reStructuredText
+
+==== Purpose
+
+AsciiDoc, Markdown and reStructuredText are document surfaces over the same
+model that the native syntax writes. A document in any of the three reads into
+the same graph as the equivalent native document.
+
+==== Syntax
+
+.An AsciiDoc document
+[example]
+====
+A document written in AsciiDoc is read through its surface.
+
+[source,text]
+----
+include "chapter.adoc"
+----
+====
+
+.A Markdown document
+[example]
+====
+A document written in Markdown is read through its surface.
+
+[source,text]
+----
+include "readme.md"
+----
+====
+
+.A reStructuredText document
+[example]
+====
+A document written in reStructuredText is read through its surface.
+
+[source,text]
+----
+include "guide.rst"
+----
+====
+
+==== Notes
+
+The constructs the three syntaxes share are the shared shorthand of the native
+syntax (Selagraph Core I). Everything else is read by the surface as a
+construct of the model.
+
+==== Implementation notes
+
+1. A conforming processor SHALL read a document through the surface its file
+   extension or its `surface` declaration names.
+2. A conforming processor SHALL map a construct of a document surface to a
+   class of the document model.
+
+=== CHAM
+
+==== Purpose
+
+CHAM, the Classical Han with Annotations Markup, is a document surface for
+classical Han texts with annotations.
+
+==== Syntax
+
+.A CHAM document
+[example]
+====
+A CHAM text is read through its surface.
+
+[source,text]
+----
+include "analects.cham"
+----
+====
+
+==== Notes
+
+CHAM is specified in Selagraph Extension 8.
+
+==== Implementation notes
+
+1. A conforming processor SHALL read a CHAM document through its surface.
+
+== ASCII surfaces
+
+=== asciimath
+
+==== Purpose
+
+The asciimath surface reads a formula from its ASCII text into the math model.
+
+==== Syntax
+
+.A formula in asciimath
+[example]
+====
+The formula is written in the asciimath surface.
+
+[source,text]
+----
+{
+type: math.formula
+surface: asciimath
+t_90 = (0.5 (x - mu)^2) / sigma
+}
+----
+====
+
+.An inline formula
+[example]
+====
+A formula may be an inline construct.
+
+[source,text]
+----
+The time is { type: math.formula, surface: asciimath | t_90 }.
+----
+====
+
+==== Implementation notes
+
+1. A conforming processor SHALL read a formula from the asciimath surface into
+   the math model.
+
+=== asciiunits
+
+==== Purpose
+
+The asciiunits surface reads a quantity with its unit from its ASCII text.
+
+==== Syntax
+
+.A quantity in asciiunits
+[example]
+====
+The quantity is written in the asciiunits surface.
+
+[source,text]
+----
+{
+type: units.quantity
+surface: asciiunits
+2.5 ± 0.1 µg
+}
+----
+====
+
+==== Notes
+
+The unit symbols and their dimensions are declared by the units model
+(Selagraph Extension 6).
+
+==== Implementation notes
+
+1. A conforming processor SHALL read a quantity from the asciiunits surface.
+
+=== asciichem
+
+==== Purpose
+
+The asciichem surface reads a chemical substance from its ASCII text into the
+chemistry model.
+
+==== Syntax
+
+.A substance in asciichem
+[example]
+====
+The substance is written in the asciichem surface.
+
+[source,text]
+----
+{
+type: chem.substance
+surface: asciichem
+H2O
+}
+----
+====
+
+==== Notes
+
+The chemical model is specified in Selagraph Extension 6.
+
+==== Implementation notes
+
+1. A conforming processor SHALL read a substance from the asciichem surface.
+
+=== A pubid string
+
+==== Purpose
+
+The pubid surface reads a document identifier from its string into the pubid
+model.
+
+==== Syntax
+
+.An identifier as a string
+[example]
+====
+The identifier is written as a string and parsed into the pubid model.
+
+[source,text]
+----
+identifier: "ISO 17301-1:2016" <1>
+----
+<1> The string is parsed into the pubid model
+====
+
+.An identifier as a model
+[example]
+====
+The identifier may be written as a model instance.
+
+[source,text]
+----
+identifier: {
+  type: pubid.iso
+  docnumber: 17301
+  partnumber: 1
+  edition: 2
+}
+----
+====
+
+==== Notes
+
+A string that does not parse is a diagnostic naming the string and the
+flavour.
+
+==== Implementation notes
+
+1. A conforming processor SHALL parse an identifier string into the pubid
+   model and SHALL write an instance to its string.
+
+=== Mermaid and PlantUML
+
+==== Purpose
+
+The Mermaid and PlantUML surfaces read a diagram from its text into the diagram
+model.
+
+==== Syntax
+
+.A Mermaid diagram
+[example]
+====
+The diagram is written in the Mermaid surface.
+
+[source,text]
+----
+{
+type: diagram
+surface: mermaid
+kind: sequence
+
+sequenceDiagram
+  participant A as Author
+  participant M as Model
+  A->>M: declare
+  M-->>A: resolve
+}
+----
+====
+
+.A PlantUML diagram
+[example]
+====
+The diagram is written in the PlantUML surface.
+
+[source,text]
+----
+{
+type: diagram
+surface: plantuml
+kind: class
+
+@startuml
+class Concept
+class Designation
+Concept "1" -- "*" Designation
+@enduml
+}
+----
+====
+
+==== Notes
+
+The diagram model is specified in Selagraph Extension 9.
+
+==== Implementation notes
+
+1. A conforming processor SHALL read a diagram from the Mermaid and PlantUML
+   surfaces into the diagram model.
+
+== Data blocks and formats
+
+=== A data block
+
+==== Purpose
+
+A data block is a block whose type and format are declared, and whose content
+is read as data.
+
+==== Syntax
+
+.A JSON data block
+[example]
+====
+The block declares its type and its format; the content is JSON.
+
+[source,text]
+----
+{
+type: rice.sample
+format: json <1>
+
+{ "id": "sample-1", "mass": "2.5 µg", "moisture": "15 %" }
+}
+----
+<1> The content is read as JSON through the mapping of the type
+====
+
+.A YAML data block
+[example]
+====
+The same type read from YAML.
+
+[source,text]
+----
+{
+type: rice.sample
+format: yaml
+
+id: sample-2
+mass: 3.1 µg
+moisture: 14 %
+}
+----
+====
+
+.An unsupported format
+[example]
+====
+A format the processor does not support is reported.
+
+[source,text]
+----
+{
+type: rice.sample
+format: ini <1>
+
+id = sample-3
+}
+----
+<1> A diagnostic: unsupported data format
+====
+
+==== Implementation notes
+
+1. A conforming processor SHALL read a data block in JSON, YAML, LML and TOML.
+2. A conforming processor SHALL report an unsupported format as a diagnostic.
+
+=== The table format
+
+==== Purpose
+
+A data block of `format: table` is a table whose header row names the slots of
+the type. Each row after the header row is an instance of the type.
+
+==== Syntax
+
+.A table data block
+[example]
+====
+The header row names the slots; each row is an instance.
+
+[source,text]
+----
+{
+type: rice.definition
+format: table
+
+| term | definition | source |
+| paddy | rice in the husk | ISO 7301 |
+| husked rice | rice after removal of the husk | ISO 7301 |
+}
+----
+====
+
+.A header that names no slot
+[example]
+====
+A header cell that names no slot of the type is reported.
+
+[source,text]
+----
+{
+type: rice.definition
+format: table
+
+| term | description | source |
+| paddy | rice in the husk | ISO 7301 |
+}
+----
+====
+
+==== Implementation notes
+
+1. A conforming processor SHALL read the header row of a table data block as
+   the slot names of the type.
+2. A conforming processor SHALL report a header cell that names no slot as a
+   diagnostic.
+
+=== Data from a file
+
+==== Purpose
+
+Data may be declared from a file with `data`.
+
+==== Syntax
+
+.Data from a file
+[example]
+====
+The file is read in its format and bound to a name.
+
+[source,text]
+----
+data limits from "limits.yaml" as limit-set <1>
+----
+<1> The binding is available to expressions
+====
+
+.A missing file
+[example]
+====
+A file that cannot be read is reported.
+
+[source,text]
+----
+data limits from "no-such-file.yaml" <1>
+----
+<1> A diagnostic: the file cannot be read
+====
+
+==== Implementation notes
+
+1. A conforming processor SHALL read a `data` declaration and bind its value.
+2. A conforming processor SHALL report a file that cannot be read as a
+   diagnostic.
+
+== Wire mappings
+
+=== The mapping
+
+==== Purpose
+
+A mapping binds a slot to the name it takes in a wire format. A data block read
+in a format uses the mapping of the type for that format.
+
+==== Syntax
+
+.A mapping declaration
+[example]
+====
+The mapping binds the slots of a class to their JSON names.
+
+[source,lml]
+----
+mapping Sample json {
+  mass: "mass"
+  moisture: "moistureContent"
+}
+----
+====
+
+.A wire name that is unmapped
+[example]
+====
+A wire name that is not mapped to a slot is reported.
+
+[source,text]
+----
+{
+type: rice.sample
+format: json
+
+{ "weight": "2.5 µg" } <1>
+}
+----
+<1> A diagnostic: `weight` names no slot of the type
+====
+
+==== Notes
+
+A slot with no mapping for the format takes its name as written.
+
+==== Implementation notes
+
+1. A conforming processor SHALL use the mapping a model declares for a wire
+   format.
+2. A conforming processor SHALL report an unmapped wire name as a diagnostic.
+
+== Inclusion and embedding
+
+=== Include
+
+==== Purpose
+
+`include` includes the root instance of another document at the current
+position.
+
+==== Syntax
+
+.An include
+[example]
+====
+The root instance of the included document takes the position of the include.
+
+[source,text]
+----
+~~ Scope
+type: iso-standard.section.scope
+
+include "clause6.sel"
+----
+====
+
+.An include with a name
+[example]
+====
+The name binds the included document's anchors.
+
+[source,text]
+----
+include "annexes/annex-a.sel" as annex-a <1>
+----
+<1> An anchor `clause-7` of the included document is written `#annex-a#clause-7`
+====
+
+==== Notes
+
+An include is resolved before evaluation.
+
+==== Implementation notes
+
+1. A conforming processor SHALL resolve an include before evaluation.
+2. A conforming processor SHALL add the anchors of an included document to the
+   anchor table, under the include name when one is given.
+
+=== Embedding
+
+==== Purpose
+
+Embedding is inclusion where the included document is a document instance
+filling a slot of a class.
+
+==== Syntax
+
+.An embedded document
+[example]
+====
+The embedded document fills a slot of its container.
+
+[source,text]
+----
+{
+type: iso-standard.annex
+title: Test report
+
+{
+type: iso-standard.embedded-document
+include "test-report.sel"
+}
+}
+----
+====
+
+.An inherited field
+[example]
+====
+An embedding document may inherit a declared field from its container.
+
+[source,text]
+----
+{
+type: iso-standard.embedded-document
+include "test-report.sel"
+inherit: { language, script } <1>
+}
+----
+<1> The embedded document takes the language and script of its container
+====
+
+==== Implementation notes
+
+1. A conforming processor SHALL read an embedded document as a document
+   instance filling a slot.
+2. A conforming processor SHALL apply the inherited fields of an embedded
+   document.
+
+=== Resolution and diagnostics
+
+==== Purpose
+
+An include that cannot be read, a cycle of includes, or a root instance whose
+type does not fit the position is a diagnostic.
+
+==== Syntax
+
+.A missing include
+[example]
+====
+A missing file is reported.
+
+[source,text]
+----
+include "no-such-file.sel" <1>
+----
+<1> A diagnostic: the file cannot be read
+====
+
+.An include cycle
+[example]
+====
+Two documents that include each other form a cycle.
+
+[source,text]
+----
+include "a.sel" <1>
+----
+<1> A diagnostic when `a.sel` includes this document
+====
+
+.A type mismatch
+[example]
+====
+A root instance whose type does not fit the position is reported.
+
+[source,text]
+----
+{
+type: requirement
+obligation: normative
+
+include "note.sel" <1>
+}
+----
+<1> A diagnostic: the root of `note.sel` is not a requirement
+====
+
+==== Implementation notes
+
+1. A conforming processor SHALL report a missing include, an include cycle and
+   a type mismatch as diagnostics.
+2. A conforming processor SHALL preserve a mismatched include as text.
+
+== Identity
+
+=== The identity of an instance
+
+==== Purpose
+
+A model instance may carry an identity: a value that identifies it outside the
+document and makes it citable.
+
+==== Syntax
+
+.An InChI identity
+[example]
+====
+A substance carries its InChI.
+
+[source,text]
+----
+{
+type: chem.substance
+identity: "InChI=1S/H2O/h1H2" <1>
+}
+----
+<1> The identity makes the substance citable
+====
+
+.A DOI identity
+[example]
+====
+A publication carries its DOI.
+
+[source,text]
+----
+{
+type: relaton.bibliographic-item
+identity: "10.1000/xyz123"
+}
+----
+====
+
+.A pubid identity
+[example]
+====
+A standard carries its pubid.
+
+[source,text]
+----
+{
+type: pubid.iso
+identity: "ISO 17301-1:2016"
+}
+----
+====
+
+==== Notes
+
+An identity that does not resolve is preserved and reported.
+
+==== Implementation notes
+
+1. A conforming processor SHALL read the identity of a model instance.
+2. A conforming processor SHALL preserve and report an identity that does not
+   resolve.
+
+== A worked example
+
+=== A document with a surface and a data block
+
+==== Purpose
+
+A worked example shows a document that reads a formula surface, a table data
+block and an included document.
+
+==== Syntax
+
+.The document
+[example]
+====
+The document uses three surfaces of this extension.
+
+[source,text]
+----
+`preamble
+use math
+use rice
+use units
+
+~~ Method
+type: rice.limit
+
+The time is { type: math.formula, surface: asciimath | t_90 }.
+The moisture shall not exceed { type: units.quantity, surface: asciiunits | 2.5 ± 0.1 µg }.
+
+{
+type: rice.definition
+format: table
+
+| term | definition | source |
+| paddy | rice in the husk | ISO 7301 |
+}
+
+include "annex-a.sel" as annex-a
+----
+====
+
+==== Notes
+
+Every construct of the example is read by a surface or a data block into the
+same graph.
+
+==== Implementation notes
+
+1. A conforming processor SHALL read the worked example into one graph.
+
+== Conformance
+
+A conforming surface SHALL be a parse/render pair bound to a type, and SHALL
+parse the text form it claims into the model-text-graph and render it back to
+the same graph.
+
+A conforming processor SHALL support the document surfaces and the ASCII
+surfaces of this document, and the data formats JSON, YAML, LML, TOML and
+table.
+
+A conforming processor SHALL read a data block according to the wire mapping the
+model declares for its format.
+
+A conforming processor SHALL resolve includes before evaluation, add included
+anchors under the include name, and report a missing include, an include cycle
+or a type mismatch as a diagnostic.
+
+A conforming processor SHALL preserve an include or a data block whose type or
+format does not resolve, with its text, and report it.
+
+[bibliography]
+== Bibliography
+
+* [[[core-1-language,Core I]]] Selagraph Core I, The language
+* [[[core-2-evaluation,Core II]]] Selagraph Core II, Models and evaluation
+* [[[ext-1-vocabulary,Extension 1]]] Selagraph Extension 1, Model import and vocabulary
+* [[[ext-3-projections,Extension 3]]] Selagraph Extension 3, Projections and output
+* [[[ext-6-values,Extension 6]]] Selagraph Extension 6, Types and values
+* [[[ext-9-domains,Extension 9]]] Selagraph Extension 9, Domain models
+* [[[r1-syntax,R1]]] Selagraph R1, Syntax reference card
+* [[[r3-diagnostics,R3]]] Selagraph R3, Diagnostics catalogue

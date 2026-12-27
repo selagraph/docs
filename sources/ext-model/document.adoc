@@ -1,0 +1,1227 @@
+= Selagraph Extension 1: Model import and vocabulary
+:docnumber: Extension 1
+:edition: 1
+:revdate: 2026-12-27
+:copyright-year: 2026
+:language: en
+:title-main-en: Model import and vocabulary
+:doctype: standard
+:status: working-draft
+:mn-document-class: ribose
+:mn-output-extensions: xml,html,pdf,rxl
+:local-cache-only:
+
+.Foreword
+This document is the first of the Selagraph Extension documents. It specifies
+the vocabulary extension point: how a model declares the types a document may
+use, how a document imports it, and how the document profile adapts an LML
+model to the needs of a document.
+
+== Introduction
+
+The vocabulary of Selagraph is data. A model, written in the LutaML Model
+Language (LML), declares classes, slots, constraints, instances and mappings;
+the document profile adds the concepts a document has and a data model does
+not. A document imports the models it uses and types its nodes by value from
+their vocabulary.
+
+This document specifies that extension point in full: what a model may declare,
+how it is imported and resolved, and how a new vocabulary is authored, tested
+and versioned.
+
+=== Purpose and scope
+
+This specification:
+
+* states the extension contract: what a model may add and what it may not
+  change;
+* specifies the declaration of a model: namespace, classes, slots,
+  constraints, instances, mappings and transforms;
+* specifies the document profile: role, content model, region, function
+  declarations, surface and projection declarations, configuration, metadata
+  and shorthand;
+* specifies model import, resolution, conflicts and versioning;
+* gives a worked example of a model authored from scratch;
+* specifies the testing and conformance of a model.
+
+=== Conformance
+
+A conforming model SHALL be a valid LML document, and SHALL declare its document
+profile, where present, in the profile blocks of this document.
+
+A conforming processor SHALL resolve every type value and slot name against one
+resolved vocabulary, and SHALL NOT recognise a type value by a keyword of the
+parser.
+
+A conforming processor SHALL preserve and report a type value, slot or
+constraint that cannot be resolved.
+
+=== How to read this document
+
+Each construct is presented in four subsections: Purpose, Syntax, Notes and
+Implementation notes.
+
+== Normative references
+
+[bibliography]
+== Normative references
+
+* [[[nr-core-1,Core I]]] Selagraph Core I, The language
+* [[[nr-core-2,Core II]]] Selagraph Core II, Models and evaluation
+* [[[nr-ext-2,Extension 2]]] Selagraph Extension 2, Surfaces and data
+* [[[nr-ext-3,Extension 3]]] Selagraph Extension 3, Projections and output
+* [[[nr-ext-4,Extension 4]]] Selagraph Extension 4, Templates and views
+* [[[nr-ext-5,Extension 5]]] Selagraph Extension 5, Rules, derivation and validation
+* [[[nr-r1,R1]]] Selagraph R1, Syntax reference card
+* [[[nr-r3,R3]]] Selagraph R3, Diagnostics catalogue
+
+== Terms and definitions
+
+=== model
+
+A vocabulary declared in LML: classes, attributes, constraints, instances and
+mappings, and optionally the document profile.
+
+=== vocabulary
+
+The set of types, slots, functions, regions and declarations that a set of
+models makes available to a document.
+
+=== document profile
+
+The declarations Selagraph adds to an LML model: role, content model, region,
+function declarations, surface and projection declarations, configuration,
+metadata and shorthand.
+
+=== role
+
+The structural position a class occupies in a document: section, block,
+inline, list, table, row, cell.
+
+=== content model
+
+The `requires`, `allows` and `title` declarations of a class.
+
+=== region
+
+A localized, titled region of a document, named by a type value.
+
+=== mapping
+
+A wire shape for a class: a binding of a slot to the name it takes on the
+wire.
+
+=== transform
+
+A declared transformation between two models.
+
+=== model register
+
+The catalogue of models, their versions and their status.
+
+== The extension contract
+
+=== What an extension may add
+
+==== Purpose
+
+A model may add types, slots, constraints, instances, mappings, transforms,
+functions, regions, surfaces, projections, configuration options, metadata
+slots and shorthands. Every addition is data.
+
+==== Syntax
+
+.Additions in a model
+[example]
+====
+A model declares its classes, its functions and its regions.
+
+[source,lml]
+----
+namespace rice prefix rice iri "https://example.org/ns/rice#"
+
+class Sample {
+  id: string
+  mass: quantity
+}
+
+profile rice {
+  fn rice.fn.percent(m: quantity) -> quantity {
+    convert(m * 100, to: "%")
+  }
+
+  region rice.scope.title {
+    lang.en { Scope }
+  }
+}
+----
+====
+
+.Additions in a document
+[example]
+====
+A document may declare a local shorthand, a local prefix and a local view.
+
+[source,text]
+----
+`preamble
+use rice
+
+prefixes {
+  r: rice
+}
+
+view rice.sample {
+  show: sample-card
+}
+----
+====
+
+==== Notes
+
+Every addition is a declaration of data. No addition changes the grammar.
+
+==== Implementation notes
+
+1. A conforming processor SHALL read every addition a model declares.
+2. A conforming processor SHALL NOT require a grammar change for any addition.
+
+=== What an extension may not change
+
+==== Purpose
+
+An extension may not change the syntax of the language, the meaning of a
+value, or the conformance of a reader.
+
+==== Syntax
+
+.A change that is not an extension
+[example]
+====
+A model cannot add a keyword to the parser: a type value is resolved by the
+vocabulary, never by a new word of the grammar.
+
+[source,text]
+----
+{
+type: rice.sample <1>
+id: sample-1
+}
+----
+<1> The parser reads a type value; the vocabulary resolves `rice.sample`
+====
+
+.A change to a value meaning
+[example]
+====
+A model cannot change the meaning of a quantity, a date or a reference.
+
+[source,text]
+----
+mass: 2.5 µg <1>
+revdate: 2016-05-01
+----
+<1> The quantity is a value of the units model; a model cannot redefine it
+====
+
+==== Notes
+
+An extension that needs a new syntax is a change to the language, not an
+extension of a vocabulary.
+
+==== Implementation notes
+
+1. A conforming processor SHALL NOT let a model change the syntax of the
+   language.
+2. A conforming processor SHALL NOT let a model change the meaning of a value
+   kind.
+
+== Declaring a model
+
+=== The model file
+
+==== Purpose
+
+A model is written in a file with the suffix `.selm` and opens with the LML
+declaration and the model name.
+
+==== Syntax
+
+.A model file
+[example]
+====
+The file opens with the LML declaration and names the model.
+
+[source,lml]
+----
+lml "1.0"
+
+model rice <1>
+
+class Sample {
+  id: string
+}
+----
+<1> The name of the model
+====
+
+.A model with a namespace
+[example]
+====
+A model declares its namespace and prefix.
+
+[source,lml]
+----
+lml "1.0"
+
+namespace rice prefix rice iri "https://example.org/ns/rice#" <1>
+
+model rice
+----
+<1> The namespace of the model
+====
+
+==== Notes
+
+The namespace gives the model its base IRI; every class and slot gets an IRI
+under it unless it declares its own.
+
+==== Implementation notes
+
+1. A conforming processor SHALL read a model from a file with the `.selm`
+   suffix and its LML declaration.
+2. A conforming processor SHALL read the namespace and prefix of a model.
+
+=== Classes and slots
+
+==== Purpose
+
+A class declares the slots of a node. A slot is typed by a value type or by
+another class.
+
+==== Syntax
+
+.Classes and slots
+[example]
+====
+A class declares its slots with their types and cardinalities.
+
+[source,lml]
+----
+class Requirement {
+  obligation: Obligation <1>
+  statement: string
+  verification: Verification <2>
+  notes: [string] <3>
+}
+----
+<1> A slot typed by an enum
+<2> A slot typed by a class
+<3> A collection slot
+====
+
+.Inheritance
+[example]
+====
+A subclass inherits the slots of its superclass.
+
+[source,lml]
+----
+class Grain {
+  variety: string
+  length: quantity
+}
+
+class MilledGrain < Grain {
+  degree-of-milling: quantity
+}
+----
+====
+
+.An abstract class
+[example]
+====
+An abstract class is not instantiated.
+
+[source,lml]
+----
+abstract class Section {
+  id: string
+  title: string
+}
+----
+====
+
+==== Notes
+
+A subclass satisfies a slot typed by its superclass.
+
+==== Implementation notes
+
+1. A conforming processor SHALL read the slots of a class, including inherited
+   slots.
+2. A conforming processor SHALL accept a subclass where a slot requires its
+   superclass.
+
+=== Constraints
+
+==== Purpose
+
+A slot may constrain its values with an enum, a closed set of values, a
+pattern, or a default.
+
+==== Syntax
+
+.An enum
+[example]
+====
+An enum declares a closed set of named values.
+
+[source,lml]
+----
+enum Obligation { normative, informative }
+
+class Requirement {
+  obligation: Obligation
+}
+----
+====
+
+.A pattern and a default
+[example]
+====
+A pattern constrains a string; a default supplies a missing value.
+
+[source,lml]
+----
+class Identifier {
+  docnumber: string pattern: "^[0-9]+$" <1>
+}
+
+class Requirement {
+  kind: string default: "general" <2>
+}
+----
+<1> A value that does not match the pattern is a diagnostic
+<2> A requirement with no `kind` takes `general`
+====
+
+.A derived slot
+[example]
+====
+A derived slot is computed from the other slots of the instance.
+
+[source,lml]
+----
+class Grain {
+  length: quantity
+  width: quantity
+  aspect: number derive: "length / width"
+}
+----
+====
+
+==== Notes
+
+A default is never written back into the document.
+
+==== Implementation notes
+
+1. A conforming processor SHALL check a value against the enum, the pattern and
+   the permitted values of its slot.
+2. A conforming processor SHALL apply a default at materialization and SHALL
+   NOT write it into the document.
+3. A conforming processor SHALL compute a derived slot from the other slots of
+   the instance.
+
+=== Instances, mappings and transforms
+
+==== Purpose
+
+A model may declare named instances of its own classes, mappings of its classes
+to wire formats, and transforms between models.
+
+==== Syntax
+
+.Named instances
+[example]
+====
+A model declares instances of its own class.
+
+[source,lml]
+----
+class Variety {
+  name: string
+
+  instance indica { name: "indica" }
+  instance japonica { name: "japonica" }
+}
+----
+====
+
+.A mapping
+[example]
+====
+A mapping binds a slot to its wire name.
+
+[source,lml]
+----
+mapping Sample json {
+  mass: "mass"
+  moisture: "moistureContent"
+}
+----
+====
+
+.A transform
+[example]
+====
+A transform carries an instance of one model to an instance of another.
+
+[source,lml]
+----
+transform rice-to-relaton
+----
+====
+
+==== Implementation notes
+
+1. A conforming processor SHALL read a named instance of a model.
+2. A conforming processor SHALL use the mapping a model declares for a wire
+   format.
+3. A conforming processor SHALL apply a declared transform.
+
+== The document profile
+
+=== Role
+
+==== Purpose
+
+`role` declares the structural position a class occupies in a document: a
+section, a block, an inline, a list, a table, a row or a cell.
+
+==== Syntax
+
+.A role
+[example]
+====
+A class that types a section declares the role `section`.
+
+[source,lml]
+----
+class Scope {
+  role: section <1>
+}
+----
+<1> The class may be the type of a heading
+====
+
+.A block role
+[example]
+====
+A class that types a block declares the role `block`.
+
+[source,lml]
+----
+class Requirement {
+  role: block
+}
+----
+====
+
+.An inline role
+[example]
+====
+A class that types an inline span declares the role `inline`.
+
+[source,lml]
+----
+class Underline {
+  role: inline
+}
+----
+====
+
+.A role that does not fit the construct
+[example]
+====
+A type value whose class role does not fit the construct is a diagnostic.
+
+[source,text]
+----
+~~ Scope
+type: rice.requirement <1>
+
+The scope.
+----
+<1> A diagnostic: `requirement` is a block class, not a section class
+====
+
+==== Implementation notes
+
+1. A conforming processor SHALL read the role of a class and SHALL accept a
+   type value only where its role fits the construct.
+
+=== Content model
+
+==== Purpose
+
+The content model states what a class requires of its content, what it allows,
+and where its title comes from.
+
+==== Syntax
+
+.Requires and allows
+[example]
+====
+A class declares the children its content requires and admits.
+
+[source,lml]
+----
+class Clause {
+  role: section
+  content: {
+    requires: [title, statement] <1>
+    allows: [clause, note, table, formula, list] <2>
+  }
+}
+----
+<1> The content requires a title and a statement
+<2> The content admits the listed children
+====
+
+.A title region
+[example]
+====
+The title of a class may come from a region.
+
+[source,lml]
+----
+class Scope {
+  role: section
+  content: {
+    requires: title
+    title: region(rice.scope.title) <1>
+  }
+}
+----
+<1> The title is resolved in the language of the document
+====
+
+.A child that is not allowed
+[example]
+====
+A child whose class the content model does not admit is a diagnostic.
+
+[source,text]
+----
+~~ Scope
+type: rice.scope
+
+{
+type: rice.unknown-child <1>
+
+A child of a class the scope does not admit.
+}
+----
+<1> A diagnostic: the child is not allowed
+====
+
+==== Notes
+
+A class that declares neither `requires` nor `allows` admits any content.
+
+==== Implementation notes
+
+1. A conforming processor SHALL check the children of a node against the
+   content model of its class.
+2. A conforming processor SHALL report a missing required child and a child
+   not allowed as diagnostics.
+
+=== Region
+
+==== Purpose
+
+A region is a localized, titled region of a document. It is the mechanism by
+which a title is delegated to the model.
+
+==== Syntax
+
+.A region
+[example]
+====
+A region declares a title per language.
+
+[source,lml]
+----
+region rice.scope.title {
+  lang.en { Scope } <1>
+  lang.fr { Domaine d'application } <2>
+}
+----
+<1> The title in English
+<2> The title in French
+====
+
+.A heading that delegates its title
+[example]
+====
+A heading may take its title from the region.
+
+[source,text]
+----
+~~ { rice.scope } <1>
+----
+<1> The title is the title of the region in the language of the document
+====
+
+.A literal override
+[example]
+====
+A literal title overrides the region.
+
+[source,text]
+----
+~~ Domaine d'application
+type: rice.scope
+----
+====
+
+==== Notes
+
+A region with no title in the language of the document falls back through the
+fallback chain (Selagraph Extension 6).
+
+==== Implementation notes
+
+1. A conforming processor SHALL resolve a region in the language of the
+   document.
+2. A conforming processor SHALL record a literal title as an override.
+
+=== Function declarations
+
+==== Purpose
+
+`fn` declares a function a model makes available to the expression language.
+
+==== Syntax
+
+.A function
+[example]
+====
+A function declares its name, its typed parameters and its result type.
+
+[source,lml]
+----
+profile rice {
+  fn rice.fn.percent(m: quantity) -> quantity { <1>
+    convert(m * 100, to: "%")
+  }
+}
+----
+<1> The signature of the function
+====
+
+.A call of the function
+[example]
+====
+A document calls the function by its name.
+
+[source,text]
+----
+The moisture is { rice.fn.percent(0.15) } of the mass.
+----
+====
+
+==== Notes
+
+A function is pure: it reads its parameters and the constants of the model and
+nothing else.
+
+==== Implementation notes
+
+1. A conforming processor SHALL read a function declaration and expose it to
+   the expression language.
+2. A conforming processor SHALL treat a function as pure.
+
+=== Surface and projection declarations
+
+==== Purpose
+
+A model declares the surfaces it reads and writes and the projections it
+offers.
+
+==== Syntax
+
+.A surface declaration
+[example]
+====
+A surface declares its type and its parse and render operations.
+
+[source,lml]
+----
+profile math {
+  surface asciimath { <1>
+    parse: ...
+    render: ...
+  }
+}
+----
+<1> A surface of the math model
+====
+
+.A projection declaration
+[example]
+====
+A projection declares the target it serves.
+
+[source,lml]
+----
+profile math {
+  projection mathml { target: "mathml" } <1>
+  projection svg { target: "svg" }
+}
+----
+<1> The projection serves the `mathml` target
+====
+
+==== Notes
+
+Surfaces and projections are specified in Selagraph Extension 2 and Selagraph
+Extension 3.
+
+==== Implementation notes
+
+1. A conforming processor SHALL read a surface declaration of a model.
+2. A conforming processor SHALL read a projection declaration of a model.
+
+=== Configuration, metadata and shorthand
+
+==== Purpose
+
+A model declares the configuration options a document may set, its metadata
+vocabulary, and the shorthands it adds to the syntax.
+
+==== Syntax
+
+.Configuration options
+[example]
+====
+A model declares its options with their defaults.
+
+[source,lml]
+----
+profile iso-standard {
+  config {
+    section.refsig: { default: "Clause" } <1>
+    table.caption: { default: "Table" }
+  }
+}
+----
+<1> The default of the option
+====
+
+.Metadata vocabulary
+[example]
+====
+A model declares the slots of its metadata schema.
+
+[source,lml]
+----
+profile iso-standard {
+  meta {
+    language: string
+    revdate: date
+  }
+}
+----
+====
+
+.A shorthand
+[example]
+====
+A model declares a shorthand bound to a type.
+
+[source,lml]
+----
+profile iso-standard {
+  shorthand strong: "**" <1>
+}
+----
+<1> The shorthand expands to an inline construct of type `strong`
+====
+
+==== Notes
+
+An option a model does not declare is a diagnostic when a document sets it.
+
+==== Implementation notes
+
+1. A conforming processor SHALL read the configuration options, the metadata
+   vocabulary and the shorthands a model declares.
+2. A conforming processor SHALL report an option the model does not declare as
+   a diagnostic.
+
+== Importing the model
+
+=== Use by name and by path
+
+==== Purpose
+
+A document imports a model with `use`. A model may be known by name or declared
+at a path.
+
+==== Syntax
+
+.Import by name
+[example]
+====
+The implementation knows the model by name.
+
+[source,text]
+----
+`preamble
+use iso-standard <1>
+----
+<1> Imports the vocabulary of the model
+====
+
+.Import by path
+[example]
+====
+The model is declared by the document at the path.
+
+[source,text]
+----
+`preamble
+use rice from "models/rice.selm" <1>
+----
+<1> The path is relative to the document
+====
+
+.A model that imports another model
+[example]
+====
+A model declares the models it requires.
+
+[source,lml]
+----
+model rice
+require glossarist
+import relaton <1>
+----
+<1> The vocabulary of the document includes `relaton`
+====
+
+==== Implementation notes
+
+1. A conforming processor SHALL resolve `use <name>` and `use <name> from
+   "<path>"` before evaluation.
+2. A conforming processor SHALL compose the document vocabulary transitively.
+
+=== Resolution and conflicts
+
+==== Purpose
+
+A type value is resolved by its first segment against the loaded models. Two
+models that declare the same name differently conflict.
+
+==== Syntax
+
+.Resolution by first segment
+[example]
+====
+The first segment names the model; the rest walks its vocabulary.
+
+[source,text]
+----
+type: rice.sample <1>
+----
+<1> The class `sample` of the `rice` model
+====
+
+.A conflict
+[example]
+====
+Two models that declare the same name differently are reported.
+
+[source,text]
+----
+`preamble
+use rice
+use grain <1>
+----
+<1> A diagnostic when both declare `sample` differently
+====
+
+.An unresolved type value
+[example]
+====
+A type value whose first segment names no imported model is unresolved.
+
+[source,text]
+----
+{
+type: unknown.sample <1>
+
+The content is preserved.
+}
+----
+<1> A diagnostic: no such type
+====
+
+==== Notes
+
+A conflict may be resolved by prefixing the type value with the namespace
+prefix.
+
+==== Implementation notes
+
+1. A conforming processor SHALL resolve a type value by its first segment.
+2. A conforming processor SHALL report a conflict between two definitions of the
+   same name.
+3. A conforming processor SHALL preserve and report an unresolved type value.
+
+=== Versioning
+
+==== Purpose
+
+A model declares its version. A class, slot or function may state when it was
+introduced and when it was deprecated.
+
+==== Syntax
+
+.A version
+[example]
+====
+A model declares its version.
+
+[source,lml]
+----
+version: "1.0"
+----
+====
+
+.A deprecation
+[example]
+====
+A deprecated class names its replacement.
+
+[source,lml]
+----
+@deprecated: "1.1", replacement: rice.limit
+class LegacyLimit { … }
+----
+====
+
+.A version requirement
+[example]
+====
+A document may state the version of a model it requires.
+
+[source,text]
+----
+`preamble
+use rice from "models/rice.selm" version: "1.0"
+----
+====
+
+==== Notes
+
+A deprecated declaration is not removed while a document in the model register
+uses it.
+
+==== Implementation notes
+
+1. A conforming processor SHALL report a use of a deprecated declaration with
+   the replacement it names.
+2. A conforming processor SHALL report a model version that does not satisfy a
+   stated requirement.
+
+== A worked model
+
+=== The model
+==== Purpose
+
+A worked example shows a small model authored from scratch and used by a
+document.
+
+==== Syntax
+
+.The model file
+[example]
+====
+A model with a namespace, two classes, a region and a function.
+
+[source,lml]
+----
+lml "1.0"
+
+namespace rice prefix rice iri "https://example.org/ns/rice#"
+
+model rice
+
+class Sample {
+  id: string
+  mass: quantity
+  moisture: quantity
+}
+
+class Limit {
+  role: section
+  content: {
+    requires: [title, statement]
+    allows: [paragraph, table]
+    title: region(rice.limit.title)
+  }
+}
+
+region rice.limit.title {
+  lang.en { Limit }
+  lang.fr { Limite }
+}
+
+profile rice {
+  fn rice.fn.percent(m: quantity) -> quantity {
+    convert(m * 100, to: "%")
+  }
+
+  config {
+    section.refsig: { default: "Clause" }
+  }
+
+  meta {
+    language: string
+    revdate: date
+  }
+}
+----
+====
+
+.The document that uses it
+[example]
+====
+The document imports the model, configures it and fills it.
+
+[source,text]
+----
+`preamble
+use rice from "models/rice.selm"
+
+rice {
+  section.refsig: Clause
+}
+
+meta {
+  language: en
+  revdate: 2026-12-27
+}
+
+~~ { rice.limit }
+
+The mass fraction of moisture shall not exceed
+{ rice.fn.percent(15 %) }.
+
+{
+type: rice.sample
+id: sample-1
+mass: 2.5 µg
+moisture: 15 %
+}
+----
+====
+
+==== Notes
+
+The model declares no grammar; the document adds no syntax. Every type value in
+the document resolves by the vocabulary.
+
+==== Implementation notes
+
+1. A conforming processor SHALL resolve every type value of the worked document
+   against the worked model.
+
+=== Testing a model
+
+==== Purpose
+
+A model is tested by the documents that use it: a document that fills the model
+and passes validation is a conformance test of the model.
+
+==== Syntax
+
+.A conformance document
+[example]
+====
+A document that fills every class and every constraint of the model.
+
+[source,text]
+----
+`preamble
+use rice from "models/rice.selm"
+
+~~ { rice.limit }
+
+The mass fraction of moisture shall not exceed 15 %.
+
+{
+type: rice.sample
+id: sample-1
+mass: 2.5 µg
+moisture: 15 %
+}
+
+assert count(sections[type ~= "rice.limit"]) == 1
+----
+====
+
+.An invalid document
+[example]
+====
+A document that violates a constraint is a test that the constraint is
+enforced.
+
+[source,text]
+----
+{
+type: rice.sample
+id: sample-1
+mass: "heavy" <1>
+}
+----
+<1> A diagnostic: `mass` requires a quantity
+====
+
+==== Implementation notes
+
+1. A conforming processor SHALL report every violation of a model constraint.
+2. A conforming model SHALL be covered by at least one document that fills its
+   classes.
+
+== Conformance
+
+A conforming model SHALL be valid LML and SHALL declare its document profile,
+where present, in the profile blocks of this document.
+
+A conforming processor SHALL resolve every type value and slot name against one
+resolved vocabulary, and SHALL NOT recognise a type value by a keyword of the
+parser.
+
+A conforming processor SHALL apply the role, the content model, the regions,
+the functions, the surfaces, the projections, the configuration, the metadata
+and the shorthands a model declares.
+
+A conforming processor SHALL report a conflict, a deprecated declaration, an
+unknown option and an unresolved type value as diagnostics.
+
+[bibliography]
+== Bibliography
+
+* [[[core-1-language,Core I]]] Selagraph Core I, The language
+* [[[core-2-evaluation,Core II]]] Selagraph Core II, Models and evaluation
+* [[[ext-2-surfaces,Extension 2]]] Selagraph Extension 2, Surfaces and data
+* [[[ext-3-projections,Extension 3]]] Selagraph Extension 3, Projections and output
+* [[[ext-4-templates,Extension 4]]] Selagraph Extension 4, Templates and views
+* [[[ext-5-validation,Extension 5]]] Selagraph Extension 5, Rules, derivation and validation
+* [[[r1-syntax,R1]]] Selagraph R1, Syntax reference card
+* [[[r3-diagnostics,R3]]] Selagraph R3, Diagnostics catalogue

@@ -1,7 +1,4 @@
-#!/usr/bin/env selagraph
-
 `preamble
-mode: interpretive
 use iso-standard
 use glossarist
 
