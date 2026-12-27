@@ -1051,6 +1051,76 @@ uses it.
 2. A conforming processor SHALL report a model version that does not satisfy a
    stated requirement.
 
+== The model registry and the lockfile
+
+=== The registry
+
+==== Purpose
+
+A model named without a path resolves through the model registry: a catalogue
+that resolves a model name and version to its location and its checksum.
+
+==== Syntax
+
+.A model resolved through the registry
+[example]
+====
+[source,text]
+----
+use rice <1>
+use rice@1.2.0 from "https://models.selagraph.org/rice/1.2.0" <2>
+----
+<1> The registry resolves the latest compatible version
+<2> An explicit version and location
+====
+
+==== Notes
+
+A resolution records the model, its version, its location and its checksum. An
+unresolvable model is a diagnostic naming the model and the version constraint.
+The registry does not change the syntax: `use` is the same declaration.
+
+==== Implementation notes
+
+1. A conforming processor SHALL resolve a model name through the registry and
+   SHALL record the resolved version, location and checksum.
+2. A conforming processor SHALL report an unresolvable model with the model
+   name and the constraint.
+
+=== The lockfile
+
+==== Purpose
+
+A document records the models it resolved in a lockfile, so that an evaluation
+is reproducible: the same lockfile resolves the same models.
+
+==== Syntax
+
+.A lockfile entry
+[example]
+====
+[source,text]
+----
+rice:
+  version: 1.2.0
+  location: https://models.selagraph.org/rice/1.2.0
+  checksum: sha3-256:9f2c… <1>
+----
+<1> The canonical checksum of the model
+====
+
+==== Notes
+
+A lockfile whose checksum does not match the resolved model is a diagnostic and
+the model is not loaded.
+
+==== Implementation notes
+
+1. A conforming processor SHALL write a lockfile for the models a document
+   resolved.
+2. A conforming processor SHALL verify the checksum of a locked model before
+   loading it.
+
 == A worked model
 
 === The model

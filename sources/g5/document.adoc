@@ -1,0 +1,138 @@
+= Selagraph G5: The toolchain
+:docnumber: G5
+:edition: 1
+:revdate: 2026-12-27
+:copyright-year: 2026
+:language: en
+:title-main-en: The toolchain
+:doctype: standard
+:status: working-draft
+:mn-document-class: ribose
+:mn-output-extensions: xml,html,pdf,rxl
+:local-cache-only:
+
+.Foreword
+This guide describes the toolchain of Selagraph: the parser artifact, the
+formatter, the language server, the validator, the projector, the playground
+and the file conventions an author meets.
+
+== Introduction
+
+A language is adopted through its tools. Selagraph is written once and read by
+one engine (Selagraph R6, *engine*), and the tools are surfaces of that engine:
+the parser artifact a runtime loads, the formatter that writes the canonical
+form, the language server that reports diagnostics as an author types, the
+validator that checks a document against its models, the projector that
+materializes a graph, and the playground that runs all of it in a browser.
+
+This guide is informative: the normative requirements are in Core I, Core II
+and the Extension documents. It names the tools, what each does and the file
+conventions they share.
+
+== The parser artifact
+
+The grammar of the language (R7) is compiled once into a sealed artifact; a
+runtime loads the artifact and never the grammar source. The artifact is
+deterministic: the same grammar source and the same compiler produce the same
+bytes, and the artifact records its checksum.
+
+== The formatter
+
+The formatter writes a document in its canonical form (Core II, *normalizations*):
+paragraphs reflowed, metadata nested, constructors written as fields, derived
+content recorded as authored at its splice. The formatter is idempotent:
+formatting a formatted document changes nothing.
+
+[source,sh]
+----
+selagraph fmt document.sel
+----
+
+A project may check the form without writing it:
+
+[source,sh]
+----
+selagraph fmt --check document.sel
+----
+
+== The validator
+
+The validator checks a document against its loaded models and prints every
+diagnostic with its stable code, its path, its slot, its value and a suggestion
+(R3).
+
+[source,sh]
+----
+selagraph check document.sel
+----
+
+== The projector
+
+The projector materializes the graph through the mappings a model declares, or
+renders it to a target (Extension 3).
+
+[source,sh]
+----
+selagraph materialize document.sel --to json
+selagraph materialize document.sel --to yaml --out out/
+selagraph render document.sel --target html --out out/
+----
+
+== The language server
+
+The language server implements the Language Server Protocol over the same
+engine. Its capabilities:
+
+* publish diagnostics as a document changes;
+* hover: the type, the slot and the model that declare the node under the
+  cursor;
+* go to definition: the declaration of a type value, a function or a region;
+* completion: the slots of the type at the cursor, the type values of the
+  loaded vocabulary;
+* document symbols: the sections of the graph;
+* formatting and range formatting;
+* rename: an identifier and every reference to it;
+* code actions: the suggestion of a diagnostic.
+
+The server reads the same sealed parser artifact and the same model registry as
+the command line; a diagnostic in the editor is a diagnostic of the engine.
+
+== The playground
+
+The playground runs the engine compiled to WebAssembly in a browser: a document
+on the left, its diagnostics, its graph and its projections on the right. It
+loads the same models from the registry and shares the formatter.
+
+== File conventions
+
+A Selagraph document has the suffix `.sel`; a Selagraph model authored in LML
+has the suffix `.selm` (G3); an imported LML schema has the suffix `.lml`. A
+document is served as `application/selagraph`; the media type and the suffixes
+are registered with IANA by the Selagraph maintainers.
+
+== Continuous integration
+
+A repository checks its documents on every change:
+
+[source,sh]
+----
+selagraph fmt --check sources/
+selagraph check sources/
+selagraph test --conformance selagraph-conformance/
+----
+
+== Where to go next
+
+* Selagraph R7, Grammar reference — the grammar and error recovery.
+* Selagraph R8, Conformance suite — the executable specification.
+* Selagraph R3, Diagnostics catalogue — every diagnostic and its fix.
+* Selagraph G3, Authoring a model in LML — the model side of the toolchain.
+
+[bibliography]
+== Bibliography
+
+* [[[core-2-models,Core II]]] Selagraph Core II, Models and evaluation
+* [[[ext-3-projections,Extension 3]]] Selagraph Extension 3, Projections and output
+* [[[r3-diagnostics,R3]]] Selagraph R3, Diagnostics catalogue
+* [[[r7-grammar,R7]]] Selagraph R7, Grammar reference
+* [[[r8-conformance,R8]]] Selagraph R8, Conformance suite

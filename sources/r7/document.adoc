@@ -1,0 +1,273 @@
+= Selagraph R7: Grammar reference
+:docnumber: R7
+:edition: 1
+:revdate: 2026-12-27
+:copyright-year: 2026
+:language: en
+:title-main-en: Grammar reference
+:doctype: standard
+:status: working-draft
+:mn-document-class: ribose
+:mn-output-extensions: xml,html,pdf,rxl
+:local-cache-only:
+
+.Foreword
+This document is the grammar reference of the native Selagraph syntax: the
+formal grammar of the constructs Core I specifies, and the error recovery a
+conforming reader follows.
+
+== Introduction
+
+Core I specifies the constructs of the language in prose and examples. This
+reference states the grammar those constructs share, in the notation of this
+document, so that a reader, an editor and a conformance suite share one
+statement of the syntax. Where this reference and Core I differ, Core I governs.
+
+The grammar is extended in two ways only: by a model that declares a type, a
+slot, a region or a function (Extension 1), and by a model that declares a
+surface (Extension 2). Neither changes a production of this grammar.
+
+=== Purpose and scope
+
+This specification:
+
+* states the notation of the grammar;
+* gives the lexical grammar: characters, lines, names, literals, comments;
+* gives the grammar of the document: preamble, title, headings, blocks;
+* gives the grammar of declarations, values, typed constructs, components,
+  inline constructs and references;
+* gives the grammar of expressions;
+* states the error recovery a conforming reader follows;
+* states the conformance requirements of a grammar-conforming reader.
+
+=== Conformance
+
+A conforming reader SHALL read every construct of this grammar.
+
+A conforming reader SHALL recover at the construct boundaries of this document
+and report every construct it could not read.
+
+A conforming reader SHALL NOT depend on a production this document does not
+state for a construct of the Core.
+
+=== Notation
+
+An EBNF rule of this document has the form:
+
+[source,text]
+----
+name = expression ;
+----
+
+* `|` is alternation; `*` is zero or more; `+` is one or more; `?` is optional;
+* `"…"` is a literal terminal; `( … )` groups;
+* a lowercase name is a nonterminal of this grammar; an uppercase name is a
+  terminal class of the lexical model.
+
+== Lexical model
+
+=== Characters and lines
+
+[source,text]
+----
+document   = line? ( NEWLINE line? )* EOF ;
+line       = text characters ;
+char       = any UNICODE scalar value except NEWLINE ;
+NEWLINE    = CR? LF ;
+----
+
+A line is a sequence of characters; a declaration, a heading and a block
+delimiter are read from a line.
+
+=== Comments
+
+[source,text]
+----
+comment    = "//" char* ;
+----
+
+A comment begins at `//` and runs to the end of the line. A `//` inside a
+string, a code fence or a verbatim block is content, not a comment.
+
+=== Names and identifiers
+
+[source,text]
+----
+name       = segment ( "." segment )* ;
+segment    = ( letter | "_" ) ( letter | digit | "_" | "-" )* ;
+IDENT      = ( letter | digit | "_" | "-" )+ ;
+letter     = "a".."z" | "A".."Z" | non-ASCII-letter ;
+digit      = "0".."9" ;
+----
+
+A `name` is a key, a slot, a function or a dotted path; with a leading `#` it
+is a reference: `#id` or `#id.slot`.
+
+=== Literals
+
+[source,text]
+----
+literal    = string | raw-string | number | quantity | date | boolean | nil | list | map ;
+string     = '"' ( char-escape | char )* '"' ;
+raw-string = 'r"' char* '"' ;
+char-escape = "\\" ( '"' | "\\" | "n" | "t" | "r" | "u" HEX HEX HEX HEX ) ;
+number     = [ "-" ] digit+ ( "." digit+ )? ;
+quantity   = number ( "±" number )? NUMBER_UNIT? ;
+date       = digit digit digit digit "-" digit digit "-" digit digit ;
+boolean    = "true" | "false" ;
+nil        = "nil" ;
+list       = "[" items? "]" ;
+map        = "{" entries? "}" ;
+----
+
+A decimal number uses the point; a locale decimal is a projection of the
+locale profile (Core I). A string escape is `\"`, `\\`, `\n`, `\t`, `\r` or
+`\uXXXX`; a raw string takes no escapes.
+
+== The document
+
+[source,text]
+----
+doc        = preamble? title? block* ;
+preamble   = ( decl | use-decl | preamble-group )* ;
+preamble-group = "preamble" "{" block-body "}" ;
+use-decl   = "use" name ( "from" string )? | "include" string ( "as" name )? ;
+title      = "=" " " line ;
+block      = heading | brace-block | code-fence | table | list | paragraph | verbatim ;
+----
+
+A preamble is the run of declarations before the title or the first block; a
+`preamble { … }` group writes the same declarations explicitly.
+
+== Headings
+
+[source,text]
+----
+heading    = tildes " " line decl-head? ;
+tildes     = "~~" | "~~~" | "~~~~" | "~~~~~" | "~~~~~~" ;
+untitled   = tildes NEWLINE decl-head ;
+decl-head  = decl ( NEWLINE decl )* NEWLINE? ;
+----
+
+The number of tildes is the depth of the section (two to six). An untitled
+heading is a tilde run alone on its line; its title is the `title-from` region
+or the `title` slot of its declaration head.
+
+== Declarations and values
+
+[source,text]
+----
+decl       = key ":" value | key group | key ":" "|" text-block | key ":" "=" expr ;
+key        = name ;
+value      = line-value ;
+line-value = phrase | literal | reference ;
+group      = "{" block-body "}" ;
+text-block = NEWLINE ( indented-line )+ ;
+----
+
+The colon decides the form: `key: phrase` is a value, `key: { … }` is a map,
+`key: = expr` is an expression value, `key: |` is a text block, and
+`key { … }` with no colon is a group.
+
+== Blocks and components
+
+[source,text]
+----
+brace-block = "{" NEWLINE block-body "}" ;
+block-body  = ( decl | block | component )* ;
+component   = name group ;
+code-fence  = "```" name? NEWLINE ... "```" ;
+table       = row+ ;
+row         = "|" cell ( "|" cell )* "|"? ;
+list        = list-item+ ;
+list-item   = ( "*" | "-" | digit+ "." ) " " line ;
+----
+
+A component of a typed block is keyed by the class-valued slot name; a
+`type:` line inside it selects a union member.
+
+== Inline constructs and references
+
+[source,text]
+----
+inline-construct = "{" "type" ":" name ( "," slot ":" value )* ( "|" inline-text? )? "}" ;
+interpolation    = "{" expr "}" ;
+reference        = "#" IDENT ( "." name )? ( "#" IDENT )? ;
+anchor-line      = "[[" IDENT "]]" ;
+----
+
+A braced span in content whose first declaration is `type:` is an inline
+construct; any other braced span is an interpolation.
+
+== Expressions
+
+[source,text]
+----
+expr       = pipeline ;
+pipeline   = or ( "|>" step )* ;
+or         = and ( "or" and )* ;
+and        = coalesce ( "and" coalesce )* ;
+coalesce   = compare ( "??" compare )* ;
+compare    = in-expr ( ( "==" | "!=" | "<" | "<=" | ">" | ">=" | "<:" | "~=" ) in-expr )? ;
+in-expr    = additive ( "in" | "not" "in" ) additive ;
+additive   = multiplicative ( ( "+" | "-" ) multiplicative )* ;
+multiplicative = power ( ( "*" | "/" | "mod" ) power )* ;
+power      = unary ( "^" unary )* ;
+unary      = ( "-" | "not" ) unary | postfix ;
+postfix    = primary ( "." name | "[" INT "]" | "[?" expr "]" | "?" )* ;
+primary    = literal | name | "(" expr ")" | lambda | "if" expr "then" expr "else" expr | "match" expr "{" case* "}" ;
+lambda     = "(" name* ")" "->" expr ;
+case       = pattern "->" expr | "else" "->" expr ;
+----
+
+A predicate is `where expr` after a path or `[? expr ]` after a step; an index
+`[i]` requires an integer (Core I). `|>` is the only pipe.
+
+== Error recovery
+
+=== Recovery boundaries
+
+==== Purpose
+
+A conforming reader reports an error and continues: it recovers at the next
+construct boundary and does not abandon the document.
+
+==== Syntax
+
+A reader recovers at the next of these boundaries:
+
+* the end of the line, for a declaration or a heading;
+* the closing brace of the open block, for a block body;
+* a blank line, for a paragraph;
+* the closing fence, for a code fence or a verbatim block.
+
+==== Notes
+
+A recovered construct is reported with its stable diagnostic code, its path
+and its location (Core II, R3); the construct is preserved as opaque text and
+reading continues after the boundary.
+
+==== Implementation notes
+
+1. A conforming reader SHALL report the first error of a construct and recover
+   at the next construct boundary.
+2. A conforming reader SHALL continue reading after recovery and report every
+   further error.
+3. A conforming reader SHALL preserve the text of an unreadable construct.
+
+== Conformance
+
+A conforming reader SHALL read every production of this grammar, recover at
+the boundaries of this document, and report every construct it could not read
+with a stable diagnostic code.
+
+== Bibliography
+
+[bibliography]
+== Bibliography
+
+* [[[core-1-language,Core I]]] Selagraph Core I, The language
+* [[[core-2-models,Core II]]] Selagraph Core II, Models and evaluation
+* [[[ext-1-vocabulary,Extension 1]]] Selagraph Extension 1, Model import and vocabulary
+* [[[ext-2-surfaces,Extension 2]]] Selagraph Extension 2, Surfaces and data
+* [[[r3-diagnostics,R3]]] Selagraph R3, Diagnostics catalogue

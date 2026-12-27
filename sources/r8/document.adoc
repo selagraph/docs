@@ -1,0 +1,296 @@
+= Selagraph R8: Conformance suite
+:docnumber: R8
+:edition: 1
+:revdate: 2026-12-27
+:copyright-year: 2026
+:language: en
+:title-main-en: Conformance suite
+:doctype: standard
+:status: working-draft
+:mn-document-class: ribose
+:mn-output-extensions: xml,html,pdf,rxl
+:local-cache-only:
+
+.Foreword
+This document specifies the Selagraph conformance suite: how the examples of
+the specification series are made executable, how a test case is written, and
+how a conforming implementation runs the suite.
+
+== Introduction
+
+A specification is testable when its examples carry their expected result.
+The examples of Core I, Core II and the Extension documents are numbered test
+cases: each names its clause, states its input and states what a conforming
+processor produces. The *conformance suite* is the set of those test cases,
+published with the series, and a runner that checks an implementation against
+them.
+
+The suite is the executable form of the specification. An implementation
+conforms to a clause when every test case of that clause passes.
+
+=== Purpose and scope
+
+This specification:
+
+* specifies a test case: its fields, its identifier and its clause reference;
+* specifies the four kinds of test case: read, diagnose, evaluate, project;
+* specifies the suite directory and its layout;
+* specifies the runner and its exit status;
+* specifies the conformance classes of the series;
+* specifies how an example in a specification becomes a test case.
+
+=== Conformance
+
+A conforming runner SHALL run every test case of the suite against an
+implementation and report each failure with the test identifier and the clause
+it tests.
+
+A conforming implementation SHALL pass every test case of the conformance class
+it claims.
+
+A conforming runner SHALL exit with status 0 when every test case passes and
+non-zero otherwise.
+
+=== Terms
+
+=== test case
+a numbered input with the expected output of a conforming processor.
+
+=== test identifier
+the clause path and number of a test case: `<document>/<clause>/<nnn>`.
+
+=== conformance class
+the set of clauses an implementation claims: reader, evaluator, validator,
+projector or engine.
+
+== Test cases
+
+=== A test case
+
+==== Purpose
+
+A *test case* is one input and the expected result of a conforming processor.
+
+==== Syntax
+
+.A test case
+[example]
+====
+A test case is a YAML or JSON value with the fields below.
+
+[source,yaml]
+----
+id: core-1/title-delegation/001 <1>
+clause: core-1#title-delegation <2>
+kind: read <3>
+input: |
+  ~~
+  type: iso-standard.section.foreword
+  title-from: iso-standard.foreword
+expect:
+  node: iso-standard.section.foreword
+  title: Foreword
+----
+<1> The test identifier: document, clause, number
+<2> The clause the case tests
+<3> One of read, diagnose, evaluate, project
+====
+
+==== Notes
+
+The four kinds differ only in `expect`:
+
+* `read` expects the graph, or the part of the graph the case names;
+* `diagnose` expects the diagnostic codes, in order, with the path;
+* `evaluate` expects a value: an expression with `input` as the graph;
+* `project` expects the output of a projection to a target.
+
+A test case may carry `modules` (the models loaded for the case), `inputs`
+(values bound for the evaluation) and `base` (the graph a diff or a merge
+compares against).
+
+==== Implementation notes
+
+1. A conforming runner SHALL read a test case from YAML or JSON.
+2. A conforming runner SHALL compare the result of the implementation with
+   `expect` exactly, comparing structural values by value and output by bytes.
+
+=== Kinds of test case
+
+.Test kinds
+[example]
+====
+[source,yaml]
+----
+kind: read       # the graph the reader builds
+kind: diagnose   # the diagnostics a processor reports
+kind: evaluate   # the value of an expression
+kind: project    # the bytes of a projection
+----
+====
+
+==== Implementation notes
+
+1. A conforming runner SHALL report a `diagnose` case that expects no
+   diagnostic when the implementation reports none, and the codes in order when
+   it reports them.
+
+== The suite
+
+=== Layout
+
+==== Purpose
+
+The suite is a directory tree: one directory per document of the series, one
+file per clause.
+
+==== Syntax
+
+[source,text]
+----
+selagraph-conformance/
+  core-1/
+    heading.yaml
+    declaration.yaml
+    expression.yaml
+  core-2/
+    evaluation.yaml
+    validation.yaml
+  ext-model/
+    import.yaml
+  ...
+  manifest.yaml
+----
+
+==== Implementation notes
+
+1. A conforming runner SHALL discover test cases from the directory tree and
+   read `manifest.yaml` for the suite version.
+2. A conforming runner SHALL report a test case whose clause does not exist in
+   the series as a failure of the suite, not of the implementation.
+
+=== The manifest
+
+.A manifest
+[example]
+====
+[source,yaml]
+----
+suite: selagraph-conformance
+edition: 5
+documents: [core-0, core-1, core-2, ext-1, ext-2, ext-3, ext-4, ext-5, ext-6, ext-7, ext-8, ext-9, ext-10, r1, r2, r3, r4, r5, r6, r7, r8, g1, g2, g3, g4, g5]
+----
+====
+
+=== Conformance classes
+
+.The classes
+[example]
+====
+[source,text]
+----
+reader      reads documents; passes every read and diagnose case of Core I and R7
+evaluator   reads and evaluates; adds the evaluate cases of Core I and Core II
+validator   evaluates and validates; adds the validation cases of Core II and Extension 5
+projector   projects the graph; adds the project cases of Extension 3
+engine      the four classes together
+----
+====
+
+==== Implementation notes
+
+1. A conforming implementation SHALL declare its conformance class.
+2. A conforming runner SHALL run the cases of the declared class and report the
+   pass and fail counts.
+
+== Running the suite
+
+=== The runner
+
+.Run the suite
+[example]
+====
+[source,sh]
+----
+selagraph test --conformance selagraph-conformance/
+----
+====
+
+.The report
+[example]
+====
+A failing case is reported with its identifier and its clause.
+
+[source,text]
+----
+FAIL core-1/title-delegation/001 (core-1#title-delegation)
+     expected title "Foreword", got "Foreword "
+1 failed, 640 passed
+----
+====
+
+==== Implementation notes
+
+1. A conforming runner SHALL run the suite in one process, every case in a
+   fresh document state.
+2. A conforming runner SHALL report failures in test identifier order.
+3. A conforming runner SHALL keep the failure of one case from stopping the
+   suite.
+
+== Examples in the specifications
+
+=== From an example to a test case
+
+==== Purpose
+
+Every example of the specification series that states a result is a test case;
+the suite is generated from the specification and the specification references
+the suite.
+
+==== Syntax
+
+.An example that is a test case
+
+[source,text]
+----
+[[ex-core-1-title-delegation-001]]
+[example]
+====
+[source,text]
+----
+~~
+type: iso-standard.section.foreword
+title-from: iso-standard.foreword
+----
+====
+<1> The title is the title of the region in the locale of the document
+----
+
+==== Notes
+
+The identifier of the example is the test identifier; a clause without a stated
+result has no test case, and the suite mirrors the specification one to one.
+
+==== Implementation notes
+
+1. A conforming generator SHALL derive the suite from the identified examples
+   of the series.
+2. A conforming generator SHALL report an example that names a clause that does
+   not exist.
+
+== Conformance
+
+A conforming runner SHALL run every test case of a conformance class, report
+each failure with its identifier and clause, and exit non-zero if any case
+fails.
+
+== Bibliography
+
+[bibliography]
+== Bibliography
+
+* [[[core-0-model-graph,Core 0]]] Selagraph Core 0, The model graph
+* [[[core-1-language,Core I]]] Selagraph Core I, The language
+* [[[core-2-models,Core II]]] Selagraph Core II, Models and evaluation
+* [[[r3-diagnostics,R3]]] Selagraph R3, Diagnostics catalogue
+* [[[r7-grammar,R7]]] Selagraph R7, Grammar reference

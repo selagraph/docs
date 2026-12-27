@@ -14,16 +14,20 @@ metanorma:
       - sources/ext-security/document.adoc
       - sources/ext-annotation/document.adoc
       - sources/ext-domains/document.adoc
+      - sources/ext-change/document.adoc
       - sources/r1/document.adoc
       - sources/r2/document.adoc
       - sources/r3/document.adoc
       - sources/r4/document.adoc
       - sources/r5/document.adoc
       - sources/r6/document.adoc
+      - sources/r7/document.adoc
+      - sources/r8/document.adoc
       - sources/g1/document.adoc
       - sources/g2/document.adoc
       - sources/g3/document.adoc
       - sources/g4/document.adoc
+      - sources/g5/document.adoc
 
   collection:
     organization: "Selagraph"

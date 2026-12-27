@@ -2087,6 +2087,186 @@ equivalent to its authored graph and is not equal to it.
 2. A conforming processor SHALL distinguish graph equality from semantic
    equivalence.
 3. A conforming processor SHALL produce a loss report naming every difference.
+=== Static checking
+
+==== Purpose
+
+A conforming evaluator checks an expression and a template call against the
+types of the resolved vocabulary before it evaluates them: an unknown slot, an
+operand of the wrong type or a `match` that is not exhaustive is reported
+without evaluation.
+
+==== Syntax
+
+.A static check
+[example]
+====
+The expression names a slot of the class the path selects.
+
+[source,text]
+----
+sections.name <1>
+----
+<1> A diagnostic: a section has no slot `name`
+====
+
+.An exhaustive match
+[example]
+====
+A `match` over a closed enumeration covers every member or an `else`.
+
+[source,text]
+----
+match kind {
+  "clause" -> 1
+  "annex" -> 2
+  else -> 3
+}
+----
+====
+
+==== Notes
+
+A static check needs the resolved vocabulary. Where a type is not known (an
+unresolved value, Extension 6), the check is deferred to evaluation and
+reported there.
+
+==== Implementation notes
+
+1. A conforming evaluator SHALL check the slot names, operand types and
+   argument types of an expression against the resolved vocabulary before
+   evaluation.
+2. A conforming evaluator SHALL report a non-exhaustive `match` over a closed
+   type as a diagnostic.
+3. A conforming evaluator SHALL defer a check on an unresolved value to
+   evaluation.
+
+=== Incremental and streaming evaluation
+
+==== Purpose
+
+Evaluation is incremental: a change to a node re-evaluates the nodes that
+depend on it and no others. Evaluation is streaming: a projection may consume
+nodes as they are produced.
+
+==== Syntax
+
+.The cache key
+[example]
+====
+The cache key of a node is the tuple of its evaluation inputs.
+
+[source,text]
+----
+key: (document, modules, inputs, options, path) <1>
+----
+<1> A change of any element of the tuple invalidates the node and its dependents
+====
+
+.Streaming
+[example]
+====
+A projection consumes the nodes of a stream in graph order.
+
+[source,text]
+----
+project(stream(graph), target: html)
+----
+====
+
+==== Notes
+
+An incremental evaluation preserves the result of a full evaluation: the same
+node, the same value, the same diagnostics. A streaming evaluation preserves
+graph order; it changes when each node is produced, not the result.
+
+==== Implementation notes
+
+1. A conforming evaluator SHALL cache a node under the tuple of its inputs and
+   SHALL re-evaluate a node whose input tuple changed.
+2. A conforming evaluator SHALL preserve the result of a full evaluation under
+   incremental evaluation.
+3. A conforming streaming evaluator SHALL emit nodes in graph order.
+
+=== Canonical serialization of the graph
+
+==== Purpose
+
+A graph has a canonical serialization: the deterministic form used for hashing,
+signing, diffing and comparing two graphs.
+
+==== Syntax
+
+.Canonical form
+[example]
+====
+The canonical serialization fixes the order of nodes, slots and values.
+
+[source,text]
+----
+canonical(graph) -> bytes
+----
+====
+
+==== Notes
+
+The canonical form is locale-neutral, uses no insignificant whitespace and
+orders a map by key. A node is serialized by its type, its slots in the order
+of the class declaration and its content in graph order. Two graphs that are
+equal serialize to the same bytes.
+
+==== Implementation notes
+
+1. A conforming processor SHALL serialize a graph deterministically: equal
+   graphs produce equal bytes.
+2. A conforming processor SHALL use the canonical serialization for hashing and
+   signing.
+
+=== Machine-readable model descriptions
+
+==== Purpose
+
+`model.describe(<type>)` and `types.available` answer in a machine-readable
+form: a description of a class that an editor, a tool schema or an agent can
+read.
+
+==== Syntax
+
+.A description of a class
+[example]
+====
+[source,text]
+----
+model.describe(iso-standard.section.scope)
+----
+====
+
+.The schema projection
+[example]
+====
+The description projects to a JSON Schema of the class.
+
+[source,text]
+----
+project(model.describe(iso-standard.section.scope), target: json-schema) <1>
+----
+<1> The JSON Schema of the class: its slots, their types and their constraints
+====
+
+==== Notes
+
+The description carries the class, its slots with their types, cardinalities,
+required and allowed children, its defaults and its enumeration, and the
+mapping names of the wire formats. It is a pure projection of the resolved
+vocabulary.
+
+==== Implementation notes
+
+1. A conforming processor SHALL expose the class description as a value and
+   SHALL project it to a JSON Schema.
+2. A conforming processor SHALL derive the description from the resolved
+   vocabulary of the document.
+
 
 == Conformance
 
@@ -2097,7 +2277,7 @@ A conforming Selagraph processor SHALL:
   the declared inputs and the options;
 * maintain the context stack, lexical scoping and name resolution of this
   document;
-* implement `let`, `fn`, `for`, `repeat`, `when`, the loop object and the loop
+* implement `let`, `fn`, `for`, `repeat`, `if`, the loop object and the loop
   modifiers;
 * evaluate rules in declaration order and splice their derivations as authored
   content;
