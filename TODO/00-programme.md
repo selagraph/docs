@@ -19,8 +19,9 @@ reference and guide apparatus.
 | Extension 7: Security, provenance and trust | `sources/ext-security/document.adoc` | **drafted** |
 | Extension 8: Annotation profiles | `sources/ext-annotation/document.adoc` | **drafted** |
 | Extension 9: Domain models | `sources/ext-domains/document.adoc` | **drafted** |
-| References R1–R6 | `sources/r1`–`sources/r6` | drafted |
-| Guides G1–G4 | `sources/g1`–`sources/g4` | drafted |
+| Extension 10: Change, diff and review | `sources/ext-change/document.adoc` | **drafted** |
+| References R1–R8 | `sources/r1`–`sources/r8` | drafted |
+| Guides G1–G5 | `sources/g1`–`sources/g5` | drafted |
 
 The first edition-5 draft series (documents 001–024) is preserved in
 `archive/edition-5-drafts/`; the edition-4 sources are preserved in
@@ -60,6 +61,16 @@ subsections:
   a configuration of the current context (`nesting:`), inherited and
   overridable.
 - **Self.** `this` and `self` are the current-node axis.
+- **SOTA pass (edition 5).** Executable specification (R8) with a formal
+  grammar and error recovery (R7); static checking, incremental and streaming
+  evaluation, canonical graph serialization and machine-readable model
+  descriptions (Core II); model registry and lockfile (Extension 1); schema-
+  validated JSON/YAML/XML data and round-trip loss reports (Extension 2);
+  accessible projections (Extension 3); message formatting (Extension 6);
+  Engyon/enprot security — key declarations, group keys, threshold, timed
+  declassification, deterministic encryption, content-addressed storage and
+  conflicts (Extension 7); semantic diff, merge and review (Extension 10); the
+  toolchain (G5).
 - **One concern per document.** The Core covers the language and its evaluation
   in full; each extension point has its own document.
 - **Conformance.** Each document states its conformance requirements as SHALL

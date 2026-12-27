@@ -29,8 +29,9 @@ Core I, *The language*; and Core II, *Models and evaluation*. The *Extension*
 documents specify the points at which the language is extended: model import
 and vocabulary (Extension 1), surfaces and data (2), projections and output
 (3), templates and views (4), rules, derivation and validation (5), types and
-values (6), security, provenance and trust (7), annotation profiles (8), and
-domain models (9). The references R1–R6 and the guides G1–G4 stand beside them.
+values (6), security, provenance and trust (7), annotation profiles (8), domain
+models (9), and change, diff and review (10). The references R1–R8 and the
+guides G1–G5 stand beside them.
 
 * `TODO/00-programme.md` — the programme and the status of the documents
 
@@ -72,12 +73,15 @@ references and the guides, one directory per document.
 
 `sources/ext-domains/document.adoc`::: Selagraph Extension 9: Domain models
 
-`sources/r1`–`sources/r6`::: the references R1–R6: syntax reference card,
-Rosetta, diagnostics catalogue, projection matrix, model library catalogue,
-glossary
+`sources/ext-change/document.adoc`::: Selagraph Extension 10: Change, diff and review
 
-`sources/g1`–`sources/g4`::: the guides G1–G4: coming from AsciiDoc, Markdown
-and RST; a document in ten minutes; authoring a model in LML; sample corpus
+`sources/r1`–`sources/r8`::: the references R1–R8: syntax reference card,
+Rosetta, diagnostics catalogue, projection matrix, model library catalogue,
+glossary, grammar reference, conformance suite
+
+`sources/g1`–`sources/g5`::: the guides G1–G5: coming from AsciiDoc, Markdown
+and RST; a document in ten minutes; authoring a model in LML; sample corpus;
+the toolchain
 
 `samples/`::: the sample corpus, with `rice.sel` as the reference document
 

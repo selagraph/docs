@@ -756,6 +756,50 @@ remains available.
 2. A conforming output directive MAY override the default projection for the
    nodes it names.
 
+=== Accessible projections
+
+==== Purpose
+
+A projection to an accessible target preserves the structure and the meaning of
+the graph: a document projects to tagged PDF/UA and to semantic HTML with the
+roles of the graph, and a required alternative text is a constraint of the
+content model.
+
+==== Syntax
+
+.A figure with alternative text
+[example]
+====
+[source,text]
+----
+~~ Scope
+type: iso-standard.section.scope
+
+{
+type: figure
+id: fig-1
+alt: "Moisture loss in hulling" <1>
+
+! grain.png
+}
+----
+<1> The alternative text of the figure
+====
+
+==== Notes
+
+A class may require `alt` for a media node: the content model constraint
+(Extension 1) makes the text a required slot. An accessible projection maps
+the roles of the graph to the semantics of the target: headings to headings,
+lists to lists, tables to tables with header cells and a caption.
+
+==== Implementation notes
+
+1. A conforming accessible projection SHALL emit the structure of the graph as
+   the structure of the target.
+2. A conforming processor SHALL report a media node without its required
+   alternative text as a diagnostic.
+
 == A worked example
 
 === A model with two projections

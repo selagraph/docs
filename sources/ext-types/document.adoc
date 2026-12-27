@@ -803,6 +803,49 @@ An unresolved value is never replaced by nil, an empty string or an empty list.
    text.
 2. A conforming processor SHALL report an unresolved value as a diagnostic.
 
+=== Message formatting
+
+==== Purpose
+
+A localized value may be a *message*: a value that varies with the locale and
+with a count or a selection. `plural` selects a variant by a number; `select`
+selects a variant by a key.
+
+==== Syntax
+
+.A message with a plural
+[example]
+====
+[source,text]
+----
+title: {
+  en: message(plural(1) { one: "1 clause", other: "{n} clauses" }) <1>
+  fr: message(plural(1) { one: "1 article", other: "{n} articles" })
+}
+----
+<1> The variant is chosen in the locale of the node
+====
+
+.A message with a select
+[example]
+====
+[source,text]
+----
+obligation: message(select(obligation) { normative: "shall", recommended: "should" })
+----
+====
+
+==== Notes
+
+The categories of `plural` are those of the locale (zero, one, two, few, many,
+other); `other` is required. A message nests: a variant may itself be a message.
+
+==== Implementation notes
+
+1. A conforming processor SHALL select the variant by the locale of the node and
+   the selector value.
+2. A conforming processor SHALL report a message without `other` as a diagnostic.
+
 == A worked example
 
 === A document of quantities, dates and a formula

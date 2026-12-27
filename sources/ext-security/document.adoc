@@ -811,6 +811,223 @@ verify-chain(anchor-3) <1>
 2. A conforming processor SHALL NOT read a key from a file, a device or the
    network.
 
+== Group keys and key declarations
+
+=== Key declarations and group keys
+
+==== Purpose
+
+A key is a named configuration that states how a key is obtained and used; a
+group key is a shared confidentiality group. The document declares the keys and
+certificates it uses before it uses them — the key and certificate
+declarations of the Engyon protected text.
+
+==== Syntax
+
+.Key declarations
+[example]
+====
+[source,text]
+----
+security.key {
+  name: deputies <1>
+  method: passphrase <2>
+  kdf: argon2id
+}
+
+security.cert {
+  name: alice
+  sha3-256: "7725ad485a8ebde9…"
+}
+----
+<1> A group name the classification scope names
+<2> A passphrase, a key file, a hardware module or an identity provider
+====
+
+.Key methods
+[example]
+====
+[source,text]
+----
+method: passphrase
+method: key-file
+method: hardware          # smartcard or hardware security module
+method: identity-provider # an online key server or an identity provider
+----
+====
+
+==== Notes
+
+A key is a declaration, not a secret: it states how the key is obtained; the
+material is an input option (Core II), never a file or a network read during
+evaluation. A key is forgotten by `unkey`. A key must be declared before it is
+used.
+
+==== Implementation notes
+
+1. A conforming processor SHALL read a key declaration and SHALL report a use
+   of an undeclared key as a diagnostic.
+2. A conforming processor SHALL NOT read key material from a file, a device or
+   the network during evaluation.
+
+=== Threshold and timed declassification
+
+==== Purpose
+
+A group key may require k of n members to decrypt or to sign (a threshold),
+and content may be declassified at a declared time by a trusted party.
+
+==== Syntax
+
+.A threshold
+[example]
+====
+[source,text]
+----
+security.threshold {
+  group: deputies
+  k: 2
+  n: 3
+}
+----
+====
+
+.A timed declassification
+[example]
+====
+[source,text]
+----
+security.declassify-at {
+  time: 2030-01-01
+  notary: "notary@example.org"
+}
+----
+====
+
+==== Notes
+
+A threshold signature or decryption is valid when k of n members contribute. A
+timed declassification takes effect at the declared instant; before it the
+content is protected, after it the content is a public view.
+
+==== Implementation notes
+
+1. A conforming processor SHALL read a threshold and a timed declassification.
+2. A conforming processor SHALL apply a declassification only at or after the
+   declared time.
+
+== Deterministic encryption and content addresses
+
+=== Deterministic encryption
+
+==== Purpose
+
+Deterministic authenticated encryption produces the same ciphertext for the same
+plaintext and key, so that an encrypted graph can be compared, diffed and
+hashed.
+
+==== Syntax
+
+[example]
+====
+[source,text]
+----
+security.protected {
+  algorithm: aes-256-siv <1>
+  deterministic: true
+}
+----
+<1> A synthetic-IV mode of operation
+====
+
+==== Notes
+
+Only a synthetic-IV algorithm may be declared deterministic. A deterministic
+encryption of the same plaintext under the same key yields byte-identical
+ciphertext; the canonical serialization (Core II) is its input.
+
+==== Implementation notes
+
+1. A conforming processor SHALL reject a deterministic protection with an
+   algorithm that is not synthetic-IV.
+2. A conforming processor SHALL produce identical ciphertext for identical
+   inputs under deterministic encryption.
+
+=== Content-addressed storage and muted content
+
+==== Purpose
+
+A protected or muted node may be held in content-addressed storage: its address
+is the hash of its content, and the node carries the address rather than the
+content.
+
+==== Syntax
+
+.Muted content by address
+[example]
+====
+[source,text]
+----
+security.stored {
+  algorithm: sha3-256
+  address: "9f2c…"
+  muted: true <1>
+}
+----
+<1> The content is fetched by address on demand
+====
+
+==== Notes
+
+A content address is unambiguous: the hash alone specifies the content. A
+transparency log records an anchor (a chain anchor) and may serve the content
+by address.
+
+==== Implementation notes
+
+1. A conforming processor SHALL resolve a content address only through a
+   declared store.
+2. A conforming processor SHALL verify the content against its address before
+   use.
+
+== Conflict resolution in a protected document
+
+=== Conflicts
+
+==== Purpose
+
+Two edits to the same protected node produce a conflict that holds both sides
+and is resolved by a declared policy.
+
+==== Syntax
+
+[example]
+====
+[source,text]
+----
+{
+type: conflict
+id: conflict-1
+target: #clause-7
+ours: { … }
+theirs: { … }
+resolution: manual <1>
+}
+----
+<1> manual, ours or theirs
+====
+
+==== Notes
+
+A conflict is a node of the graph; resolving it records the resolution and
+keeps the conflict. A protected document merges its plaintext graph (Extension
+10, *Change, diff and review*).
+
+==== Implementation notes
+
+1. A conforming processor SHALL record a conflict with both sides.
+2. A conforming processor SHALL NOT resolve a conflict without a stated policy.
+
 == A worked example
 
 === A protected document

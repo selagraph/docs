@@ -1021,6 +1021,114 @@ An identity that does not resolve is preserved and reported.
 2. A conforming processor SHALL preserve and report an identity that does not
    resolve.
 
+== Data with a schema
+
+=== A data block with a schema
+
+==== Purpose
+
+A data block may name a schema — JSON Schema, XML Schema (XSD), RELAX NG or a
+LutaML model — and its content is validated against it. The schema is imported
+as a model, so a JSON, YAML or XML data block fills typed instances.
+
+==== Syntax
+
+.A JSON data block with a schema
+[example]
+====
+[source,text]
+----
+{
+type: rice.sample
+format: json
+schema: "schemas/sample.xsd" <1>
+
+{ "mass": "2.5 µg", "moisture": "15 %" }
+}
+----
+<1> A schema of the data: JSON Schema, XSD, RELAX NG or a LutaML model
+====
+
+.An XML data block
+[example]
+====
+[source,text]
+----
+{
+type: rice.sample
+format: xml
+schema: "schemas/sample.xsd"
+
+<sample><mass>2.5 µg</mass><moisture>15 %</moisture></sample>
+}
+----
+====
+
+.An invalid value
+[example]
+====
+A value that violates the schema is a diagnostic naming the slot and the
+constraint.
+
+[source,text]
+----
+{
+type: rice.sample
+format: json
+schema: "schemas/sample.xsd"
+
+{ "mass": "2.5 µg", "moisture": 15 } <1>
+}
+----
+<1> A diagnostic: the schema requires a string with a unit
+====
+
+==== Notes
+
+The schema is imported to a model (Extension 1): a class per type, a slot per
+element or property, a constraint per restriction. A data block whose schema
+the document does not declare uses the class named by its `type`.
+
+==== Implementation notes
+
+1. A conforming processor SHALL import the named schema as a model and SHALL
+   validate the data of the block against it.
+2. A conforming processor SHALL report a value that violates the schema as a
+   diagnostic naming the slot and the constraint.
+
+== Round-trip classes and loss reports
+
+=== Round-trip classes
+
+==== Purpose
+
+A surface round-trips a class of constructs when parse, render and parse again
+produce the same graph. This document names three classes.
+
+==== Syntax
+
+.The classes
+[example]
+====
+[source,text]
+----
+lossless     parse(render(graph)) equals graph, with no loss report
+lossy        parse(render(graph)) equals graph after a declared loss report
+normalized   parse(render(graph)) equals graph after normalization
+----
+====
+
+==== Notes
+
+A surface declares the class it holds for each construct it reads. The round
+trip (Core II, *Round trip*) produces a *loss report* naming every difference
+between the graph before and the graph after.
+
+==== Implementation notes
+
+1. A conforming surface SHALL declare its round-trip class.
+2. A conforming surface SHALL produce a loss report for every difference.
+
 == A worked example
 
 === A document with a surface and a data block
