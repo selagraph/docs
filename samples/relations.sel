@@ -1,7 +1,4 @@
-#!/usr/bin/env selagraph
-
 `preamble
-mode: markup
 use relaton
 use glossarist
 

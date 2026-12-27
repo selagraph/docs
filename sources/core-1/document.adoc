@@ -1,0 +1,4770 @@
+= Selagraph Core I: The language
+:docnumber: Core I
+:edition: 1
+:revdate: 2026-12-27
+:copyright-year: 2026
+:language: en
+:title-main-en: Selagraph Core I — The language
+:doctype: standard
+:status: working-draft
+:mn-document-class: ribose
+:mn-output-extensions: xml,html,pdf,rxl
+:local-cache-only:
+
+.Foreword
+This document is the first volume of the Selagraph Core. It specifies the
+textual layer of Selagraph: the model-text-graph that a document reads into,
+the lexical model, the form of a document, declarations and values, typed and
+inline constructs, references, inclusion and the expression language. Each
+construct is specified with its purpose, its syntax, several worked examples,
+its notes and implementation requirements. The extension points by which the
+language is extended are specified in the Selagraph Extension documents.
+
+== Introduction
+
+Selagraph is a model-authoring language for textual documents. A Selagraph
+document is not text with markup: it is a typed graph of model nodes and
+text, the *model-text-graph*. The native syntax is the surface that reads
+into that graph and writes from it.
+
+This document specifies the language from its first line to its expression
+language. It is written to be read in order and to be returned to as a
+reference: every construct is presented by the same sequence of subsections —
+Purpose, Syntax, Notes and Implementation notes.
+
+=== Purpose and scope
+
+This specification:
+
+* defines the model-text-graph: nodes, slots, edges and text;
+* specifies the lexical model: lines, names, comments, escapes;
+* specifies the form of a document: the preamble, the title, headings and
+  blocks;
+* specifies brace blocks and the text blocks: paragraphs, lists, code fences
+  and tables;
+* specifies declarations, values and literals;
+* specifies typed constructs and type values;
+* specifies inline constructs, the shared shorthand and interpolation;
+* specifies anchors, references, links and include;
+* specifies the expression language: operators, paths, predicates, filters,
+  pipelines, calls and lambdas;
+* establishes the conformance requirements of a conforming reader.
+
+This specification does not define the model layer in full, the evaluation of
+a document, the validation diagnostics or the projections. Those are defined
+in Selagraph Core II and in the Selagraph Extension documents named in
+<<extension-points>>.
+
+=== Conformance
+
+A conforming Selagraph reader SHALL:
+
+* parse every construct specified in this document;
+* resolve a type value against the loaded vocabulary, and SHALL NOT recognise
+  a type value by a keyword of the parser;
+* preserve a construct whose type value, expression or reference does not
+  resolve, and report it as a diagnostic;
+* read a shorthand, an inline construct and a typed construct by the
+  vocabulary and the declaration list that carry their type;
+* resolve the brace position of a construct according to <<brace-position>>.
+
+A conforming Selagraph writer SHALL write a document back in the spelling it
+was written in, except where a normalization of Selagraph Core II states
+otherwise.
+
+=== How to read this document
+
+Each construct is presented in four subsections:
+
+Purpose:: states what the construct is and where it may stand.
+Syntax:: gives the form of the construct and several examples. An example is a
+captioned `[example]` block; the lines of its listing that carry a callout
+`<1>` are explained below the listing.
+Notes:: states the nuances of the construct: ambiguity, disambiguation,
+escaping, ordering, defaults and interactions with neighbouring constructs.
+Implementation notes:: states the requirements on a conforming reader, one
+requirement per numbered line.
+
+[[extension-points]]
+=== The extension points of the language
+
+Selagraph is closed to change in its grammar and open to extension through
+models. The extension points are:
+
+* *vocabulary* — models, classes, slots and the document profile (Selagraph
+  Extension 1);
+* *surfaces* — the text forms that read and write the graph (Selagraph
+  Extension 2);
+* *projections* — the outputs a model projects to (Selagraph Extension 3);
+* *templates and views* — typed model constructors and default projections
+  (Selagraph Extension 4);
+* *rules, derivation and validation* — derived content and asserted
+  properties (Selagraph Extension 5);
+* *types and values* — value kinds, units, eras and formulas (Selagraph
+  Extension 6);
+* *security* — classification and signed provenance (Selagraph Extension 7);
+* *annotation* — the base annotation model and CHAM profiles (Selagraph
+  Extension 8);
+* *domain models* — the document, knowledge, quantitative, visual and
+  governance semantics (Selagraph Extension 9).
+
+No extension changes the grammar. Adding a semantic type is writing a model,
+not editing a parser.
+
+[bibliography]
+== Normative references
+
+* [[[nr-core-2,Core II]]] Selagraph Core II, Models and evaluation
+* [[[nr-ext-1,Extension 1]]] Selagraph Extension 1, Model import and vocabulary
+* [[[nr-ext-2,Extension 2]]] Selagraph Extension 2, Surfaces and data
+* [[[nr-ext-3,Extension 3]]] Selagraph Extension 3, Projections and output
+* [[[nr-ext-4,Extension 4]]] Selagraph Extension 4, Templates and views
+* [[[nr-ext-5,Extension 5]]] Selagraph Extension 5, Rules, derivation and validation
+* [[[nr-ext-6,Extension 6]]] Selagraph Extension 6, Types and values
+* [[[nr-ext-7,Extension 7]]] Selagraph Extension 7, Security, provenance and trust
+* [[[nr-ext-8,Extension 8]]] Selagraph Extension 8, Annotation profiles
+* [[[nr-ext-9,Extension 9]]] Selagraph Extension 9, Domain models
+* [[[nr-r1,R1]]] Selagraph R1, Syntax reference card
+* [[[nr-r3,R3]]] Selagraph R3, Diagnostics catalogue
+
+== Terms and definitions
+
+=== model-text-graph
+
+The typed graph of a document: model nodes that carry text, joined by
+containment, slot, reference and relation edges.
+
+=== node
+
+One construct of the graph: a typed model instance, or a text run.
+
+=== slot
+
+A named place of a model class, occupied by a value or a child node.
+
+=== type value
+
+A dotted name, drawn from a model vocabulary, that names the model class of a
+node.
+
+=== vocabulary
+
+The set of types, slots, functions, regions and declarations that a set of
+models makes available to a document.
+
+=== surface
+
+A text form with a parse and a render operation, bound to a type.
+
+=== projection
+
+A pure function from an instance, a target and options to an output
+representation.
+
+=== declaration
+
+A `key: value` line that assigns a value to a key.
+
+=== declaration head
+
+The run of declarations at the top of a block body, or after a heading.
+
+=== brace block
+
+A block delimited by `{` on its own line and the matching `}`.
+
+=== inline construct
+
+A brace-delimited inline construct of the form `{ declarations | content }`.
+
+=== shorthand
+
+A declared spelling, bound to a type, that expands to an inline construct.
+
+=== anchor
+
+A node's identifier, carried by an `id` declaration or an anchor line.
+
+=== expression
+
+A computation over the model-text-graph that produces a value.
+
+=== predicate
+
+A boolean expression inside brackets that selects path nodes.
+
+=== filter
+
+A named operation applied after a bar to a value.
+
+=== diagnostic
+
+A report of a violation: a code, a path, a slot, a value, a constraint, a
+message and a suggestion.
+
+== The model-text-graph
+
+=== The node
+
+==== Purpose
+
+A node is a construct of the graph. Every node has a structural role — a
+section, a block, an inline, a list, a list item, a table, a row, a cell, a
+value — and optionally a type value that names the model class it
+instantiates. The graph has no other object behind it: the node is the
+document.
+
+==== Syntax
+
+.A plain paragraph
+[example]
+====
+A paragraph of text is a block node whose content is a text run.
+
+[source,text]
+----
+Rice is the seed of the grass species Oryza sativa.
+----
+====
+
+.A typed block
+[example]
+====
+A block may carry a type value. The type value is a dotted name whose first
+segment names the module that declares the type.
+
+[source,text]
+----
+{
+type: requirement <1>
+obligation: normative
+
+The mass fraction of moisture shall not exceed 15 %.
+}
+----
+<1> The type value names the class `requirement` of the loaded vocabulary
+====
+
+.A typed section
+[example]
+====
+A section node is typed by a declaration in its declaration head.
+
+[source,text]
+----
+~~ Scope
+type: iso-standard.section.scope
+
+This document specifies minimum requirements for rice.
+----
+====
+
+==== Notes
+
+A node is defined by its role and, optionally, its type value. The type value
+is not a keyword: the reader resolves it against the vocabulary the document
+imports.
+
+A node may be a text run. A text run is a node so that a paragraph containing
+a footnote, a reference and an emphasised word is a sequence of nodes and can
+be queried by path.
+
+==== Implementation notes
+
+1. A conforming reader SHALL represent every construct of the document as a
+   node of the graph.
+2. A conforming reader SHALL assign every node its structural role.
+3. A conforming reader SHALL NOT require a node to carry a type value.
+
+=== The slot
+
+==== Purpose
+
+A slot is a named place of a model class. A scalar slot holds a value; a
+class-valued slot holds one or more child nodes. The declarations of a node's
+declaration head fill its slots.
+
+==== Syntax
+
+.Two scalar slots
+[example]
+====
+The `requirement` class declares the slots `obligation` and `id`; their values
+are written as declarations.
+
+[source,text]
+----
+{
+type: requirement
+obligation: normative <1>
+id: req-moisture <2>
+
+The mass fraction of moisture shall not exceed 15 %.
+}
+----
+<1> The slot `obligation` holds the value `normative`
+<2> The slot `id` holds the identifier of the node
+====
+
+.A class-valued slot as a component
+[example]
+====
+A class-valued slot is filled by a typed construct nested in the node.
+
+[source,text]
+----
+{
+type: requirement
+obligation: normative
+
+The mass fraction of moisture shall not exceed 15 %.
+
+{
+type: requirement.verification <1>
+
+Determine the mass fraction of moisture in accordance with ISO 712.
+}
+}
+----
+<1> The component fills the class-valued slot `verification`
+====
+
+.An untyped node
+[example]
+====
+A node that is not typed has no named slots; its content is its whole
+description.
+
+[source,text]
+----
+{
+type: note
+
+The sample is drawn from the consignment.
+}
+----
+====
+
+==== Notes
+
+A slot that is not declared by the node's class is a diagnostic. A slot that
+the class declares and the node does not fill takes the default of the class
+at materialization; a default is never written back into the document.
+
+See Selagraph Core II for the model layer, and Selagraph Extension 1 for the
+document profile in which a class declares its slots.
+
+==== Implementation notes
+
+1. A conforming reader SHALL fill the slots of a typed node from its
+   declaration head.
+2. A conforming reader SHALL preserve a slot name that resolves to no slot of
+   the node's class and SHALL report it as a diagnostic.
+3. A conforming reader SHALL NOT write a default value into the node.
+
+=== The edges
+
+==== Purpose
+
+The graph has four kinds of edge: containment, slot, reference and relation.
+An edge is a property of the graph, not a syntax of the document.
+
+==== Syntax
+
+.Containment
+[example]
+====
+A section contains the blocks that follow it until the next section of the
+same or a lesser depth.
+
+[source,text]
+----
+~~ Scope
+type: iso-standard.section.scope
+
+The scope paragraph.
+
+~~~ Test methods
+type: iso-standard.section.clause
+
+The test methods paragraph.
+----
+====
+
+.Reference
+[example]
+====
+A reference points to the node that carries the matching identifier.
+
+[source,text]
+----
+~~ Scope
+type: iso-standard.section.scope
+id: clause-1
+
+See { xref(#clause-1) }.
+----
+====
+
+.Relation
+[example]
+====
+A model declares a relation between two classes; the value of the relation is
+a reference to the related node.
+
+[source,text]
+----
+{
+type: glossarist.concept
+id: paddy
+designation { text: paddy, lang: en, status: preferred }
+related { type: broader, concept: #rice }
+}
+----
+====
+
+==== Notes
+
+Containment is decided by structure, not by indentation: the reader looks at
+the braces and the tilde depths, not at the spaces before a line.
+
+A relation edge is declared by a model. The model declares its name and its
+type; the document supplies the reference.
+
+==== Implementation notes
+
+1. A conforming reader SHALL build the containment tree from the block
+   structure.
+2. A conforming reader SHALL resolve every reference to the node carrying the
+   identifier, and SHALL report a reference that resolves to no node.
+3. A conforming reader SHALL record every model-declared relation as an edge.
+
+=== Text as nodes
+
+==== Purpose
+
+Text is the content of nodes, not a string attached to a node. The content of
+a paragraph is a sequence of text runs, references, typed inline spans and
+formulas; each is a node of its own.
+
+==== Syntax
+
+.An inline sequence
+[example]
+====
+A paragraph with a bold word, a footnote and a reference is a sequence of
+inline nodes.
+
+[source,text]
+----
+The mass fraction of *moisture*{ type: footnote | determined as in ISO 712 }
+is measured; see { xref(#clause-1) }.
+----
+====
+
+.Typed inline spans
+[example]
+====
+An inline construct is a node with a type value.
+
+[source,text]
+----
+{ type: ruby, annotation: とうきょう, lang: ja, script: Hira | 東京 }
+----
+====
+
+.A formula
+[example]
+====
+A formula is a node; its content is the formula model instance.
+
+[source,text]
+----
+{ type: math.formula, surface: asciimath | t_90 }
+----
+====
+
+==== Notes
+
+Because a text run is a node, a projection can style an inline span without
+re-parsing the paragraph, and an expression can query a span by its type.
+
+The text of a node is inline content. The inline layer is specified in
+<<inline-constructs>>.
+
+==== Implementation notes
+
+1. A conforming reader SHALL represent the content of a node as a sequence of
+   nodes.
+2. A conforming reader SHALL NOT flatten inline constructs to strings.
+3. A conforming reader SHALL preserve the order of the inline nodes.
+
+== Lexical model
+
+=== Lines and whitespace
+
+==== Purpose
+
+A document is a sequence of lines. Whitespace is U+0020 and U+0009;
+indentation is the whitespace before the first non-whitespace character of a
+line.
+
+==== Syntax
+
+.A document of lines
+[example]
+====
+A line ends at a line feed or at a carriage return followed by a line feed. A
+line that contains only whitespace is a blank line.
+
+[source,text]
+----
+~~ Scope
+type: iso-standard.section.scope
+
+This is one paragraph.
+
+This is a second paragraph.
+----
+====
+
+.Significant indentation
+[example]
+====
+Indentation is significant where a group is opened and in code and pseudocode
+content.
+
+[source,text]
+----
+title {
+  lang {
+    en { Foreword }
+    fr { Avant-propos }
+  }
+}
+----
+====
+
+==== Notes
+
+A blank line ends a paragraph and ends a declaration head.
+
+Inside a quoted string or a text value a line ending does not end the line
+for the construct that holds it.
+
+Trailing whitespace is never meaningful. A hard line break is written with the
+escape of this volume.
+
+==== Implementation notes
+
+1. A conforming reader SHALL end a line at U+000A or U+000D U+000A and SHALL
+   report a lone U+000D as a diagnostic.
+2. A conforming reader SHALL treat a line containing only whitespace as a
+   blank line.
+3. A conforming reader SHALL preserve the indentation of code and pseudocode
+   content byte for byte.
+
+=== Names
+
+==== Purpose
+
+A name is the key of a declaration, a segment of a type value, or the name of
+a slot. A dotted name is a sequence of name segments separated by a dot.
+
+==== Syntax
+
+.Name segments
+[example]
+====
+A name segment is one or more letters, digits, an underscore or a hyphen.
+
+[source,text]
+----
+scope
+docnumber
+lang.en <1>
+iso-standard.section.clause <2>
+my-term_2
+----
+<1> A dotted name of two segments, `lang` and `en`
+<2> A dotted name of four segments
+====
+
+.Mixed separators
+[example]
+====
+The hyphen and the underscore are part of a segment, not separators.
+
+[source,text]
+----
+iso-standard <1>
+my_term_2 <2>
+----
+<1> One segment: `iso-standard`
+<2> One segment: `my_term_2`
+====
+
+==== Notes
+
+Names are case-sensitive: `Scope` and `scope` are different names.
+
+A name segment names a type value or a slot only where it begins with a letter
+or an underscore; a segment that begins with a digit in those positions is a
+diagnostic.
+
+==== Implementation notes
+
+1. A conforming reader SHALL read a name segment as one or more of a Latin
+   letter, a digit, `_` and `-`.
+2. A conforming reader SHALL split a dotted name at its dots only.
+3. A conforming reader SHALL treat names as case-sensitive.
+
+=== Comments
+
+==== Purpose
+
+A comment is text for a person reading the source. It is not a node of the
+graph and adds no content.
+
+==== Syntax
+
+.A whole-line comment
+[example]
+====
+A comment is a line whose first non-whitespace characters are two slashes.
+
+[source,text]
+----
+// The limit is stated once, in the following requirement.
+{
+type: requirement
+obligation: normative
+
+The mass fraction of moisture shall not exceed 15 %.
+}
+----
+====
+
+.A comment inside content
+[example]
+====
+Two slashes that are not the first characters of a line are content.
+
+[source,text]
+----
+The path is // not a comment here.
+----
+====
+
+==== Notes
+
+A comment is dropped from the graph. A writer reproduces a comment where it
+preserves comments; the formatter preserves comments.
+
+==== Implementation notes
+
+1. A conforming reader SHALL treat a line whose first non-whitespace
+   characters are `//` as a comment.
+2. A conforming reader SHALL NOT create a node for a comment.
+3. A conforming reader SHALL treat `//` inside quoted text or content as
+   literal text.
+
+=== Escapes
+
+==== Purpose
+
+An escape makes the following character literal, so that a character with a
+syntactic meaning can be written as text.
+
+==== Syntax
+
+.The escapes
+[example]
+====
+A backslash escapes the next character.
+
+[source,text]
+----
+A literal brace is written \{ and \}. <1>
+A literal pipe in a table cell is written \|. <2>
+A literal asterisk is written \*not a list\*. <3>
+----
+<1> The braces do not open a block or an inline construct
+<2> The pipe does not split a cell
+<3> The asterisk does not open a list or a strong span
+====
+
+.The escape set
+[example]
+====
+The escapes recognised wherever the unescaped character has a meaning.
+
+[cols="1,3",options="header"]
+|===
+| Escape | Makes literal
+
+| `\{`, `\}` | a brace
+| `\\` | a backslash
+| `\*` | an asterisk
+| `\_` | an underscore
+| `` \` `` | a backtick
+| `\#` | a hash
+| `\~` | a tilde
+| `\|` | a bar
+| `\[` | a bracket
+| `\<` | an angle bracket
+|===
+====
+
+.A backslash in text
+[example]
+====
+A backslash before a character that has no syntactic meaning is itself text
+and is reported in strict checking.
+
+[source,text]
+----
+C:\\documents\\rice <1>
+\a <2>
+----
+<1> A literal backslash is written twice
+<2> A diagnostic in strict checking
+====
+
+==== Notes
+
+In a code fence the escapes are not processed: everything in the fence is
+verbatim.
+
+An escape applies to the character immediately following it: `\\` is one
+literal backslash, `\{` one literal brace, and `\\\{` a literal backslash
+followed by a literal brace.
+
+==== Implementation notes
+
+1. A conforming reader SHALL consume the character following a backslash as
+   literal text.
+2. A conforming reader SHALL NOT process escapes inside a code fence.
+3. A conforming reader SHALL report a backslash before a non-special character
+   as a diagnostic in strict checking.
+
+== Document form
+
+=== The preamble line
+
+==== Purpose
+
+The preamble states how the document is read and what vocabulary it imports. It
+is introduced by a backtick and the word `preamble`.
+
+==== Syntax
+
+.A preamble
+[example]
+====
+The preamble line is followed by declarations and imports.
+
+[source,text]
+----
+`preamble
+use iso-standard
+use stem
+----
+====
+
+.Minimal preamble
+[example]
+====
+A document that imports one model has a one-line preamble.
+
+[source,text]
+----
+`preamble
+use iso-standard
+----
+====
+
+.Preamble with configuration
+[example]
+====
+Module configuration, metadata and document settings follow the imports.
+
+[source,text]
+----
+`preamble
+use iso-standard
+
+iso-standard {
+  section.refsig: Clause
+}
+
+meta {
+  language: en
+  revdate: 2026-12-27
+}
+----
+====
+
+==== Notes
+
+The preamble ends at the first line that is not a preamble declaration, a group
+of declarations, or a blank line.
+
+A preamble after the document title is a diagnostic. A document without a
+preamble has no vocabulary of its own.
+
+==== Implementation notes
+
+1. A conforming reader SHALL read the preamble only from a line whose only
+   non-whitespace content is the word `preamble` preceded by a backtick.
+2. A conforming reader SHALL read the preamble before the document title.
+3. A conforming reader SHALL report a preamble that appears after the title as
+   a diagnostic.
+
+=== The document title
+
+==== Purpose
+
+The document title is the title of the root document node. It is not a
+section: it does not open a numbered clause.
+
+==== Syntax
+
+.A titled document
+[example]
+====
+A line beginning with an equals sign and a space is the title.
+
+[source,text]
+----
+= Cereals and pulses — Rice <1>
+
+~~ Scope
+type: iso-standard.section.scope
+
+This document specifies minimum requirements for rice.
+----
+<1> The document title
+====
+
+.An untitled document
+[example]
+====
+A document may have no title.
+
+[source,text]
+----
+~~ Scope
+type: iso-standard.section.scope
+
+The scope of an untitled document.
+----
+====
+
+.A second title
+[example]
+====
+A document has one title.
+
+[source,text]
+----
+= Rice
+= A second title <1>
+----
+<1> A diagnostic: a document has one title
+====
+
+==== Notes
+
+`== Scope` is not a heading in Selagraph: a heading is written with tildes.
+A line beginning `==` is content.
+
+==== Implementation notes
+
+1. A conforming reader SHALL read the document title from a line beginning
+   with `=` and a space.
+2. A conforming reader SHALL report a second title as a diagnostic.
+3. A conforming reader SHALL NOT treat a line beginning `==` as a heading.
+
+=== The order of parts
+
+==== Purpose
+
+A document has, in order, an optional preamble, an optional title, and blocks.
+Each part is optional.
+
+==== Syntax
+
+.The parts in order
+[example]
+====
+The whole sequence in one document.
+
+[source,text]
+----
+`preamble <1>
+use iso-standard
+
+= Rice <2>
+
+~~ Scope <3>
+type: iso-standard.section.scope
+
+This document specifies minimum requirements for rice.
+----
+<1> Preamble
+<2> Title
+<3> Blocks
+====
+
+==== Notes
+
+The preamble and the title are optional; a document consisting of a single
+paragraph is a valid document.
+
+==== Implementation notes
+
+1. A conforming reader SHALL accept a document in which any of the optional
+   parts is absent.
+2. A conforming reader SHALL read the parts in the order preamble, title,
+   blocks.
+
+== The preamble
+
+=== Imports
+
+==== Purpose
+
+An import makes a module's vocabulary available to the document. A document
+types its nodes by values from the imported vocabulary.
+
+==== Syntax
+
+.Import by name
+[example]
+====
+The implementation knows the module by name.
+
+[source,text]
+----
+`preamble
+use iso-standard <1>
+use glossarist
+----
+<1> Imports the vocabulary of the `iso-standard` model
+====
+
+.Import by path
+[example]
+====
+The model is declared by the document at the path.
+
+[source,text]
+----
+`preamble
+use rice from "models/rice.selm" <1>
+use stem from "../models/stem.selm"
+----
+<1> The path is relative to the document
+====
+
+.A type from the imported vocabulary
+[example]
+====
+After the import, a type value whose first segment is the module name
+resolves.
+
+[source,text]
+----
+`preamble
+use iso-standard
+
+~~ Scope
+type: iso-standard.section.scope
+----
+====
+
+==== Notes
+
+The vocabulary of a document is the union of the imported models and the
+models they import, transitively.
+
+A missing module is a diagnostic. A type value whose first segment names no
+imported module is unresolved; the construct is preserved.
+
+==== Implementation notes
+
+1. A conforming reader SHALL resolve `use <name>` and `use <name> from
+   "<path>"` before evaluation.
+2. A conforming reader SHALL compose the document vocabulary transitively.
+3. A conforming reader SHALL report an import that cannot be resolved as a
+   diagnostic.
+
+=== Prefixes
+
+==== Purpose
+
+A prefix binds a short alias to a namespace or to a base IRI. CURIEs written
+with the alias resolve through the binding.
+
+==== Syntax
+
+.Bind a prefix to a namespace
+[example]
+====
+The base IRI is taken from the namespace declaration.
+
+[source,text]
+----
+`preamble
+prefixes {
+  std: iso-standard <1>
+}
+----
+<1> The namespace declared by the `iso-standard` model
+====
+
+.Bind a prefix to an IRI
+[example]
+====
+The alias is bound directly to the base IRI.
+
+[source,text]
+----
+`preamble
+prefixes {
+  skos: "http://www.w3.org/2004/02/skos/core#"
+  dcterms: "http://purl.org/dc/terms/"
+}
+----
+====
+
+.A conflict
+[example]
+====
+An alias bound twice is a diagnostic.
+
+[source,text]
+----
+prefixes {
+  std: iso-standard
+  std: "https://example.org/ns#"
+}
+----
+====
+
+==== Notes
+
+The prefixes are visible to CURIEs written in the document and to the
+generated JSON-LD context.
+
+==== Implementation notes
+
+1. A conforming reader SHALL resolve a CURIE through the prefix bindings of
+   the preamble.
+2. A conforming reader SHALL report a prefix bound twice as a diagnostic.
+3. A conforming reader SHALL report a CURIE whose prefix is unbound as a
+   diagnostic.
+
+=== Module configuration
+
+==== Purpose
+
+A module block sets the options a module declares for the document. The options
+change the projection of a module's types, not the types themselves.
+
+==== Syntax
+
+.A module block
+[example]
+====
+The block is named by the module; its keys are the options the module
+declares.
+
+[source,text]
+----
+iso-standard {
+  section.refsig: Clause <1>
+  table.caption: Table <2>
+}
+----
+<1> The label of a clause reference
+<2> The caption of a table
+====
+
+.Nested options
+[example]
+====
+An option may be a group.
+
+[source,text]
+----
+iso-standard {
+  contributor {
+    technical-committee: 34, Food products
+  }
+  appendix:
+    caption: Annex
+    refsig: Annex
+}
+----
+====
+
+.An unknown option
+[example]
+====
+An option the module does not declare is a diagnostic.
+
+[source,text]
+----
+iso-standard {
+  section.unknown: value <1>
+}
+----
+<1> The module declares no such option
+====
+
+==== Notes
+
+A key with no value asserts a boolean option.
+
+The configuration is read before evaluation and is available to every
+projection.
+
+==== Implementation notes
+
+1. A conforming reader SHALL read a module block whose name is a module name
+   in the preamble and apply its options.
+2. A conforming reader SHALL report an option that the module does not declare
+   as a diagnostic.
+3. A conforming reader SHALL NOT let a module option change the type model.
+
+=== Module metadata
+
+==== Purpose
+
+Module metadata is metadata in the metadata schema of a module. It is written
+in a block named `<module>.meta`.
+
+==== Syntax
+
+.Module metadata
+[example]
+====
+The metadata schema is declared by the module.
+
+[source,text]
+----
+iso-standard.meta {
+  identifier {
+    docnumber: 17301 <1>
+    edition: 2
+  }
+  copyright-year: 2016
+}
+----
+<1> A slot of the metadata schema of `iso-standard`
+====
+
+.A localized title
+[example]
+====
+A metadata slot may be localized.
+
+[source,text]
+----
+iso-standard.meta {
+  title {
+    lang.en {
+      main: Specifications and test methods
+      part: Rice
+    }
+    lang.fr {
+      main: Spécification et méthodes d'essai
+      part: Riz
+    }
+  }
+}
+----
+====
+
+==== Notes
+
+A metadata slot that the module's schema does not declare is a diagnostic.
+
+==== Implementation notes
+
+1. A conforming reader SHALL resolve `<module>.meta` against the metadata
+   schema the module declares.
+2. A conforming reader SHALL validate the declared metadata against that
+   schema.
+
+=== Document metadata
+
+==== Purpose
+
+Document metadata is local metadata that belongs to no module: the language,
+the script and the dates of the document.
+
+==== Syntax
+
+.Document metadata
+[example]
+====
+The block is written `meta { … }`.
+
+[source,text]
+----
+meta {
+  language: en <1>
+  script: latn
+  revdate: 2016-05-01
+}
+----
+<1> The language of the document is an ISO 639 code
+====
+
+.The one-line form
+[example]
+====
+A single declaration may stand on one line.
+
+[source,text]
+----
+meta { language: en }
+----
+====
+
+==== Notes
+
+The document metadata is validated against the document's own schema; the
+`language`, `script` and `revdate` are slots of that schema.
+
+==== Implementation notes
+
+1. A conforming reader SHALL read `meta { … }` as the document metadata.
+2. A conforming reader SHALL validate the document metadata against the
+   document schema.
+
+=== Document settings
+
+==== Purpose
+
+Document settings are the options a projection reads: whether there is a
+table of contents, the number of levels that are numbered, and the style of
+cross-references.
+
+==== Syntax
+
+.Settings block
+[example]
+====
+A key with no value asserts a boolean setting.
+
+[source,text]
+----
+document {
+  toc: <1>
+  sectnumlevels: 7 <2>
+  xrefstyle: short
+}
+----
+<1> There is a table of contents
+<2> Sections are numbered to seven levels
+====
+
+==== Notes
+
+An unknown setting is a diagnostic. Document settings are read by projections;
+they are not nodes of the content.
+
+==== Implementation notes
+
+1. A conforming reader SHALL read the settings of a `document { … }` block.
+2. A conforming reader SHALL report an unknown setting as a diagnostic.
+
+=== Inputs and limits
+
+==== Purpose
+
+A document may name the values it takes from its caller and the budgets the
+evaluator enforces.
+
+==== Syntax
+
+.Inputs and limits
+[example]
+====
+Inputs are the values the caller supplies; limits are the budgets of the
+evaluation.
+
+[source,text]
+----
+inputs {
+  revision: "2026"
+  reviewer: "alice"
+}
+
+limits {
+  steps: 100000 <1>
+  iterations: 10000
+  depth: 100
+  output: 100000
+}
+----
+<1> The evaluator stops and reports when the budget is exceeded
+====
+
+==== Notes
+
+The semantics of inputs and limits are specified in Selagraph Core II.
+
+==== Implementation notes
+
+1. A conforming reader SHALL read the `inputs` and `limits` blocks of the
+   preamble.
+2. A conforming evaluator SHALL enforce the declared limits.
+
+== Headings
+
+=== The tilde ladder
+
+==== Purpose
+
+A heading opens a section. Its depth is the number of tildes that introduce
+it, from two to six.
+
+==== Syntax
+
+.The five depths
+[example]
+====
+Each heading opens a section at its depth; a deeper heading opens a section
+inside the nearest open shallower section.
+
+[source,text]
+----
+~~ Scope <1>
+type: iso-standard.section.scope
+
+The scope.
+
+~~~ Physical characteristics <2>
+type: iso-standard.section.clause
+
+A depth-3 clause.
+
+~~~~ Moisture
+type: iso-standard.section.clause
+
+A depth-4 clause.
+
+~~~~~ Method
+type: iso-standard.section.clause
+
+A depth-5 clause.
+
+~~~~~~ Precision
+type: iso-standard.section.clause
+
+A depth-6 clause.
+----
+<1> A depth-2 section, the first level of the ladder
+<2> A depth-3 section nested in the scope
+====
+
+.A heading with inline content
+[example]
+====
+The title of a heading is inline content.
+
+[source,text]
+----
+~~ The *accuracy* of the _method_
+----
+====
+
+.A title with a footnote
+[example]
+====
+A footnote in a title is a title footnote.
+
+[source,text]
+----
+~~ Moisture content in rice{ type: footnote | as defined in ISO 712 }
+----
+====
+
+.A depth-2 heading with a typed body
+[example]
+====
+The declaration head follows the heading line directly.
+
+[source,text]
+----
+~~ Scope
+type: iso-standard.section.scope
+id: clause-1
+
+The body of the section begins after the blank line.
+----
+====
+
+==== Notes
+
+The depth decides nesting, not meaning. What a section *is* is stated by its
+type value, never by its depth.
+
+A depth-3 heading that follows no depth-2 section is a diagnostic. One tilde is
+not a heading, and seven or more tildes is a diagnostic.
+
+A heading with a type value is a *typed section*; the type value is a class of
+role `section` (Selagraph Extension 1).
+
+==== Implementation notes
+
+1. A conforming reader SHALL read a heading from two to six tildes, a space
+   and a title.
+2. A conforming reader SHALL capture the number of tildes as the depth of the
+   section.
+3. A conforming reader SHALL nest a section inside the nearest open section
+   of a lesser depth.
+4. A conforming reader SHALL report a heading whose depth has no parent
+   section, or whose depth is outside the ladder, as a diagnostic.
+
+=== The declaration head of a heading
+
+==== Purpose
+
+The declaration head of a heading fills the slots of the section's class. It
+immediately follows the heading line and ends at the first blank line or the
+first non-declaration line.
+
+==== Syntax
+
+.A declaration head
+[example]
+====
+The declarations in the head fill slots; `type` names the class.
+
+[source,text]
+----
+~~ Scope
+type: iso-standard.section.scope <1>
+id: clause-1 <2>
+obligation: normative
+----
+<1> The class of the section
+<2> The identifier of the section
+====
+
+.A body line ends the head
+[example]
+====
+A body line that follows the head directly ends the head.
+
+[source,text]
+----
+~~ Scope
+type: iso-standard.section.scope
+
+The body begins after a blank line.
+----
+====
+
+.A declaration in the body is content
+[example]
+====
+After the blank line, a declaration-looking line is text.
+
+[source,text]
+----
+~~ Scope
+type: iso-standard.section.scope
+
+The body is content. type: is not a declaration here.
+----
+====
+
+==== Notes
+
+A declaration head is the first run of `key: value` lines in a block body or
+after a heading. A blank line ends the head; what follows is content.
+
+Always separate the declaration head from the body with a blank line.
+
+==== Implementation notes
+
+1. A conforming reader SHALL read the declaration head of a heading from the
+   lines immediately following the heading line.
+2. A conforming reader SHALL end the declaration head at the first blank line
+   or the first line that is not a declaration.
+3. A conforming reader SHALL report a slot name in the head that resolves to
+   no slot of the section's class as a diagnostic.
+
+=== Title delegation to a region
+
+==== Purpose
+
+A class may delegate its title to a *region*: a localized title the model
+supplies. A heading whose section delegates its title is written with the
+region's type value as its title.
+
+==== Syntax
+
+.A delegated title
+[example]
+====
+The heading has no literal title; the title comes from the region.
+
+[source,text]
+----
+~~ { iso-standard.foreword } <1>
+----
+<1> The region supplies the title in the language of the document
+====
+
+.A literal override
+[example]
+====
+A literal title overrides the region and is recorded as authored.
+
+[source,text]
+----
+~~ Avant-propos <1>
+type: iso-standard.section.foreword
+----
+<1> A title override in one language does not change another
+====
+
+.A heading with a type and a delegated title
+[example]
+====
+The type value may be declared alongside a regional title.
+
+[source,text]
+----
+~~ { iso-standard.foreword }
+type: iso-standard.section.foreword
+----
+====
+
+==== Notes
+
+The region is resolved in the language of the document; a region with no title
+in that language falls back through the fallback chain (Selagraph Extension 6).
+
+A region that does not resolve is reported and preserved.
+
+==== Implementation notes
+
+1. A conforming reader SHALL resolve a heading whose title is a region
+   interpolation to the title of that region in the language of the document.
+2. A conforming reader SHALL record a literal title as an override.
+3. A conforming reader SHALL report a region that does not resolve as a
+   diagnostic.
+
+=== Headings with no title
+
+==== Purpose
+
+A heading may have no title. It is written with the reserved interpolation
+`{blank}` as its title.
+
+==== Syntax
+
+.An untitled heading
+[example]
+====
+The section exists, with an identifier and a type, and has no title.
+
+[source,text]
+----
+~~ {blank}
+type: iso-standard.section.scope
+id: untitled
+----
+====
+
+==== Notes
+
+The section is numbered and typed as any section. A projection renders it
+without a title.
+
+==== Implementation notes
+
+1. A conforming reader SHALL read a heading whose title is `{blank}` as a
+   heading with no title.
+
+=== Inline content in a title
+
+==== Purpose
+
+The title of a heading is inline content: the shared shorthand and inline
+constructs may appear in it.
+
+==== Syntax
+
+.Shorthand in a title
+[example]
+====
+Strong and emphasis apply to the title.
+
+[source,text]
+----
+~~ The *accuracy* of the _method_
+----
+====
+
+.A typed inline in a title
+[example]
+====
+A footnote or an inline construct is a node of the title.
+
+[source,text]
+----
+~~ Moisture content in rice{ type: footnote | as defined in ISO 712 }
+----
+====
+
+==== Notes
+
+The inline layer is specified in <<inline-constructs>>.
+
+==== Implementation notes
+
+1. A conforming reader SHALL read the title of a heading as inline content.
+2. A conforming reader SHALL resolve references and inline constructs in a
+   title.
+
+== Blocks
+
+=== The brace block
+
+==== Purpose
+
+A brace block is the general block of the syntax: a construct delimited by a
+brace on its own line and the matching closing brace. Its declaration head
+states its type and fills its slots; its body is its content.
+
+==== Syntax
+
+.A typed block
+[example]
+====
+The braces stand alone on their lines.
+
+[source,text]
+----
+{
+type: requirement <1>
+obligation: normative
+
+The mass fraction of moisture shall not exceed 15 %.
+}
+----
+<1> The declaration head begins the body of the block
+====
+
+.A nested block
+[example]
+====
+A block may contain another block; the braces delimit each.
+
+[source,text]
+----
+{
+type: requirement
+obligation: normative
+
+Determine the mass fraction of moisture.
+
+{
+type: requirement.verification
+
+Determine the mass fraction of moisture in accordance with ISO 712.
+}
+}
+----
+====
+
+.A block in content is not a block
+[example]
+====
+The brace must stand alone on its line; braces in a text line are content.
+
+[source,text]
+----
+A line with { a brace } and another line.
+----
+====
+
+.An unclosed block
+[example]
+====
+An unclosed block is reported and closed at the end of the document.
+
+[source,text]
+----
+{
+type: note
+
+This note is never closed. <1>
+----
+<1> A diagnostic: the block is unclosed
+====
+
+==== Notes
+
+The opening and closing braces must be the only non-whitespace characters on
+their lines. A literal closing brace line in content is written with the
+escape `\}`.
+
+Blocks may nest to any depth. Indentation inside a block is content
+whitespace and does not decide nesting.
+
+==== Implementation notes
+
+1. A conforming reader SHALL open a block at a line whose only non-whitespace
+   character is `{` and close the innermost open block at a line whose only
+   non-whitespace character is `}`.
+2. A conforming reader SHALL report an unclosed block as a diagnostic and
+   close it at the end of the document.
+3. A conforming reader SHALL NOT open a block for a brace that is not alone on
+   its line.
+
+=== The declaration head of a block
+
+==== Purpose
+
+The declaration head of a block is the run of declarations at the top of the
+block body. It states the type of the block and fills the slots of its class.
+
+==== Syntax
+
+.A declaration head
+[example]
+====
+The head ends at the first blank line.
+
+[source,text]
+----
+{
+type: requirement
+obligation: normative <1>
+id: req-moisture
+
+The mass fraction of moisture shall not exceed 15 %.
+}
+----
+<1> A slot of the `requirement` class
+====
+
+.A blank line ends the head
+[example]
+====
+Declaration-looking lines after the blank line are text.
+
+[source,text]
+----
+{
+type: note
+
+This is content. type is not a declaration here. <1>
+}
+----
+<1> The line is a paragraph, not a slot
+====
+
+==== Notes
+
+A block whose declaration head contains no `type:` is an anonymous block
+(<<anonymous-blocks>>).
+
+The value of a declaration is a phrase to the end of the line unless it is a
+group, a text value, an expression value or another form of
+<<declarations>>.
+
+==== Implementation notes
+
+1. A conforming reader SHALL read the declaration head of a block from the
+   lines at the top of the block body.
+2. A conforming reader SHALL end the declaration head at the first blank line
+   or the first line that is not a declaration.
+3. A conforming reader SHALL report a slot name in the head that resolves to
+   no slot of the block's class as a diagnostic.
+
+=== Nesting styles
+
+==== Purpose
+
+A construct nests its body in one of two styles: the delimiter style, in which
+braces delimit a body, and the indentation style, in which a colon opens a body
+and an indented run is the body. The style is a configuration of the current
+context.
+
+==== Syntax
+
+.The delimiter style
+[example]
+====
+A brace on its own line opens a block and the matching brace closes it.
+
+[source,text]
+----
+{
+type: requirement <1>
+obligation: normative
+
+The mass fraction of moisture shall not exceed 15 %.
+}
+----
+<1> The delimiter style is the default
+====
+
+.The indentation style, configured for the document
+[example]
+====
+The document configuration selects the indentation style for every context.
+
+[source,text]
+----
+document {
+  nesting: indentation <1>
+}
+
+requirement:
+  obligation: normative
+
+  The mass fraction of moisture shall not exceed 15 %.
+----
+<1> The configuration is inherited by every context of the document
+====
+
+.A context-level override
+[example]
+====
+A context may override the nesting style for its own body.
+
+[source,text]
+----
+{
+type: requirement
+nesting: indentation <1>
+  obligation: normative
+
+  The mass fraction of moisture shall not exceed 15 %.
+}
+----
+<1> The override applies to the body of this block only
+====
+
+.Nesting in the indentation style
+[example]
+====
+A colon opens a body; a deeper indent nests; a dedent ends.
+
+[source,text]
+----
+requirement: <1>
+  obligation: normative
+
+  verification: <2>
+    Determine the mass fraction of moisture in accordance with ISO 712.
+----
+<1> A type value followed by a colon opens a typed block
+<2> A deeper indent opens the component
+====
+
+.Content under a heading in the indentation style
+[example]
+====
+The indented run under a heading is the content of the section.
+
+[source,text]
+----
+~~ Scope
+  type: iso-standard.section.scope
+
+  This is the scope.
+----
+====
+
+.Mixed styles across contexts
+[example]
+====
+A delimiter-style context may contain an indentation-style context, and the
+reverse.
+
+[source,text]
+----
+{
+type: requirement
+nesting: indentation
+
+  identifier:
+    docnumber: 17301
+}
+----
+====
+
+.An inconsistent indent
+[example]
+====
+A body whose lines do not share one indent is reported.
+
+[source,text]
+----
+identifier:
+  docnumber: 17301
+   edition: 2 <1>
+----
+<1> A diagnostic: the indent of the body is inconsistent
+====
+
+==== Notes
+
+The nesting style is a configuration at the current context: it is declared by
+`nesting:` in the configuration of the document, a module or a construct, and it
+is inherited by the contexts nested in that context. A nested context may
+override it.
+
+The two styles produce the same graph: a reader produces the same nodes from a
+body written in either style.
+
+A colon-opened key is resolved by the vocabulary: a type value opens a typed
+block, and a slot name opens a group or a content body according to the slot
+type.
+
+Blank lines inside an indented body do not end it. A dedent below the indent of
+the body ends it.
+
+Indentation is spaces; a tab in indentation is a diagnostic, for portability
+across editors. The indent of a body is the indent its first line
+establishes, and every line of the body shares it.
+
+In code and pseudocode content the indentation is content, not nesting.
+
+==== Implementation notes
+
+1. A conforming reader SHALL read the nesting style from the `nesting:`
+   configuration of the current context, and SHALL inherit it into nested
+   contexts.
+2. A conforming reader SHALL default the nesting style to `delimiters`.
+3. A conforming reader SHALL read a colon-opened key followed by an indented
+   run as a group or a content body according to the key and the slot type.
+4. A conforming reader SHALL end an indented body at a dedent.
+5. A conforming reader SHALL report an inconsistent indent and a tab in
+   indentation as diagnostics.
+6. A conforming reader SHALL produce the same graph from the two nesting styles.
+
+[[anonymous-blocks]]
+=== Anonymous blocks
+
+==== Purpose
+
+An anonymous block is a block whose declaration head contains no `type:`. Its
+content is blocks. It groups content without naming a class.
+
+==== Syntax
+
+.A container of blocks
+[example]
+====
+The block groups two paragraphs.
+
+[source,text]
+----
+{
+First paragraph.
+
+Second paragraph.
+}
+----
+====
+
+.A container of a section
+[example]
+====
+The block contains a section.
+
+[source,text]
+----
+{
+~~ A section inside an anonymous container
+type: iso-standard.section.clause
+
+The body of the section.
+}
+----
+====
+
+.A container of typed blocks
+[example]
+====
+A block may group typed blocks.
+
+[source,text]
+----
+{
+{
+type: requirement
+obligation: normative
+
+The first requirement.
+}
+{
+type: requirement
+obligation: informative
+
+The second requirement.
+}
+}
+----
+====
+
+==== Notes
+
+An anonymous block has no slots; its content is its blocks.
+
+A projection renders an anonymous block by rendering its blocks in order.
+
+==== Implementation notes
+
+1. A conforming reader SHALL read a block with no `type:` in its declaration
+   head as an anonymous block.
+2. A conforming reader SHALL read the content of an anonymous block as blocks.
+
+=== Components and nesting
+
+==== Purpose
+
+A typed construct nested inside another typed construct is a *component* of it:
+it fills the slot its type names.
+
+==== Syntax
+
+.A component
+[example]
+====
+The component's type names the slot of its parent.
+
+[source,text]
+----
+{
+type: requirement
+obligation: normative
+
+The mass fraction of moisture shall not exceed 15 %.
+
+{
+type: requirement.verification <1>
+
+Determine the mass fraction of moisture in accordance with ISO 712.
+}
+}
+----
+<1> The `verification` slot of the `requirement` class
+====
+
+.A component of a component
+[example]
+====
+Components nest to any depth.
+
+[source,text]
+----
+{
+type: requirement
+obligation: normative
+
+{
+type: requirement.verification
+
+{
+type: test.method
+name: moisture
+
+Determine the mass fraction of moisture.
+}
+}
+}
+----
+====
+
+.A component whose type names no slot
+[example]
+====
+A component whose type names no slot of its parent is reported and preserved.
+
+[source,text]
+----
+{
+type: requirement
+obligation: normative
+
+{
+type: requirement.unknown <1>
+
+A component with no slot.
+}
+}
+----
+<1> A diagnostic: no such slot
+====
+
+==== Notes
+
+A component is recognised by its type value: its first segment is the module,
+the remaining segments walk the vocabulary. The slot is the name the component
+node's class occupies in the parent class.
+
+Nesting is structural: the reader looks at the braces, not at indentation.
+
+==== Implementation notes
+
+1. A conforming reader SHALL read a typed construct nested in a typed
+   construct as a component of it.
+2. A conforming reader SHALL place a component in the slot its type names.
+3. A conforming reader SHALL report a component whose type names no slot of
+   its parent as a diagnostic, preserving the component.
+
+=== Paragraphs
+
+==== Purpose
+
+A paragraph is one or more lines of text that do not start another block. A
+blank line ends a paragraph.
+
+==== Syntax
+
+.Two paragraphs
+[example]
+====
+Each paragraph is a sequence of lines ended by a blank line.
+
+[source,text]
+----
+This is a paragraph.
+
+This is another paragraph, written on
+two lines.
+----
+====
+
+.A paragraph inside a typed block
+[example]
+====
+The paragraph is the content of the block.
+
+[source,text]
+----
+{
+type: note
+
+The sample is drawn from the consignment.
+}
+----
+====
+
+.A paragraph with inline content
+[example]
+====
+Shorthand, inline constructs and references are read inside a paragraph.
+
+[source,text]
+----
+The *mass fraction* of moisture{ type: footnote | as in ISO 712 } is
+measured; see { xref(#clause-1) }.
+----
+====
+
+==== Notes
+
+The lines of a paragraph are joined into one text run by a reader. A hard line
+break is written with a backslash at the end of the line.
+
+==== Implementation notes
+
+1. A conforming reader SHALL read a paragraph as one or more lines that do
+   not start another block.
+2. A conforming reader SHALL end a paragraph at a blank line.
+3. A conforming reader SHALL join the lines of a paragraph into one text run.
+
+=== Lists
+
+==== Purpose
+
+A list is a sequence of list items introduced by a list marker. `* ` and `- `
+introduce an unordered list; `1. ` introduces an ordered list.
+
+==== Syntax
+
+.An unordered list
+[example]
+====
+Each item is a line beginning with a list marker.
+
+[source,text]
+----
+* one
+* two
+* three
+----
+====
+
+.An ordered list
+[example]
+====
+An ordered list uses numbered markers.
+
+[source,text]
+----
+1. first
+2. second
+3. third
+----
+====
+
+.A nested list
+[example]
+====
+Nesting follows indentation.
+
+[source,text]
+----
+* first level
+  * second level
+    1. third level
+* back to the first level
+----
+====
+
+.An item with inline content
+[example]
+====
+The content of an item is inline content.
+
+[source,text]
+----
+* an item with *strong* content
+* an item with a { type: citation, target: #iso712 | citation }
+----
+====
+
+.An anchored item
+[example]
+====
+A leading anchor gives the item an identifier.
+
+[source,text]
+----
+* [[item-scope]] item one <1>
+* item two
+----
+<1> The item carries the identifier `item-scope`
+====
+
+==== Notes
+
+The marker must be followed by a space.
+
+A list item's content is inline content: the shared shorthand and inline
+constructs are allowed.
+
+==== Implementation notes
+
+1. A conforming reader SHALL read a list item from a line beginning with a
+   list marker followed by a space.
+2. A conforming reader SHALL nest a list item according to its indentation.
+3. A conforming reader SHALL read the content of a list item as inline
+   content.
+
+=== Code fences
+
+==== Purpose
+
+A code block is a block whose content is source code in a named language. It is
+introduced by a fence of three backticks, optionally followed by an information
+string.
+
+==== Syntax
+
+.A fenced block with a language
+[example]
+====
+The information string names the language.
+
+[source,text]
+----
+```ruby
+puts "Hello, world."
+```
+----
+====
+
+.A fenced block without a language
+[example]
+====
+The fence may carry no information string.
+
+[source,text]
+----
+```
+plain text
+```
+----
+====
+
+.Verbatim content
+[example]
+====
+Nothing inside the fence is markup.
+
+[source,text]
+----
+```
+{ type: not-a-construct }
+~~ not a heading
+```
+----
+====
+
+==== Notes
+
+The content between the fences is verbatim: no markup, no escapes, no
+interpolation. An unclosed fence is closed at the end of the document and
+reported.
+
+==== Implementation notes
+
+1. A conforming reader SHALL read a code block from a fence of three backticks
+   to the closing fence.
+2. A conforming reader SHALL read the information string as the language of
+   the code.
+3. A conforming reader SHALL preserve the content of a code block byte for
+   byte.
+4. A conforming reader SHALL report an unclosed fence as a diagnostic.
+
+=== Tables
+
+==== Purpose
+
+A table is a block of type `table`. A table row is a line beginning with a
+bar; cells are separated by a bar.
+
+==== Syntax
+
+.A table with a header row
+[example]
+====
+The `header-rows` declaration states how many rows are header rows.
+
+[source,text]
+----
+{
+type: table
+header-rows: 1
+
+| Defect | in husked rice | in milled rice |
+| Extraneous matter: organic | 1,0 | 0,5 |
+| Extraneous matter: inorganic | 0,5 | 0,5 |
+}
+----
+====
+
+.A table with a title and an anchor
+[example]
+====
+The title, the alternative text and the summary are slots of the table.
+
+[source,text]
+----
+{
+type: table
+header-rows: 1
+id: tbl-defects <1>
+title: Maximum limits of defects
+alt: "Limits of defects in husked and milled rice"
+summary: "Defect limits by processing stage"
+key: true
+
+| Defect | in husked rice | in milled rice |
+| Extraneous matter: organic | 1,0 | 0,5 |
+}
+----
+<1> The table is anchored under its identifier
+====
+
+.Anchored cells
+[example]
+====
+A cell may carry a leading anchor.
+
+[source,text]
+----
+| Term | Definition |
+| paddy | rice in the husk |
+| [[def-brown]] brown rice | rice after removal of the bran |
+----
+====
+
+.An incorrect row
+[example]
+====
+A row with a different number of cells is reported.
+
+[source,text]
+----
+{
+type: table
+header-rows: 1
+
+| Term | Definition |
+| paddy | rice in the husk | extra cell | <1>
+}
+----
+<1> A diagnostic: the row has more cells than the header row
+====
+
+==== Notes
+
+A cell is inline content: the shared shorthand, inline constructs and
+references are allowed.
+
+A literal bar in a cell is written `\|`.
+
+The `header-rows` declaration is a slot of the table block, not a syntax of the
+row.
+
+==== Implementation notes
+
+1. A conforming reader SHALL read a table row from a line beginning with a bar
+   inside a table block.
+2. A conforming reader SHALL split a row into cells at unescaped bars.
+3. A conforming reader SHALL report a row whose cell count differs from the
+   header row as a diagnostic.
+
+=== Verbatim and raw
+
+==== Purpose
+
+A verbatim block is a block whose content is not interpreted in any way. A raw
+block is text for one target, passed through by that target's projection.
+
+==== Syntax
+
+.A verbatim block
+[example]
+====
+The braces are content and the literal closing brace is escaped.
+
+[source,text]
+----
+{
+type: verbatim
+
+The text is preserved: \{ not an interpolation \}
+}
+----
+====
+
+.A raw block
+[example]
+====
+A raw block names the target it is written for.
+
+[source,text]
+----
+{
+type: raw
+target: html <1>
+
+<span>ready-made markup</span>
+}
+----
+<1> The HTML projection passes the content through; other projections do not
+====
+
+.A raw block without a target
+[example]
+====
+A raw block with no target is a diagnostic.
+
+[source,text]
+----
+{
+type: raw
+
+<span>markup</span>
+}
+----
+====
+
+==== Notes
+
+Raw content is text of the graph, not a construct of the language. The
+language has no HTML semantics: a raw block with the target `html` is a
+payload for an HTML projection and nothing more.
+
+==== Implementation notes
+
+1. A conforming reader SHALL preserve the content of a verbatim block without
+   interpretation.
+2. A conforming reader SHALL preserve a raw block with its target.
+3. A conforming reader SHALL report a raw block without a target as a
+   diagnostic.
+
+[[declarations]]
+== Declarations
+
+=== The declaration line
+
+==== Purpose
+
+A declaration is a line of the form `key: value` in a declaration head or in a
+group. The key is a dotted name; the value is a phrase to the end of the line.
+
+==== Syntax
+
+.A declaration
+[example]
+====
+The first colon separates the key from the value.
+
+[source,text]
+----
+obligation: normative <1>
+docnumber: 17301
+subject: rice quality
+----
+<1> The key is `obligation`, the value is `normative`
+====
+
+.A colon in the value
+[example]
+====
+A colon after the first is part of the value.
+
+[source,text]
+----
+title: Cereals: rice and pulses <1>
+----
+<1> The value is `Cereals: rice and pulses`
+====
+
+.Whitespace around the value
+[example]
+====
+Leading and trailing whitespace around the value is removed.
+
+[source,text]
+----
+obligation:    normative    <1>
+----
+<1> The value is `normative`
+====
+
+==== Notes
+
+A declaration line whose key has no colon is content, not a declaration.
+
+A declaration head ends at the first blank line or the first non-declaration
+line.
+
+==== Implementation notes
+
+1. A conforming reader SHALL split a declaration at its first colon.
+2. A conforming reader SHALL strip leading and trailing whitespace from the
+   value and preserve internal whitespace.
+3. A conforming reader SHALL treat a line without a colon as content.
+
+=== Dotted keys
+
+==== Purpose
+
+A dotted key addresses a key in the nested group of its preceding segments. It
+is the same declaration as a nested group.
+
+==== Syntax
+
+.The dotted form
+[example]
+====
+Each dot walks into a group.
+
+[source,text]
+----
+identifier.docnumber: 17301 <1>
+title.lang.en: Foreword <2>
+----
+<1> The same as a group `identifier { docnumber: 17301 }`
+<2> The same as `title { lang.en { Foreword } }`
+====
+
+.The group form
+[example]
+====
+The two forms produce the same group.
+
+[source,text]
+----
+identifier {
+  docnumber: 17301
+  partnumber: 1
+  edition: 2
+}
+----
+====
+
+.Mixing the forms
+[example]
+====
+A dotted key and a group of the same path may be mixed.
+
+[source,text]
+----
+identifier {
+  docnumber: 17301
+}
+identifier.edition: 2
+----
+====
+
+==== Notes
+
+The two forms are normalized to one group. A writer may choose either.
+
+==== Implementation notes
+
+1. A conforming reader SHALL treat a dotted key as a path through nested
+   groups.
+2. A conforming reader SHALL normalize the dotted and group forms to the same
+   group.
+
+=== Groups
+
+==== Purpose
+
+A group is a declaration whose value is a set of declarations. It is written
+with braces.
+
+==== Syntax
+
+.A group with nested groups
+[example]
+====
+The value of `title` is a group of `lang` groups.
+
+[source,text]
+----
+title {
+  lang {
+    en { Foreword }
+    fr { Avant-propos }
+  }
+}
+----
+====
+
+.A group of one key
+[example]
+====
+A group may hold a single declaration.
+
+[source,text]
+----
+identifier {
+  docnumber: 17301
+}
+----
+====
+
+.An empty group
+[example]
+====
+A group may be empty.
+
+[source,text]
+----
+themes { }
+----
+====
+
+==== Notes
+
+Whether a braced body after a key is a group (declarations) or a text value
+(literal text) is decided by the declared type of the slot: a class-valued
+slot takes a group; a string slot takes a text value.
+
+==== Implementation notes
+
+1. A conforming reader SHALL read a group as a declaration whose value is a
+   set of declarations.
+2. A conforming reader SHALL decide the reading of a braced body by the
+   declared type of its slot.
+
+=== Text values
+
+==== Purpose
+
+A text value is a declaration whose value is literal text. It is written
+`key { … }` and may hold several paragraphs.
+
+==== Syntax
+
+.A text value
+[example]
+====
+The braces carry literal text.
+
+[source,text]
+----
+title.lang.en { <1>
+  Foreword
+}
+----
+<1> The leading indentation is removed from every line
+====
+
+.Several paragraphs
+[example]
+====
+A blank line separates paragraphs.
+
+[source,text]
+----
+abstract {
+  Rice is the seed of the grass species Oryza sativa.
+
+  It is grown in wet and dry conditions.
+}
+----
+====
+
+.Inline content in a text value
+[example]
+====
+The shared shorthand, inline constructs and references are read.
+
+[source,text]
+----
+note {
+  A note with **strong** text and a reference { xref(#clause-1) }.
+}
+----
+====
+
+.A literal closing brace
+[example]
+====
+A closing brace in the text is written with the escape.
+
+[source,text]
+----
+note {
+  A note with a literal closing brace: \}
+}
+----
+====
+
+==== Notes
+
+The common indentation is removed, leading and trailing blank lines are
+discarded, a single newline becomes a space, and a blank line separates
+paragraphs.
+
+The closing brace must be alone on its line at the indentation of the opening
+declaration, unless it is escaped.
+
+==== Implementation notes
+
+1. A conforming reader SHALL read a text value from the braces following the
+   key.
+2. A conforming reader SHALL remove the common indentation and leading and
+   trailing blank lines.
+3. A conforming reader SHALL read the text value as inline content.
+
+=== Expression values
+
+==== Purpose
+
+An expression value is a declaration whose value is computed. It is written
+`key: { expr }`.
+
+==== Syntax
+
+.An expression value
+[example]
+====
+The expression is evaluated and its result is the value.
+
+[source,text]
+----
+docnumber: { iso-standard.meta.identifier.docnumber } <1>
+count: { count(sections[type ~= "*.clause"]) }
+----
+<1> The value of a slot elsewhere in the document
+====
+
+.An expression with a call
+[example]
+====
+A function call and a filter chain are expressions.
+
+[source,text]
+----
+subject: { subjects.first }
+total: { values |> sum }
+----
+====
+
+.A declaration list is not an expression
+[example]
+====
+The braces of an inline construct hold declarations; the braces of an
+expression value hold an expression.
+
+[source,text]
+----
+label: { type: strong | text } <1>
+----
+<1> An inline construct in value position, not an expression value
+====
+
+==== Notes
+
+The braces of an expression value hold an expression, not a declaration list.
+The two are distinguished by declaration syntax: a declaration list has
+`key: value` pairs before a bar; an expression does not.
+
+An expression that fails is a diagnostic naming the expression and the step;
+the value is preserved as written.
+
+==== Implementation notes
+
+1. A conforming reader SHALL evaluate an expression value and use its result
+   as the value of the declaration.
+2. A conforming reader SHALL report a failing expression as a diagnostic
+   naming the expression and the step.
+
+=== Quoted values and phrases
+
+==== Purpose
+
+A string value may be written as a phrase to the end of the line or as a
+quoted string. A quoted string is literal and is not interpolated.
+
+==== Syntax
+
+.A phrase
+[example]
+====
+The value is the remaining text of the line.
+
+[source,text]
+----
+title: Cereals and pulses
+----
+====
+
+.A quoted string
+[example]
+====
+The value is literal; the braces are text.
+
+[source,text]
+----
+title: "The literal \{ brace \} is text" <1>
+pattern: "^[0-9]{4}$"
+----
+<1> No interpolation is applied inside the quotes
+====
+
+==== Notes
+
+A phrase and a quoted string are both strings; the quoted form suppresses
+interpolation and shorthand.
+
+==== Implementation notes
+
+1. A conforming reader SHALL read a quoted string as literal text without
+   interpolation.
+2. A conforming reader SHALL read an unquoted value as a phrase to the end of
+   the line.
+
+=== Boolean values
+
+==== Purpose
+
+A boolean is `true` or `false`. A key with no value in a `document` block
+asserts a boolean setting.
+
+==== Syntax
+
+.A boolean literal
+[example]
+====
+The two boolean literals.
+
+[source,text]
+----
+draft: true
+numbered: false
+----
+====
+
+.A boolean setting
+[example]
+====
+A key with no value asserts the setting.
+
+[source,text]
+----
+document {
+  toc: <1>
+}
+----
+<1> Asserts `toc: true`
+====
+
+==== Notes
+
+There is no truthiness: `yes`, `on`, `1` and an empty string are not booleans
+(Selagraph Core II).
+
+==== Implementation notes
+
+1. A conforming reader SHALL accept `true` and `false` as boolean literals
+   only.
+2. A conforming reader SHALL read a key with no value in a `document` block as
+   an asserted boolean setting.
+
+=== Lists and maps
+
+==== Purpose
+
+A list is an ordered sequence of values written in square brackets. An ordered
+map is an ordered set of key-value entries written in braces.
+
+==== Syntax
+
+.A list
+[example]
+====
+Elements are separated by commas.
+
+[source,text]
+----
+subjects: [rice, maize, wheat]
+thresholds: [0, 0.5, 1]
+empty: []
+----
+====
+
+.An ordered map
+[example]
+====
+Entries are `key: value` pairs separated by commas.
+
+[source,text]
+----
+coordinate: {x: 1, y: 2}
+empty: {}
+----
+====
+
+.A map value and a text value
+[example]
+====
+The slot type decides whether the braces hold a map or literal text.
+
+[source,text]
+----
+coordinate: {x: 1, y: 2} <1>
+note: { Some text } <2>
+----
+<1> A map value in a slot of map type
+<2> A text value in a slot of string type
+====
+
+==== Notes
+
+Lists and ordered maps preserve the order in which they were written. An
+ordered map has no class; a record is an instance of a model class.
+
+==== Implementation notes
+
+1. A conforming reader SHALL read a square-bracket value as a list.
+2. A conforming reader SHALL read a brace value as an ordered map or a text
+   value according to the declared type of the slot.
+3. A conforming reader SHALL preserve the order of a list and a map.
+
+== Values and literals
+
+=== Numbers
+
+==== Purpose
+
+A number is an integer or a decimal. It is written in base ten, optionally with
+a fraction and an exponent.
+
+==== Syntax
+
+.Number literals
+[example]
+====
+Integers, decimals and an exponent.
+
+[source,text]
+----
+42
+3.14159
+6.022e23
+0
+-7
+----
+====
+
+.A locale decimal separator
+[example]
+====
+A comma is accepted as a decimal separator where the locale profile declares
+it.
+
+[source,text]
+----
+1,4 <1>
+----
+<1> `1.4` under the `fr` locale profile
+====
+
+==== Notes
+
+The decimal separator is `.` in the canonical form. A number with a thousands
+separator is a diagnostic unless the locale profile declares one.
+
+A minus sign before a number is a sign; a minus at the start of a line followed
+by a space is a list marker.
+
+==== Implementation notes
+
+1. A conforming reader SHALL read a number literal as an integer or a decimal
+   with an optional exponent.
+2. A conforming reader SHALL treat the decimal separator according to the
+   locale profile of the document.
+
+=== Quantities and units
+
+==== Purpose
+
+A quantity is a number with a unit, optionally with an uncertainty and
+significant figures.
+
+==== Syntax
+
+.Quantities
+[example]
+====
+A number and a unit expression.
+
+[source,text]
+----
+15 %
+1,4 mm
+25 °C
+9.80665 m/s²
+100 mg/kg
+----
+====
+
+.An uncertainty
+[example]
+====
+The uncertainty is written after a plus-or-minus sign.
+
+[source,text]
+----
+2.5 ± 0.1 µg <1>
+----
+<1> The uncertainty is a quantity of the same unit
+====
+
+.An unresolved unit
+[example]
+====
+A unit that does not resolve is preserved and reported.
+
+[source,text]
+----
+5 blorps <1>
+----
+<1> A diagnostic: no such unit
+====
+
+==== Notes
+
+A quantity carries its significant figures: the digits written in its literal.
+
+`%` is the symbol of the percent unit; it is not the modulo operator, which is
+written `mod`.
+
+==== Implementation notes
+
+1. A conforming reader SHALL read a quantity as a number followed by a unit
+   expression, optionally followed by an uncertainty.
+2. A conforming reader SHALL preserve the significant figures written in a
+   quantity literal.
+3. A conforming reader SHALL report a unit that does not resolve as a
+   diagnostic, preserving the quantity.
+
+=== Dates, times and intervals
+
+==== Purpose
+
+A date, a time, a duration and an interval are ISO 8601 values.
+
+==== Syntax
+
+.Dates and durations
+[example]
+====
+A date states the precision at which it is written.
+
+[source,text]
+----
+2016-05-01 <1>
+2016-05-01T09:00:00Z
+2016 <2>
+2016-05
+P30D <3>
+PT2H30M
+----
+<1> A day
+<2> A year
+<3> A duration of thirty days
+====
+
+.An interval
+[example]
+====
+An interval is two dates separated by a slash; either end may be a duration.
+
+[source,text]
+----
+2016-01-01/2017-01-01 <1>
+2016-01-01/P1Y <2>
+----
+<1> An interval of two dates
+<2> The same interval, the end given as a duration
+====
+
+==== Notes
+
+A date does not gain a precision it was not written with.
+
+Arithmetic on dates and durations is specified in Selagraph Extension 6.
+
+==== Implementation notes
+
+1. A conforming reader SHALL read a date, time, duration and interval literal
+   as ISO 8601 values.
+2. A conforming reader SHALL preserve the precision of a date literal.
+
+=== Ranges
+
+==== Purpose
+
+A range is a sequence from a start to an end. The inclusive range is written
+`..`; the exclusive range `..<`.
+
+==== Syntax
+
+.An inclusive range
+[example]
+====
+Both ends are included.
+
+[source,text]
+----
+1..10 <1>
+2016-01-01..2016-12-31
+----
+<1> `1` and `10` are members of the range
+====
+
+.An exclusive range
+[example]
+====
+The end is not included.
+
+[source,text]
+----
+1..<10 <1>
+----
+<1> `10` is not a member of the range
+====
+
+.An empty range
+[example]
+====
+A range whose start is after its end is empty; its emptiness is not an error.
+
+[source,text]
+----
+10..1
+----
+====
+
+==== Implementation notes
+
+1. A conforming reader SHALL read `start..end` as an inclusive range and
+   `start..<end` as an exclusive range.
+2. A conforming reader SHALL treat a range whose start is after its end as
+   empty.
+
+=== References
+
+==== Purpose
+
+A reference points to a node that carries an identifier. It is written `#id`.
+
+==== Syntax
+
+.A reference
+[example]
+====
+The value of a slot may be a reference.
+
+[source,text]
+----
+related: #clause-1 <1>
+----
+<1> Points to the node with the identifier `clause-1`
+====
+
+.A reference in a relation
+[example]
+====
+A model-declared relation takes a reference as its value.
+
+[source,text]
+----
+{
+type: glossarist.concept
+id: paddy
+related { type: broader, concept: #rice }
+}
+----
+====
+
+.An unresolved reference
+[example]
+====
+A reference that resolves to no node is preserved and reported.
+
+[source,text]
+----
+See #no-such-anchor. <1>
+----
+<1> A diagnostic: no such identifier
+====
+
+==== Notes
+
+A reference is resolved after reading the document. A reference may point
+forward or backward.
+
+==== Implementation notes
+
+1. A conforming reader SHALL resolve a reference to the node carrying the
+   identifier.
+2. A conforming reader SHALL preserve an unresolved reference and report it as
+   a diagnostic.
+
+=== Records and nodes
+
+==== Purpose
+
+A record is an instance of a model class. A node value is a node of the
+graph, spliced into content or into a slot.
+
+==== Syntax
+
+.A record as a group
+[example]
+====
+The group fills the slots of the class.
+
+[source,text]
+----
+identifier {
+  docnumber: 17301
+  edition: 2
+}
+----
+====
+
+.A node as an inline construct
+[example]
+====
+An inline construct is a node.
+
+[source,text]
+----
+{ type: link, target: "https://www.iso.org" | the ISO website }
+----
+====
+
+==== Notes
+
+A record is typed by its class; an ordered map is not.
+
+==== Implementation notes
+
+1. A conforming reader SHALL read a group whose slot type is a class as an
+   instance of that class.
+2. A conforming reader SHALL splice a node value as content or as a slot
+   value.
+
+=== Formulas
+
+==== Purpose
+
+A formula is a value: a semantic formula tree, not a string. It is written in a
+formula surface and read into its model.
+
+==== Syntax
+
+.A formula value
+[example]
+====
+The formula surface is declared in the math model.
+
+[source,text]
+----
+{
+type: math.formula
+surface: asciimath <1>
+t_90
+}
+----
+<1> The asciimath surface of the formula model
+====
+
+.An inline formula
+[example]
+====
+A formula may be an inline construct.
+
+[source,text]
+----
+The time is { type: math.formula, surface: asciimath | t_90 }.
+----
+====
+
+==== Notes
+
+The formula model, its surfaces and its projections are specified in Selagraph
+Extension 6 and Selagraph Extension 3.
+
+==== Implementation notes
+
+1. A conforming reader SHALL read a formula from its surface into its model.
+2. A conforming reader SHALL preserve the formula text alongside the instance.
+
+== Typed constructs
+
+=== Type values
+
+==== Purpose
+
+A type value names the class of a node. It is a dotted name whose first
+segment names the module and whose remaining segments walk the vocabulary of
+that module.
+
+==== Syntax
+
+.A type value
+[example]
+====
+The first segment is the module; the rest is the class.
+
+[source,text]
+----
+type: iso-standard.section.scope <1>
+----
+<1> The class `scope` of the module `iso-standard`
+====
+
+.A type value in an inline construct
+[example]
+====
+An inline construct may carry its type as a leading bare word.
+
+[source,text]
+----
+{ underline | this is underlined } <1>
+{ type: underline | this is underlined } <2>
+----
+<1> The bare word is the value of `type`
+<2> The explicit declaration form
+====
+
+.An unresolved type value
+[example]
+====
+A type value that resolves to no class is preserved and reported.
+
+[source,text]
+----
+{
+type: unknown.module.clause <1>
+
+The content is preserved.
+}
+----
+<1> A diagnostic: no such type
+====
+
+==== Notes
+
+The type value is not a keyword: no part of a type value is known to the
+parser. A type value whose first segment names no imported module is
+unresolved.
+
+A type value may name an abstract class or an interface only where a concrete
+subclass is instantiated at the same time.
+
+==== Implementation notes
+
+1. A conforming reader SHALL resolve a type value against the loaded
+   vocabulary by its first segment.
+2. A conforming reader SHALL NOT recognise a type value by a keyword of the
+   parser.
+3. A conforming reader SHALL preserve and report a type value that does not
+   resolve.
+
+=== Slots and fields
+
+==== Purpose
+
+The declarations of a typed construct fill the slots of its class. A scalar
+slot takes a value; a class-valued slot takes a component.
+
+==== Syntax
+
+.Filling scalar slots
+[example]
+====
+Each declaration names a slot and gives its value.
+
+[source,text]
+----
+{
+type: requirement
+obligation: normative <1>
+id: req-moisture <2>
+
+The mass fraction of moisture shall not exceed 15 %.
+}
+----
+<1> A value from the `obligation` enum
+<2> The identifier of the node
+====
+
+.Filling a class-valued slot
+[example]
+====
+A nested typed construct fills the slot its type names.
+
+[source,text]
+----
+{
+type: requirement
+obligation: normative
+
+{
+type: requirement.verification
+
+Determine the mass fraction of moisture in accordance with ISO 712.
+}
+}
+----
+====
+
+.A value of the wrong type
+[example]
+====
+A value that does not satisfy its slot type is reported.
+
+[source,text]
+----
+{
+type: requirement
+obligation: shall <1>
+
+The mass fraction of moisture shall not exceed 15 %.
+}
+----
+<1> A diagnostic: `shall` is not an obligation
+====
+
+==== Notes
+
+A slot that the class declares and the node does not fill takes the default
+of the class at materialization.
+
+==== Implementation notes
+
+1. A conforming reader SHALL check every value against the type of its slot.
+2. A conforming reader SHALL report a missing required slot, a wrong type and
+   a value outside its enum or pattern as diagnostics.
+3. A conforming reader SHALL preserve the value that fails validation.
+
+=== Unresolved types and diagnostics
+
+==== Purpose
+
+A construct whose type value does not resolve is not discarded: it is
+preserved, its content is kept, and the resolution is reported.
+
+==== Syntax
+
+.An unresolved type in a block
+[example]
+====
+The block is preserved with its type value and its content.
+
+[source,text]
+----
+{
+type: iso-standard.section.typo <1>
+
+The content of the block is kept.
+}
+----
+<1> Reported as `SG-Unresolved-001`
+====
+
+.An unresolved type in a heading
+[example]
+====
+The section is preserved and the type value is reported.
+
+[source,text]
+----
+~~ Scope
+type: iso-standard.section.typo <1>
+
+The scope.
+----
+<1> The heading is a section node; its type value is unresolved
+====
+
+.An unresolved filter or reference
+[example]
+====
+A filter or a reference that does not resolve is reported in the same way.
+
+[source,text]
+----
+See { xref(#not-here) } and { count(sections) | nosuchfilter }.
+----
+====
+
+==== Notes
+
+A construct is never discarded and its content is never lost because its type,
+filter or reference does not resolve. The diagnostic names the construct, the
+value and the step; the graph preserves the construct as authored.
+
+==== Implementation notes
+
+1. A conforming reader SHALL preserve a construct whose type value, filter,
+   reference or name does not resolve.
+2. A conforming reader SHALL report each unresolved construct as a diagnostic
+   naming the value and the position.
+3. A conforming reader SHALL NOT discard content on a resolution failure.
+
+[[inline-constructs]]
+== Inline constructs
+
+=== The shared shorthand
+
+==== Purpose
+
+The shared shorthand is the small set of inline spellings that AsciiDoc and
+Markdown share. It is always available in inline content.
+
+==== Syntax
+
+.Strong and emphasis
+[example]
+====
+Two asterisks make strong; an underscore makes emphasis.
+
+[source,text]
+----
+This is **strong** and this is _emphasised_. <1>
+----
+<1> Both are shorthands for an inline construct
+====
+
+.Code and scripts
+[example]
+====
+A backtick makes code; a caret and a tilde make superscript and subscript.
+
+[source,text]
+----
+Use `print()` and H^2^O, and the symbol t~90~. <1>
+----
+<1> The code span is literal; superscript and subscript are inline nodes
+====
+
+.Strike and highlight
+[example]
+====
+Two tildes make strike; two equals make highlight.
+
+[source,text]
+----
+~~strike~~ and ==highlight==
+----
+====
+
+.The shorthand set
+[example]
+====
+The complete set of shared shorthands.
+
+[cols="1,3",options="header"]
+|===
+| Spelling | Meaning
+
+| `**text**` | strong
+| `_text_` | emphasis
+| `` `text` `` | code
+| `^text^` | superscript
+| `~text~` | subscript
+| `~~text~~` | strike
+| `==text==` | highlight
+|===
+====
+
+==== Notes
+
+A shorthand is not a special case of the grammar: it is a shorthand for the
+inline construct of a type, declared by the model. Its expansion is the inline
+construct `{ type: strong | text }`.
+
+The shared shorthand is the only spelling adopted from AsciiDoc and Markdown.
+Everything else is native Selagraph syntax.
+
+==== Implementation notes
+
+1. A conforming reader SHALL read every shorthand of the shared set in inline
+   content.
+2. A conforming reader SHALL expand a shorthand to an inline construct of its
+   type.
+3. A conforming reader SHALL NOT recognise a shorthand from a fixed list that
+   ignores the model's shorthand declarations.
+
+=== The inline construct
+
+==== Purpose
+
+An inline construct is a typed inline node written `{ declarations | content }`.
+The declarations state the type and the slots; the content is inline content.
+
+==== Syntax
+
+.An inline construct
+[example]
+====
+The declaration list precedes the bar; the content follows it.
+
+[source,text]
+----
+{ type: underline | this is underlined } <1>
+{ color: "#c00", highlight: yellow | highlighted text } <2>
+----
+<1> The explicit form of `type:`
+<2> Slot values may be given before the bar
+====
+
+.A bare type word
+[example]
+====
+A leading bare word is the value of `type`.
+
+[source,text]
+----
+{ underline | this is underlined } <1>
+----
+<1> The same inline construct as the explicit form
+====
+
+.A ruby annotation
+[example]
+====
+An inline construct with several slots.
+
+[source,text]
+----
+{ type: ruby, annotation: とうきょう, lang: ja, script: Hira | 東京 }
+----
+====
+
+.A literal bar in content
+[example]
+====
+The bar in content is written with the escape.
+
+[source,text]
+----
+{ type: note | a \| b }
+----
+====
+
+==== Notes
+
+The separator is the first top-level bar: the declarations are the text before
+it, the content is the text after it.
+
+An inline construct is a node: its content is inline content, and it may
+contain other inline constructs.
+
+==== Implementation notes
+
+1. A conforming reader SHALL read an inline construct from a brace-delimited
+   declaration list, a bar and inline content.
+2. A conforming reader SHALL read a leading bare word as the value of `type`.
+3. A conforming reader SHALL read the content of an inline construct as inline
+   content.
+
+=== Interpolation
+
+==== Purpose
+
+An interpolation splices the value of an expression into content. It is written
+as a brace-delimited expression.
+
+==== Syntax
+
+.An interpolation
+[example]
+====
+The value of the expression is spliced as content.
+
+[source,text]
+----
+The symbol { math("t_90") } is the time for 90 % of the kernels. <1>
+----
+<1> A function call in an interpolation
+====
+
+.An interpolation of an expression over the graph
+[example]
+====
+The expression may walk the graph.
+
+[source,text]
+----
+This document has { count(sections[type ~= "*.clause"]) } clauses.
+----
+====
+
+.An interpolation of a reference
+[example]
+====
+A reference may be interpolated.
+
+[source,text]
+----
+See { xref(#clause-7) }.
+----
+====
+
+==== Notes
+
+A braced span in a paragraph is resolved by its position: a lone `{` on a line
+opens a block; a braced span in a paragraph is an interpolation or an inline
+construct; a braced body after a key is a group or a value.
+
+==== Implementation notes
+
+1. A conforming reader SHALL evaluate the expression of an interpolation and
+   splice its result as content.
+2. A conforming reader SHALL resolve a braced span in content by the brace
+   rules of this document.
+
+[[brace-position]]
+=== The brace position
+
+==== Purpose
+
+A brace can begin a block, a group, a text value, an expression value, an
+inline construct or an interpolation. The position and the declaration syntax
+decide which.
+
+==== Syntax
+
+.The six brace positions
+[example]
+====
+A brace alone on a line opens a block; a brace after a key holds a value; a
+brace in content is an inline construct or an interpolation.
+
+[source,text]
+----
+{
+type: note
+
+A block.
+}
+
+title { A text value } <1>
+
+title: { title.first } <2>
+
+The { type: strong | word } is strong. <3>
+
+There are { count(sections) } sections. <4>
+----
+<1> After a key in a declaration head: a text value or a group
+<2> After a colon: an expression value
+<3> In content: an inline construct
+<4> An interpolation
+====
+
+.An inline construct or an interpolation
+[example]
+====
+The declaration list before the bar distinguishes the two.
+
+[source,text]
+----
+{ type: underline | this is underlined } <1>
+{ sections | count } <2>
+----
+<1> Before the bar is a declaration list: an inline construct
+<2> The span is an expression: an interpolation
+====
+
+==== Notes
+
+A braced span in content whose text before the first top-level bar is a
+declaration list is an inline construct; otherwise the span is an
+interpolation.
+
+A braced body after a key is a group when the slot type is a class and a text
+value when the slot type is a string.
+
+==== Implementation notes
+
+1. A conforming reader SHALL resolve a brace alone on a line as a block
+   delimiter.
+2. A conforming reader SHALL resolve a brace in content as an inline construct
+   when its declaration head precedes a bar, and as an interpolation otherwise.
+3. A conforming reader SHALL resolve a braced body after a key by the declared
+   type of its slot.
+
+=== Inline nodes of the document model
+
+==== Purpose
+
+The document model declares inline nodes that appear in content: the footnote,
+the link, the citation, the ruby annotation and the index term. Each is an
+inline construct of a type value from the vocabulary.
+
+==== Syntax
+
+.A footnote
+[example]
+====
+The footnote is an inline construct of type `footnote`.
+
+[source,text]
+----
+The moisture{ type: footnote | determined as in ISO 712 } is measured.
+----
+====
+
+.A link
+[example]
+====
+The link names its target and its text.
+
+[source,text]
+----
+See { type: link, target: "https://www.iso.org", title: "ISO" | the ISO website }.
+----
+====
+
+.A citation
+[example]
+====
+The citation points at a bibliographic item.
+
+[source,text]
+----
+{ type: citation, target: #iso712, locality: "clause 4" | ISO 712 }
+----
+====
+
+.An index term
+[example]
+====
+The term names the index entry; the content is the visible term.
+
+[source,text]
+----
+Rice{ type: index-term, term: "rice" | } is the seed of Oryza sativa.
+----
+====
+
+.A ruby annotation
+[example]
+====
+The annotation is written beside the base text.
+
+[source,text]
+----
+{ type: ruby, annotation: とうきょう, lang: ja, script: Hira | 東京 }
+----
+====
+
+==== Notes
+
+These inline nodes are classes of the document model; this volume specifies
+only their syntax. The document model is specified in Selagraph Extension 9.
+
+==== Implementation notes
+
+1. A conforming reader SHALL resolve an inline node by its type value against
+   the loaded vocabulary.
+2. A conforming reader SHALL NOT implement an inline node by a fixed keyword.
+
+== Anchors and references
+
+=== Identifiers
+
+==== Purpose
+
+An identifier is the name by which a reference finds a node. It is carried by
+an `id` declaration in a declaration head or by an anchor line before a
+construct.
+
+==== Syntax
+
+.An identifier as a declaration
+[example]
+====
+The `id` slot of a typed node is its identifier.
+
+[source,text]
+----
+{
+type: requirement
+id: req-moisture <1>
+
+The mass fraction of moisture shall not exceed 15 %.
+}
+----
+<1> The node is anchored under `req-moisture`
+====
+
+.An anchor line
+[example]
+====
+An anchor line writes an identifier before a heading.
+
+[source,text]
+----
+[[clause-7]]
+~~ Test report
+type: iso-standard.section.clause
+----
+====
+
+.A duplicate identifier
+[example]
+====
+Two nodes may not carry the same identifier.
+
+[source,text]
+----
+~~ Scope
+id: clause-1
+
+~~ Test report
+id: clause-1 <1>
+----
+<1> A diagnostic: duplicate identifier
+====
+
+==== Notes
+
+An identifier is unique in a document. An identifier that is repeated is a
+diagnostic naming both nodes.
+
+==== Implementation notes
+
+1. A conforming reader SHALL assign the identifier of a node from its `id`
+   declaration or its anchor line.
+2. A conforming reader SHALL report a duplicate identifier as a diagnostic.
+
+=== Cross-references
+
+==== Purpose
+
+A cross-reference names a node and produces the reference text of that node.
+It is written `xref(#id)` as an inline construct.
+
+==== Syntax
+
+.A cross-reference
+[example]
+====
+The reference text is derived from the target.
+
+[source,text]
+----
+Report the results as specified in { xref(#clause-7) }.
+----
+====
+
+.A cross-reference with a locality
+[example]
+====
+A locality states the part of the target the reference points at.
+
+[source,text]
+----
+See { xref(#iso712, locality: "section 3.1") }.
+----
+====
+
+.A cross-reference with a style
+[example]
+====
+The style selects the form of the reference text.
+
+[source,text]
+----
+See { xref(#clause-7, style: short) }.
+----
+====
+
+.An unresolved cross-reference
+[example]
+====
+A target that resolves to no node is reported.
+
+[source,text]
+----
+See { xref(#no-such-node) }. <1>
+----
+<1> A diagnostic: unresolved reference target
+====
+
+==== Notes
+
+The reference text is derived from the number, the title and the style of the
+target. A reference that states its own text overrides the derived text.
+
+==== Implementation notes
+
+1. A conforming reader SHALL resolve a cross-reference to the node carrying
+   the identifier.
+2. A conforming reader SHALL derive the reference text from the target, the
+   locality and the style.
+3. A conforming reader SHALL report an unresolved cross-reference as a
+   diagnostic and preserve it.
+
+=== Anchor aliases
+
+==== Purpose
+
+A node may carry further identifiers by which a reference finds it: aliases
+and a source identifier.
+
+==== Syntax
+
+.Aliases
+[example]
+====
+The node is found under its identifier and its aliases.
+
+[source,text]
+----
+~~ Test report
+type: iso-standard.section.clause
+id: clause-7
+aliases: [test-report, clause-test-report] <1>
+----
+<1> Either alias resolves to the section
+====
+
+.A source identifier
+[example]
+====
+The identifier the node carries in its source document is preserved.
+
+[source,text]
+----
+~~ Test report
+type: iso-standard.section.clause
+source-id: ISO17301-7 <1>
+----
+<1> The identifier in the document this document was derived from
+====
+
+==== Notes
+
+Aliases and source identifiers resolve through the same anchor table as the
+identifier.
+
+==== Implementation notes
+
+1. A conforming reader SHALL resolve a reference to a node by its identifier,
+   its aliases and its source identifier.
+2. A conforming reader SHALL report an alias or source identifier that repeats
+   an existing identifier as a diagnostic.
+
+== Include
+
+=== The include construct
+
+==== Purpose
+
+`include` includes the root instance of another document at the current
+position.
+
+==== Syntax
+
+.An include
+[example]
+====
+The root instance of the included document takes the position of the include.
+
+[source,text]
+----
+~~ Scope
+type: iso-standard.section.scope
+
+include "clause6.sel"
+----
+====
+
+.An include with a name
+[example]
+====
+The name binds the included document's anchors.
+
+[source,text]
+----
+include "annexes/annex-a.sel" as annex-a <1>
+----
+<1> An anchor `clause-7` of the included document is written `#annex-a#clause-7`
+====
+
+.An include of another surface
+[example]
+====
+The included document is read by its surface.
+
+[source,text]
+----
+include "chapter.adoc" <1>
+----
+<1> Read through the AsciiDoc surface
+====
+
+==== Notes
+
+An include is resolved before evaluation: the included document is parsed by
+its surface, its root instance is placed at the position of the include, and
+its anchors enter the anchor table.
+
+==== Implementation notes
+
+1. A conforming reader SHALL resolve an include before evaluation.
+2. A conforming reader SHALL parse an included document through its surface.
+3. A conforming reader SHALL add the anchors of an included document to the
+   anchor table, under the include name when one is given.
+
+=== Resolution and diagnostics
+
+==== Purpose
+
+An include that cannot be read, a cycle of includes, or a root instance whose
+type does not fit the position is a diagnostic.
+
+==== Syntax
+
+.A missing include
+[example]
+====
+A missing file is reported.
+
+[source,text]
+----
+include "no-such-file.sel" <1>
+----
+<1> A diagnostic: the file cannot be read
+====
+
+.An include cycle
+[example]
+====
+Two documents that include each other form a cycle.
+
+[source,text]
+----
+include "a.sel" <1>
+----
+<1> A diagnostic when `a.sel` includes this document
+====
+
+.A type mismatch
+[example]
+====
+A root instance whose type does not fit the position is reported.
+
+[source,text]
+----
+{
+type: requirement
+obligation: normative
+
+include "note.sel" <1>
+}
+----
+<1> A diagnostic: the root of `note.sel` is not a requirement
+====
+
+==== Notes
+
+An include whose type does not fit is preserved as text and reported; it is
+not silently dropped.
+
+==== Implementation notes
+
+1. A conforming reader SHALL report a missing include, an include cycle and a
+   type mismatch as diagnostics.
+2. A conforming reader SHALL preserve a mismatched include as text.
+
+== Expressions
+
+=== Primary expressions
+
+==== Purpose
+
+An expression is a computation over the model-text-graph. A primary expression
+is a literal, a name or a parenthesised expression.
+
+==== Syntax
+
+.Literals and names
+[example]
+====
+A literal is an expression; so is a name.
+
+[source,text]
+----
+42
+"text"
+[1, 2, 3]
+{subjects.first}
+(parenthesized)
+----
+====
+
+.An axis name
+[example]
+====
+The axes name the current node and the document.
+
+[source,text]
+----
+this <1>
+self
+parent
+root
+doc
+modules
+types
+----
+<1> The current node; `self` is its alias
+====
+
+==== Notes
+
+The names `this` and `self` are the current node; `parent`, `root`, `doc`,
+`modules` and `types` are the other axes. Any other name resolves as a slot of
+the current node, a function of a loaded module or a value of the vocabulary.
+
+==== Implementation notes
+
+1. A conforming reader SHALL evaluate a literal to its value and a name by
+   resolving it in the current context.
+2. A conforming reader SHALL report a name that resolves to nothing as a
+   diagnostic.
+
+=== Operators and precedence
+
+==== Purpose
+
+Operators combine expressions. The operator precedence decides which operator
+binds an operand first.
+
+==== Syntax
+
+.Arithmetic and comparison
+[example]
+====
+Arithmetic binds tighter than comparison.
+
+[source,text]
+----
+1 + 2 * 3 <1>
+a == b <2>
+a in xs
+----
+<1> `2 * 3` is evaluated first
+<2> Equality of two values
+====
+
+.Type tests and ranges
+[example]
+====
+`~=` tests a type pattern; `<:` tests a subtype; `..` builds a range.
+
+[source,text]
+----
+type ~= "*.clause" <1>
+t <: iso-standard.section <2>
+1..10
+----
+<1> Matches a type value against a pattern
+<2> True when `t` is a subtype of the named type
+====
+
+.Conditional and coalescing
+[example]
+====
+`??` handles nil; `if` selects a branch.
+
+[source,text]
+----
+a ?? "default" <1>
+if this.has-children then count(sections) else 0 <2>
+----
+<1> `a` when not nil; `"default"` when nil
+<2> The condition is a boolean
+====
+
+.The precedence table
+[example]
+====
+The precedence of operators, highest first.
+
+[cols="1,3",options="header"]
+|===
+| Precedence | Operators
+
+| 1 | primary: literal, name, parenthesised expression, lambda
+| 2 | postfix: `.step`, `[index]`, `[predicate]`, `?`, `?.step`, call
+| 3 | unary: `-`, `not`
+| 4 | `^`
+| 5 | `*`, `/`, `mod`
+| 6 | `+`, `-`
+| 7 | `..`, `..<`
+| 8 | `<:`, `~=`
+| 9 | `==`, `!=`, `<`, `<=`, `>`, `>=`
+| 10 | `in`
+| 11 | `??`
+| 12 | `and`
+| 13 | `or`
+| 14 | `|`, `|>`
+| 15 | `if … then … else …`
+|===
+====
+
+==== Notes
+
+`^` associates right to left; the other binary operators associate left to
+right.
+
+`%` is the symbol of the percent unit; the modulo operator is `mod`.
+
+==== Implementation notes
+
+1. A conforming reader SHALL evaluate operators with the precedence and the
+   associativity of this section.
+2. A conforming reader SHALL require a boolean for `and`, `or`, `not` and the
+   condition of `if`.
+
+=== Paths and axes
+
+==== Purpose
+
+A path walks the graph from an axis with steps: a slot name, an index, a
+wildcard or a predicate.
+
+==== Syntax
+
+.Step through a slot
+[example]
+====
+A step selects a slot or a field.
+
+[source,text]
+----
+this.sections <1>
+self.sections <2>
+parent.title <3>
+root.meta.language <4>
+----
+<1> The `sections` slot of the current node
+<2> The same path through the alias `self`
+<3> The `title` slot of the parent node
+<4> A path from the root
+====
+
+.Index and wildcard
+[example]
+====
+An index selects an element; `*` selects every child.
+
+[source,text]
+----
+sections[0] <1>
+sections[-1] <2>
+parent.* <3>
+----
+<1> The first element
+<2> The last element
+<3> Every child of the parent
+====
+
+.A step from a reference
+[example]
+====
+A reference is a value; a step may walk from it.
+
+[source,text]
+----
+#clause-7.title
+----
+====
+
+==== Notes
+
+An index starts at 0; a negative index counts from the end.
+
+A step that selects no node is an empty list. A step that names a slot that
+does not exist is a diagnostic.
+
+==== Implementation notes
+
+1. A conforming reader SHALL evaluate a path from its axis through its steps.
+2. A conforming reader SHALL evaluate a step that names no existing slot as a
+   diagnostic.
+3. A conforming reader SHALL evaluate a step that selects no node to an empty
+   list.
+
+=== Predicates
+
+==== Purpose
+
+A predicate is a boolean expression in brackets after a step that selects the
+nodes for which it is true.
+
+==== Syntax
+
+.A predicate on a type pattern
+[example]
+====
+Select the clauses among the sections.
+
+[source,text]
+----
+sections[type ~= "*.clause"] <1>
+----
+<1> Keeps the sections whose type matches the pattern
+====
+
+.A predicate on a slot value
+[example]
+====
+Select the requirements by obligation.
+
+[source,text]
+----
+requirements[obligation == "normative"]
+----
+====
+
+.The where form
+[example]
+====
+`where` is an explicit predicate keyword.
+
+[source,text]
+----
+sections where type ~= "*.clause"
+----
+====
+
+.A predicate that is not boolean
+[example]
+====
+A non-boolean condition is a diagnostic.
+
+[source,text]
+----
+sections[count(sections)] <1>
+----
+<1> A diagnostic: the condition is a number, not a boolean
+====
+
+==== Notes
+
+Inside a predicate the node under test is the current node: its slots are
+named without an axis.
+
+==== Implementation notes
+
+1. A conforming reader SHALL evaluate a predicate for each node the step
+   selects and keep the node when the predicate is true.
+2. A conforming reader SHALL report a predicate that evaluates to a
+   non-boolean as a diagnostic.
+
+=== Filters and pipelines
+
+==== Purpose
+
+A filter applies a named operation to the value on its left. A pipeline
+chains operations left to right.
+
+==== Syntax
+
+.A filter
+[example]
+====
+The name after the bar is applied to the value.
+
+[source,text]
+----
+sections | count <1>
+terms | first
+----
+<1> The count of the sections
+====
+
+.A type as a filter
+[example]
+====
+A type name used as a filter builds a typed inline node.
+
+[source,text]
+----
+{ text | underline } <1>
+{ "東京" | ruby(annotation: "とうきょう") } <2>
+----
+<1> An inline node of type `underline`
+<2> An inline node of type `ruby`
+====
+
+.A pipeline
+[example]
+====
+`|>` chains operations left to right.
+
+[source,text]
+----
+sections |> filter(type ~= "*.clause") |> count
+terms |> sort(by: "designation") |> join(", ")
+----
+====
+
+==== Notes
+
+A filter whose name resolves to neither a function nor a type is a diagnostic.
+
+The bar is also the separator of an inline construct; the brace position rules
+of <<brace-position>> decide which a bar is.
+
+==== Implementation notes
+
+1. A conforming reader SHALL apply a filter to the value on its left.
+2. A conforming reader SHALL resolve the name after a bar as a function or a
+   type of the vocabulary.
+3. A conforming reader SHALL chain a pipeline left to right.
+
+=== Calls and lambdas
+
+==== Purpose
+
+A call applies a function to arguments. A lambda is an anonymous function
+value.
+
+==== Syntax
+
+.A call
+[example]
+====
+Arguments are positional and may be named.
+
+[source,text]
+----
+count(sections)
+convert(2.5 µg, to: "g") <1>
+round(3.14159, digits: 3)
+----
+<1> `to:` is a named argument
+====
+
+.A method call
+[example]
+====
+A method is a call whose first argument is the value before the dot.
+
+[source,text]
+----
+xs.count()
+s.split(",")
+d.add(P30D)
+----
+====
+
+.A lambda
+[example]
+====
+A lambda is passed to a function that takes a function parameter.
+
+[source,text]
+----
+terms |> map((t) -> t.designation) |> join(", ")
+sections |> filter((s) -> s.obligation == "normative")
+----
+====
+
+.A call of the wrong arity
+[example]
+====
+A call whose arguments do not match the signature is a diagnostic.
+
+[source,text]
+----
+round() <1>
+----
+<1> A diagnostic: `round` requires at least one argument
+====
+
+==== Notes
+
+A name that resolves to no function is a diagnostic.
+
+==== Implementation notes
+
+1. A conforming reader SHALL check a call against the signature of the
+   function.
+2. A conforming reader SHALL report a call of the wrong arity or argument type
+   as a diagnostic.
+
+=== Strictness and the result algebra
+
+==== Purpose
+
+An expression is strict: a condition is a boolean, an unresolved step is a
+diagnostic, and a step that selects nothing is an empty list.
+
+==== Syntax
+
+.Strictness
+[example]
+====
+There is no truthiness and no silent empty result.
+
+[source,text]
+----
+if this.has-children then count(sections) else 0 <1>
+if sections then 1 else 0 <2>
+sections[type ~= "*.clause"].title <3>
+----
+<1> A boolean condition
+<2> A diagnostic: `sections` is a list, not a boolean
+<3> A diagnostic: a step through a list needs a predicate or an index
+====
+
+.Result splicing
+[example]
+====
+A node splices as content, a list elementwise, a scalar as its text.
+
+[source,text]
+----
+The document has { sections[type ~= "*.clause"] | count } clauses. <1>
+See { #clause-7.title }. <2>
+----
+<1> A scalar spliced as text
+<2> A node spliced as content
+====
+
+==== Notes
+
+`??` and `?.` handle nil explicitly. They apply to a value that evaluated to
+nil, not to a name that does not exist.
+
+==== Implementation notes
+
+1. A conforming reader SHALL require a boolean condition.
+2. A conforming reader SHALL report an unresolved step, name or call as a
+   diagnostic.
+3. A conforming reader SHALL splice a node as content, a list elementwise and
+   a scalar as text.
+
+== Conformance
+
+A conforming Selagraph reader SHALL:
+
+* parse the lexical model, the document form, headings, brace blocks,
+  declarations, values, typed constructs and inline constructs of this
+  document;
+* resolve the brace position as specified in <<brace-position>>;
+* resolve a type value against the loaded vocabulary and not by a keyword;
+* resolve a shorthand from the shorthand declarations of the loaded modules;
+* preserve and report a construct whose type value, name, filter, reference or
+  expression does not resolve;
+* require a boolean condition in every conditional position;
+* evaluate expressions with the precedence and associativity of this document;
+* report every diagnostic with a code, a path, a slot, a value and a
+  constraint.
+
+A conforming Selagraph writer SHALL write a document back in the spelling it
+was written in, except where a normalization of Selagraph Core II states
+otherwise.
+
+A conforming Selagraph processor SHALL evaluate a document as a pure function
+of the document, the loaded models and the options.
+
+[bibliography]
+== Bibliography
+
+* [[[core-2-core,Core II]]] Selagraph Core II, Models and evaluation
+* [[[ext-1-model,Extension 1]]] Selagraph Extension 1, Model import and vocabulary
+* [[[ext-2-surfaces,Extension 2]]] Selagraph Extension 2, Surfaces and data
+* [[[ext-3-projections,Extension 3]]] Selagraph Extension 3, Projections and output
+* [[[ext-4-templates,Extension 4]]] Selagraph Extension 4, Templates and views
+* [[[ext-5-rules,Extension 5]]] Selagraph Extension 5, Rules, derivation and validation
+* [[[ext-6-types,Extension 6]]] Selagraph Extension 6, Types and values
+* [[[ext-7-security,Extension 7]]] Selagraph Extension 7, Security, provenance and trust
+* [[[ext-8-annotation,Extension 8]]] Selagraph Extension 8, Annotation profiles
+* [[[ext-9-domains,Extension 9]]] Selagraph Extension 9, Domain models
+* [[[r1-card,R1]]] Selagraph R1, Syntax reference card
+* [[[r3-diagnostics,R3]]] Selagraph R3, Diagnostics catalogue

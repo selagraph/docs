@@ -1,8 +1,4 @@
-#!/usr/bin/env selagraph
-
 `preamble
-mode: interpretive
-
 ~~ Repeated clauses
 type: demo.section
 

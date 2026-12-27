@@ -1,0 +1,852 @@
+= Selagraph Extension 3: Projections and output
+:docnumber: Extension 3
+:edition: 1
+:revdate: 2026-12-27
+:copyright-year: 2026
+:language: en
+:title-main-en: Projections and output
+:doctype: standard
+:status: working-draft
+:mn-document-class: ribose
+:mn-output-extensions: xml,html,pdf,rxl
+:local-cache-only:
+
+.Foreword
+This document is the third of the Selagraph Extension documents. It specifies
+the projection extension point: how a model declares the outputs a type
+projects to, how an instance is materialized into a wire format, and how a
+document's output directives configure a projection.
+
+== Introduction
+
+Everything produced from a Selagraph document is a projection. A projection is
+a pure function from the graph, a target and options to an output
+representation. HTML, PDF, JSON-LD, SVG, a formula rendering and an attachment
+set are each a projection.
+
+A projection is a *materialization* when it returns an instance of a model in a
+wire format the model declares; it is a *rendering* when it produces a
+presentation. Which projection exists for which type is declared by the model
+and not by the language.
+
+=== Purpose and scope
+
+This specification:
+
+* states the projection contract: a pure function from an instance, a target
+  and options to an output;
+* specifies projection declarations, chaining and unknown targets;
+* specifies materialization, wire mappings and the projection matrix;
+* specifies escaping;
+* specifies output directives: targets, fonts, page flow and styling hooks;
+* specifies the view as the default projection of a type.
+
+=== Conformance
+
+A conforming projection SHALL be a pure function of the instance, the target and
+the options, and SHALL be deterministic.
+
+A conforming projection SHALL escape its own output syntax and SHALL NOT depend
+on the document to escape for it.
+
+A conforming processor SHALL report an unknown target and an unresolved
+directive as diagnostics.
+
+=== How to read this document
+
+Each construct is presented in four subsections: Purpose, Syntax, Notes and
+Implementation notes.
+
+== Normative references
+
+[bibliography]
+== Normative references
+
+* [[[nr-core-1,Core I]]] Selagraph Core I, The language
+* [[[nr-core-2,Core II]]] Selagraph Core II, Models and evaluation
+* [[[nr-ext-1,Extension 1]]] Selagraph Extension 1, Model import and vocabulary
+* [[[nr-ext-2,Extension 2]]] Selagraph Extension 2, Surfaces and data
+* [[[nr-ext-4,Extension 4]]] Selagraph Extension 4, Templates and views
+* [[[nr-ext-9,Extension 9]]] Selagraph Extension 9, Domain models
+* [[[nr-r1,R1]]] Selagraph R1, Syntax reference card
+* [[[nr-r3,R3]]] Selagraph R3, Diagnostics catalogue
+
+== Terms and definitions
+
+=== projection
+
+A pure function from an instance, a target and options to an output
+representation.
+
+=== materialization
+
+A projection to an instance of a model in a wire format the model declares.
+
+=== target
+
+The name of an output form, such as `html`, `pdf`, `xml`, `json`, `svg`,
+`jsonld` or `rxl`.
+
+=== projection declaration
+
+A declaration of a model that names a projection and the targets it serves.
+
+=== output directive
+
+The `output` declaration of a document that states a target and its options.
+
+=== font rule
+
+A declaration in an output directive naming a font family, style, weight, size
+and role, per script or language.
+
+=== page flow
+
+The break, orientation and keep declarations a paged projection honours.
+
+=== styling hook
+
+A `class`, `role` or `span` value a document attaches to a node for a
+projection to style.
+
+=== view
+
+The default projection of a type.
+
+== The projection contract
+
+=== What a projection is
+
+==== Purpose
+
+A projection is a pure function from an instance, a target and options to an
+output representation.
+
+==== Syntax
+
+.The projection function
+[example]
+====
+A projection takes an instance, a target and options and produces an output.
+
+[source,text]
+----
+project(instance, target, options) -> output <1>
+----
+<1> The same arguments produce the same output
+====
+
+.A formula projection
+[example]
+====
+A formula is projected to MathML and to SVG.
+
+[source,text]
+----
+{
+type: math.formula
+surface: asciimath
+projection: mathml <1>
+
+t_90
+}
+----
+<1> The target of the projection
+====
+
+==== Notes
+
+A projection is deterministic: the same instance, target and options produce the
+same output.
+
+==== Implementation notes
+
+1. A conforming projection SHALL be a pure function of the instance, the target
+   and the options.
+2. A conforming projection SHALL be deterministic.
+
+=== Declaring a projection
+
+==== Purpose
+
+A model declares a projection in its document profile.
+
+==== Syntax
+
+.A projection declaration
+[example]
+====
+The declaration names the projection and the target it serves.
+
+[source,lml]
+----
+profile math {
+  projection mathml { target: "mathml" } <1>
+  projection svg { target: "svg" }
+}
+----
+<1> The target the projection serves
+====
+
+.A projection of a document model class
+[example]
+====
+A projection declared for a class projects its instances and the instances of
+its subclasses.
+
+[source,lml]
+----
+profile iso-standard {
+  projection clause-html { target: "html" }
+}
+----
+====
+
+==== Notes
+
+A projection is a function of its model's instances only.
+
+==== Implementation notes
+
+1. A conforming processor SHALL read a projection declaration of a model.
+2. A conforming projection SHALL project the instances of its class and of its
+   subclasses.
+
+=== Chaining projections
+
+==== Purpose
+
+A projection chains: the output of one projection may be the input of another.
+
+==== Syntax
+
+.A projection chain
+[example]
+====
+A formula is projected to MathML and the MathML to an HTML fragment.
+
+[source,text]
+----
+formula → mathml → html-fragment <1>
+----
+<1> Each step is a projection of the value the previous step produced
+====
+
+==== Notes
+
+The chain runs left to right and each step is a projection of the same instance
+or of the value the previous step produced.
+
+==== Implementation notes
+
+1. A conforming processor SHALL chain projections left to right.
+
+=== Unknown targets
+
+==== Purpose
+
+A target that no projection and no output directive declares is a diagnostic.
+
+==== Syntax
+
+.An unknown target
+[example]
+====
+A projection asked for a target it does not serve is reported.
+
+[source,text]
+----
+materialize(sample, to: "htmk") <1>
+----
+<1> A diagnostic: unknown target
+====
+
+==== Notes
+
+A projection asked for a target it does not serve does not return an empty
+output; it reports the target.
+
+==== Implementation notes
+
+1. A conforming processor SHALL report an unknown target as a diagnostic naming
+   the target and the instance.
+
+== Materialization
+
+=== Wire formats
+
+==== Purpose
+
+A materialization is a projection to an instance of a model in a wire format
+the model declares.
+
+==== Syntax
+
+.A materialization
+[example]
+====
+An instance is materialized in the JSON mapping the model declares.
+
+[source,text]
+----
+materialize(bibliographic-item, to: "json") <1>
+----
+<1> The JSON mapping of the bibliographic model
+====
+
+.Wire formats
+[example]
+====
+The wire formats a model may declare.
+
+[cols="1,2",options="header"]
+|===
+| Format | Mapping
+
+| `xml` | xml
+| `key_value` | key_value
+| `yaml` | yaml
+| `json` | json
+| `toml` | toml
+|===
+====
+
+.A node with no mapping
+[example]
+====
+A node whose type declares no mapping for the target is reported.
+
+[source,text]
+----
+materialize(sample, to: "xml") <1>
+----
+<1> A diagnostic when `sample` declares no XML mapping
+====
+
+==== Implementation notes
+
+1. A conforming processor SHALL materialize an instance in every mapping its
+   schema declares.
+2. A conforming processor SHALL report a node whose type declares no mapping
+   for the target as a diagnostic.
+
+=== The projection matrix
+
+==== Purpose
+
+The projection matrix names, for each type, the projections its model declares
+and the targets they serve.
+
+==== Syntax
+
+.A projection matrix entry
+[example]
+====
+A row of the matrix names a type, a projection and a target.
+
+[source,text]
+----
+math.formula → mathml → "mathml" <1>
+math.formula → svg → "svg"
+----
+<1> A formula projects to MathML and to SVG
+====
+
+.The matrix is data
+[example]
+====
+The matrix is generated from the projection declarations of the loaded models.
+
+[source,text]
+----
+matrix = [projection of model for model in loaded]
+----
+====
+
+==== Implementation notes
+
+1. A conforming processor SHALL generate the projection matrix from the
+   projection declarations of the loaded models.
+2. A conforming processor SHALL NOT rely on a fixed table of the language.
+
+== Escaping
+
+=== The projection escapes its syntax
+
+==== Purpose
+
+The projection is responsible for the syntax it writes. An HTML projection
+escapes for HTML; a LaTeX projection escapes for LaTeX; a JSON projection
+escapes for JSON.
+
+==== Syntax
+
+.The projection escapes
+[example]
+====
+The text of a node is content; the projection encodes it for its target.
+
+[source,text]
+----
+A formula is a < b. <1>
+----
+<1> An HTML projection writes `a is a &lt; b`; the document is not escaped by hand
+====
+
+==== Notes
+
+The language has no markup syntax and no escaping of its own beyond its own
+surface.
+
+==== Implementation notes
+
+1. A conforming projection SHALL escape its output for its own syntax.
+2. A conforming projection SHALL NOT rely on the document to escape.
+
+=== Raw passthrough
+
+==== Purpose
+
+The language has no raw HTML and no HTML semantics. A `raw` block is text
+attributed to a target; the projection for that target passes it through.
+
+==== Syntax
+
+.A raw block for one target
+[example]
+====
+The raw block names the target that passes its content through.
+
+[source,text]
+----
+{
+type: raw
+target: html <1>
+
+<span>ready-made markup</span>
+}
+----
+<1> The HTML projection passes it through; other projections do not render it
+====
+
+==== Notes
+
+Raw content is text of the graph, not a construct of the language.
+
+==== Implementation notes
+
+1. A conforming projection SHALL pass through a raw block whose target matches
+   its own target, and SHALL NOT render a raw block of another target.
+
+== Output directives
+
+=== Targets
+
+==== Purpose
+
+An output directive is the document's declaration of a target and its options.
+It is the one place where presentation options are written.
+
+==== Syntax
+
+.An output directive
+[example]
+====
+The document declares the options of each target.
+
+[source,text]
+----
+document {
+  output {
+    pdf {
+      font {
+        family: "Source Serif"
+        role: body
+      }
+    }
+    site {
+      font {
+        family: "Source Sans"
+        role: body
+      }
+    }
+  }
+}
+----
+====
+
+.An unknown target
+[example]
+====
+A directive for a target no projection knows is reported.
+
+[source,text]
+----
+document {
+  output {
+    paper { <1>
+      …
+    }
+  }
+}
+----
+<1> A diagnostic: unknown target
+====
+
+==== Notes
+
+The options are read only by the projection of that target.
+
+==== Implementation notes
+
+1. A conforming processor SHALL read an output directive for every target it
+   recognises.
+2. A conforming processor SHALL report a directive for an unknown target as a
+   diagnostic.
+
+=== Fonts
+
+==== Purpose
+
+A font directive names the fonts a projection uses. Fonts are options of a
+projection, not document content.
+
+==== Syntax
+
+.A font rule
+[example]
+====
+A font rule names the family, style, weight, size and role.
+
+[source,text]
+----
+font {
+  family: "Source Serif" <1>
+  style: normal
+  weight: 400
+  size: 10pt
+  role: body <2>
+}
+----
+<1> The font family
+<2> The role the font applies to
+====
+
+.A font for a script or a language
+[example]
+====
+A font rule may apply to a script or a language.
+
+[source,text]
+----
+font {
+  family: "Noto Serif CJK JP"
+  role: body
+  script.jpne: true <1>
+  lang.ja: true <2>
+}
+----
+<1> Applies to the script named by the ISO 15924 code
+<2> Applies to the language named by the ISO 639 code
+====
+
+.An unresolved font
+[example]
+====
+A font that does not resolve is reported by the font model.
+
+[source,text]
+----
+font {
+  family: "No Such Font" <1>
+  role: body
+}
+----
+<1> A diagnostic: the family does not resolve
+====
+
+==== Notes
+
+The document does not embed a font. A font that does not resolve is a
+diagnostic naming the declaration; fonts are options and changing a font
+changes the projection and not the document.
+
+==== Implementation notes
+
+1. A conforming processor SHALL resolve a font directive through the font
+   model.
+2. A conforming processor SHALL report an unresolved font as a diagnostic.
+
+=== Page flow
+
+==== Purpose
+
+A paged projection honours page-flow declarations on a node; a screen
+projection ignores them.
+
+==== Syntax
+
+.A page break
+[example]
+====
+A node may break before it to the next page or column.
+
+[source,text]
+----
+{
+type: clause
+break: page <1>
+
+The clause begins on a new page.
+}
+----
+<1> A page break before the node
+====
+
+.Orientation and keep
+[example]
+====
+A node may set the orientation of the page and keep its lines together.
+
+[source,text]
+----
+{
+type: annex
+orientation: landscape <1>
+keep: with-next <2>
+}
+----
+<1> The orientation of the page from the node
+<2> Keep the node with the next node
+====
+
+.Page flow on a screen projection
+[example]
+====
+A screen projection ignores a page-flow declaration silently.
+
+[source,text]
+----
+{
+type: clause
+break: page
+}
+----
+====
+
+==== Notes
+
+A declaration is honoured by a paged projection and ignored by a screen
+projection.
+
+==== Implementation notes
+
+1. A conforming paged projection SHALL honour the page-flow declarations of
+   this section.
+2. A conforming screen projection SHALL ignore them.
+
+=== Styling hooks
+
+==== Purpose
+
+A node may carry a styling hook: a `class`, a `role` or a `span` naming a
+category. A projection may style a node by its hook.
+
+==== Syntax
+
+.A styling hook
+[example]
+====
+The node carries a class and a role.
+
+[source,text]
+----
+{
+type: requirement
+class: safety <1>
+role: emphasized <2>
+
+The device shall be earthed.
+}
+----
+<1> A class the projection may style
+<2> A role the projection may style
+====
+
+.A projection that does not know the hook
+[example]
+====
+A projection that does not know the hook renders the node without styling.
+
+[source,text]
+----
+{
+type: requirement
+class: unknown-hook
+}
+----
+====
+
+==== Notes
+
+Style values are honoured per projection: a class honoured by PDF is ignored
+by a projection that does not use it.
+
+==== Implementation notes
+
+1. A conforming projection SHALL honour the styling hooks it declares.
+2. A conforming projection SHALL render a node with an unknown hook without
+   styling.
+
+== Views
+
+=== The view is the default projection
+
+==== Purpose
+
+A view binds a type to its default projection.
+
+==== Syntax
+
+.A view
+[example]
+====
+The view names the projection that renders the type by default.
+
+[source,text]
+----
+view math.formula {
+  show: mathml <1>
+}
+----
+<1> The default projection of the formula type
+====
+
+.An overridden view
+[example]
+====
+An output directive may select another projection for the nodes it names.
+
+[source,text]
+----
+view math.formula {
+  show: mathml
+}
+
+document {
+  output {
+    html {
+      projection: { math.formula: svg } <1>
+    }
+  }
+}
+----
+<1> The HTML projection uses SVG for formulas
+====
+
+==== Notes
+
+A view is a default, not a constraint: every declared projection of the type
+remains available.
+
+==== Implementation notes
+
+1. A conforming projection SHALL use the view of a type as the default
+   projection of the type.
+2. A conforming output directive MAY override the default projection for the
+   nodes it names.
+
+== A worked example
+
+=== A model with two projections
+
+==== Purpose
+
+A worked example declares two projections of one class and a view that selects
+the default.
+
+==== Syntax
+
+.The model
+[example]
+====
+The model declares the projections and the view.
+
+[source,lml]
+----
+profile demo {
+  projection demo-card { target: "html" }
+  projection demo-json { target: "json" }
+}
+
+view demo.sample {
+  show: demo-card
+}
+----
+====
+
+.The document
+[example]
+====
+The document fills the class and configures an output directive.
+
+[source,text]
+----
+`preamble
+use demo
+
+{
+type: demo.sample
+id: sample-1
+mass: 2.5 µg
+}
+
+document {
+  output {
+    html {
+      projection: { demo.sample: demo-json }
+    }
+  }
+}
+----
+====
+
+==== Implementation notes
+
+1. A conforming processor SHALL resolve both projections of the worked model
+   and use the view as the default projection.
+
+== Conformance
+
+A conforming projection SHALL be a pure function of the instance, the target
+and the options, and SHALL be deterministic.
+
+A conforming projection SHALL declare the targets it serves and SHALL report an
+unknown target as a diagnostic.
+
+A conforming projection SHALL escape its output for its own syntax and SHALL
+NOT depend on the document to escape.
+
+A conforming processor SHALL read an output directive for every target it
+recognises and SHALL report a directive for an unknown target as a diagnostic.
+
+A conforming processor SHALL resolve a font directive through the font model
+and SHALL report an unresolved font as a diagnostic.
+
+A conforming paged projection SHALL honour the page-flow declarations of this
+document; a screen projection SHALL ignore them.
+
+A conforming projection SHALL use the view of a type as the default projection
+of that type.
+
+[bibliography]
+== Bibliography
+
+* [[[core-1-language,Core I]]] Selagraph Core I, The language
+* [[[core-2-evaluation,Core II]]] Selagraph Core II, Models and evaluation
+* [[[ext-1-vocabulary,Extension 1]]] Selagraph Extension 1, Model import and vocabulary
+* [[[ext-2-surfaces,Extension 2]]] Selagraph Extension 2, Surfaces and data
+* [[[ext-4-templates,Extension 4]]] Selagraph Extension 4, Templates and views
+* [[[ext-9-domains,Extension 9]]] Selagraph Extension 9, Domain models
+* [[[r1-syntax,R1]]] Selagraph R1, Syntax reference card
+* [[[r3-diagnostics,R3]]] Selagraph R3, Diagnostics catalogue

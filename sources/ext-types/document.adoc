@@ -1,0 +1,888 @@
+= Selagraph Extension 6: Types and values
+:docnumber: Extension 6
+:edition: 1
+:revdate: 2026-12-27
+:copyright-year: 2026
+:language: en
+:title-main-en: Types and values
+:doctype: standard
+:status: working-draft
+:mn-document-class: ribose
+:mn-output-extensions: xml,html,pdf,rxl
+:local-cache-only:
+
+.Foreword
+This document is the sixth of the Selagraph Extension documents. It specifies
+the types-and-values extension point: how a model adds value kinds, units, eras,
+formulas and version schemes, and how every value is checked.
+
+== Introduction
+
+A Selagraph document is a graph of typed values. The value algebra defines the
+value kinds a declaration, a slot or an expression may take. A model may extend
+the algebra with the domain models: the units of a quantity, the eras of a
+calendar, the formulas of mathematics, the schemes of a version.
+
+This document specifies the value algebra, the literal forms, the units and
+quantities, the dates and eras, the formulas and the version schemes, and the
+strictness of type checking.
+
+=== Purpose and scope
+
+This specification:
+
+* specifies the value algebra and its literal forms;
+* specifies quantities, units, dimensions, conversions and uncertainty;
+* specifies dates, times, durations, intervals and eras;
+* specifies formulas and their surfaces;
+* specifies version schemes;
+* specifies the type checking, strictness and equality of values.
+
+=== Conformance
+
+A conforming processor SHALL implement every value kind of the value algebra
+and SHALL check a value against the type of its slot or declaration.
+
+A conforming processor SHALL NOT coerce a value to another type implicitly, and
+SHALL NOT treat a non-boolean value as a condition.
+
+A conforming processor SHALL preserve a value whose type, unit or name does not
+resolve and SHALL report it as a diagnostic.
+
+=== How to read this document
+
+Each construct is presented in four subsections: Purpose, Syntax, Notes and
+Implementation notes.
+
+== Normative references
+
+[bibliography]
+== Normative references
+
+* [[[nr-core-1,Core I]]] Selagraph Core I, The language
+* [[[nr-core-2,Core II]]] Selagraph Core II, Models and evaluation
+* [[[nr-ext-1,Extension 1]]] Selagraph Extension 1, Model import and vocabulary
+* [[[nr-ext-2,Extension 2]]] Selagraph Extension 2, Surfaces and data
+* [[[nr-ext-3,Extension 3]]] Selagraph Extension 3, Projections and output
+* [[[nr-r1,R1]]] Selagraph R1, Syntax reference card
+* [[[nr-r3,R3]]] Selagraph R3, Diagnostics catalogue
+
+== Terms and definitions
+
+=== value
+
+A datum of the graph: the content of a slot, a declaration or an expression
+result.
+
+=== value type
+
+One of the kinds of value of the value algebra.
+
+=== quantity
+
+A number with a unit, optionally with an uncertainty and significant figures.
+
+=== dimension
+
+The dimension of a unit, derived from its unit expression.
+
+=== uncertainty
+
+The uncertainty carried with a quantity.
+
+=== significant figures
+
+The number of digits of a quantity that are meaningful.
+
+=== formula
+
+A semantic formula tree: a value of the math model.
+
+=== era
+
+A named period of a calendar, with a start and an end.
+
+=== version scheme
+
+A declarative scheme by which a version string is parsed, compared and
+ordered.
+
+=== conversion
+
+An explicit function from one value to another.
+
+== The extension contract
+
+=== What a model may add
+
+==== Purpose
+
+A model may add value kinds, units, eras, formulas and version schemes to the
+value algebra.
+
+==== Syntax
+
+.Units and eras
+[example]
+====
+The units model declares the units; the era model declares the eras.
+
+[source,lml]
+----
+namespace units prefix units iri "https://example.org/ns/units#"
+
+class Quantity {
+  value: number
+  unit: Unit
+}
+
+class Unit {
+  symbol: string
+  dimension: string
+}
+----
+====
+
+.A version scheme
+[example]
+====
+The version model declares a version scheme.
+
+[source,lml]
+----
+class VersionScheme {
+  id: string
+  pattern: string
+  order: [string]
+}
+----
+====
+
+==== Notes
+
+Every addition is data: a new unit, a new era, a new scheme. No addition
+changes the grammar.
+
+==== Implementation notes
+
+1. A conforming processor SHALL read the value kinds, units, eras, formulas and
+   version schemes a model declares.
+
+=== What a model may not change
+
+==== Purpose
+
+A model may not change the meaning of a value kind or the strictness of type
+checking.
+
+==== Syntax
+
+.A value meaning
+[example]
+====
+A quantity is a value of the units model; a model cannot redefine it.
+
+[source,text]
+----
+mass: 2.5 µg <1>
+----
+<1> A value of the units model, checked against it
+====
+
+.A truthiness
+[example]
+====
+A model cannot make a non-boolean a condition.
+
+[source,text]
+----
+if sections then 1 else 0 <1>
+----
+<1> A diagnostic: `sections` is a list, not a boolean
+====
+
+==== Implementation notes
+
+1. A conforming processor SHALL NOT let a model change the meaning of a value
+   kind.
+2. A conforming processor SHALL require a boolean for every condition.
+
+== Value types
+
+=== The value algebra
+
+==== Purpose
+
+Every value is one of the kinds of the value algebra.
+
+==== Syntax
+
+.The value kinds
+[example]
+====
+The value kinds of the algebra.
+
+[cols="1,3",options="header"]
+|===
+| Kind | Meaning
+
+| nil | the absence of a value, written `nil`
+| boolean | `true` or `false`
+| number | an integer or a decimal number
+| quantity | a number with a unit, optionally an uncertainty
+| string | a sequence of characters
+| date, time, datetime | an instant or a day, at a declared precision
+| duration | a length of time
+| interval | a span between two instants or dates
+| range | a sequence from a start to an end
+| list | an ordered sequence of values
+| ordered map | an ordered set of key-value entries
+| record | an instance of a model class
+| reference | a pointer to a node by identifier
+| type | a type value
+| function | a function value
+| projection | a projection value
+| formula | a semantic formula value
+| node | a node of the model-text-graph
+|===
+====
+
+==== Notes
+
+The kinds divide into scalar values, composite values and referential values.
+
+==== Implementation notes
+
+1. A conforming processor SHALL implement every value kind of this table.
+
+=== Numbers and quantities
+
+==== Purpose
+
+A number is an integer or a decimal. A quantity is a number with a unit,
+optionally with an uncertainty and significant figures.
+
+==== Syntax
+
+.Numbers
+[example]
+====
+Integers, decimals and an exponent.
+
+[source,text]
+----
+42
+3.14159
+6.022e23
+-7
+----
+====
+
+.Quantities
+[example]
+====
+A number and a unit expression.
+
+[source,text]
+----
+15 %
+1,4 mm
+25 °C
+9.80665 m/s²
+100 mg/kg
+----
+====
+
+.An uncertainty
+[example]
+====
+The uncertainty is written after a plus-or-minus sign.
+
+[source,text]
+----
+2.5 ± 0.1 µg <1>
+----
+<1> The uncertainty is a quantity of the same unit
+====
+
+.A dimension mismatch
+[example]
+====
+An operation on incompatible dimensions is a diagnostic.
+
+[source,text]
+----
+2.5 µg + 1.4 mm <1>
+----
+<1> A diagnostic: mass and length are incompatible
+====
+
+.A conversion
+[example]
+====
+A conversion is explicit and names its target unit.
+
+[source,text]
+----
+convert(2.5 µg, to: "g") <1>
+----
+<1> The quantity is converted to grams
+====
+
+==== Notes
+
+A quantity carries its significant figures: the digits written in its literal.
+A conversion preserves the significant figures of its input.
+
+==== Implementation notes
+
+1. A conforming processor SHALL check the dimension of every operation on
+   quantities.
+2. A conforming processor SHALL convert a quantity only on an explicit
+   conversion.
+3. A conforming processor SHALL preserve the significant figures of a quantity.
+
+=== Dates, intervals and eras
+
+==== Purpose
+
+A date, a time, a duration and an interval are ISO 8601 values. An era is a
+named period of a calendar.
+
+==== Syntax
+
+.Dates and durations
+[example]
+====
+A date states the precision at which it is written.
+
+[source,text]
+----
+2016-05-01
+2016-05-01T09:00:00Z
+2016
+2016-05
+P30D
+PT2H30M
+----
+====
+
+.An interval
+[example]
+====
+An interval is two dates separated by a slash.
+
+[source,text]
+----
+2016-01-01/2017-01-01 <1>
+2016-01-01/P1Y <2>
+----
+<1> An interval of two dates
+<2> The same interval, the end given as a duration
+====
+
+.An era
+[example]
+====
+An era is a named period with a start and an end.
+
+[source,text]
+----
+{
+type: era.era
+id: heisei
+name: Heisei
+start: 1989-01-08
+end: 2019-04-30
+}
+----
+====
+
+.A date in an era
+[example]
+====
+A date may be expressed in an era and resolved to its ISO 8601 date.
+
+[source,text]
+----
+{ type: date.han, era: "Heisei", year: 1, month: 1, day: 8 | }
+----
+====
+
+==== Notes
+
+A date does not gain a precision it was not written with.
+
+==== Implementation notes
+
+1. A conforming processor SHALL read a date, time, duration and interval as
+   ISO 8601 values.
+2. A conforming processor SHALL resolve an era date through the era model.
+3. A conforming processor SHALL preserve the precision of a date.
+
+=== Formulas
+
+==== Purpose
+
+A formula is a semantic formula tree, not a string. It is written in a formula
+surface and read into its model.
+
+==== Syntax
+
+.A formula
+[example]
+====
+The formula is written in a surface of the math model.
+
+[source,text]
+----
+{
+type: math.formula
+surface: asciimath
+t_90 = (0.5 (x - mu)^2) / sigma
+}
+----
+====
+
+.An inline formula
+[example]
+====
+A formula may be an inline construct.
+
+[source,text]
+----
+The time is { type: math.formula, surface: asciimath | t_90 }.
+----
+====
+
+.A projection of a formula
+[example]
+====
+A formula projects to MathML, to SVG and to LaTeX.
+
+[source,text]
+----
+{
+type: math.formula
+surface: asciimath
+projection: mathml <1>
+
+t_90
+}
+----
+<1> The target of the projection
+====
+
+==== Notes
+
+The formula model and its surfaces are the extension point of mathematics
+(Selagraph Extension 2 and Selagraph Extension 3).
+
+==== Implementation notes
+
+1. A conforming processor SHALL read a formula from its surface into its model.
+2. A conforming processor SHALL preserve the formula text alongside the
+   instance.
+
+=== Versions
+
+==== Purpose
+
+A version is a value of the versionian model: a version string parsed by a
+declarative version scheme.
+
+==== Syntax
+
+.A version
+[example]
+====
+The version declares its scheme and its value.
+
+[source,text]
+----
+{
+type: version
+scheme: semver
+value: "1.2.3"
+}
+----
+====
+
+.A version scheme
+[example]
+====
+A scheme declares how a version string is parsed and compared.
+
+[source,lml]
+----
+class VersionScheme {
+  id: string
+  pattern: string
+  order: [string]
+}
+----
+====
+
+.A comparison
+[example]
+====
+Two versions of the same scheme compare by their components.
+
+[source,text]
+----
+version("1.2.3") < version("1.3.0")
+----
+====
+
+.A string that does not parse
+[example]
+====
+A version string that does not parse under its scheme is a diagnostic.
+
+[source,text]
+----
+{
+type: version
+scheme: semver
+value: "one.two.three" <1>
+}
+----
+<1> A diagnostic: the value does not parse under `semver`
+====
+
+==== Implementation notes
+
+1. A conforming processor SHALL parse a version under its scheme.
+2. A conforming processor SHALL order two versions of the same scheme only.
+
+== Type checking
+
+=== Value types and model classes
+
+==== Purpose
+
+A slot, a declaration or a function parameter is either untyped or has a type:
+a value type, a class, or a type expression.
+
+==== Syntax
+
+.A typed slot
+[example]
+====
+The slot is typed by a class of the vocabulary.
+
+[source,lml]
+----
+class Requirement {
+  verification: Verification <1>
+}
+----
+<1> A slot typed by a class
+====
+
+.A collection type
+[example]
+====
+A slot may be typed by a list of a class.
+
+[source,lml]
+----
+class Document {
+  sections: [Section] <1>
+}
+----
+<1> A list of sections
+====
+
+.An optional type
+[example]
+====
+A slot may be optional.
+
+[source,lml]
+----
+class Document {
+  abstract: string? <1>
+}
+----
+<1> An optional string
+====
+
+==== Notes
+
+A value of a subclass satisfies a slot typed by its superclass.
+
+==== Implementation notes
+
+1. A conforming processor SHALL check a value against the declared type of its
+   slot or declaration.
+
+=== Strictness
+
+==== Purpose
+
+Every condition is a boolean. A non-boolean condition is a diagnostic; there is
+no truthiness.
+
+==== Syntax
+
+.A boolean condition
+[example]
+====
+A condition is a boolean.
+
+[source,text]
+----
+if this.has-children then count(sections) else 0 <1>
+----
+<1> A boolean condition
+====
+
+.A non-boolean condition
+[example]
+====
+A list is not a boolean.
+
+[source,text]
+----
+if sections then 1 else 0 <1>
+----
+<1> A diagnostic: the condition is not a boolean
+====
+
+.An empty value is not false
+[example]
+====
+An empty string, a zero and an empty list are values, not false.
+
+[source,text]
+----
+"" ?? "default" <1>
+0 ?? 1 <2>
+[] ?? [1] <3>
+----
+<1> `""` is not nil; the result is `""`
+<2> `0` is not nil; the result is `0`
+<3> `[]` is not nil; the result is `[]`
+====
+
+==== Implementation notes
+
+1. A conforming processor SHALL require a boolean for every condition.
+2. A conforming processor SHALL NOT apply truthiness to a non-boolean.
+
+=== Equality
+
+==== Purpose
+
+Two values are equal when they have the same type and the same content.
+
+==== Syntax
+
+.Equal values
+[example]
+====
+Two numbers, two strings and two quantities of the same unit are equal.
+
+[source,text]
+----
+1 == 1
+"text" == "text"
+2.5 µg == 2.5 µg
+----
+====
+
+.Unequal values
+[example]
+====
+A number and a quantity are not equal even where the unit is of bound 1; a date
+and a datetime are not equal.
+
+[source,text]
+----
+1 == 1 mm <1>
+2016-05-01 == 2016-05-01T00:00:00Z <2>
+----
+<1> False: a number is not a quantity
+<2> False: a date is not a datetime
+====
+
+==== Implementation notes
+
+1. A conforming processor SHALL compare values by type and content.
+
+=== Conversions
+
+==== Purpose
+
+There are no implicit conversions. A conversion is an explicit function that
+names its source and its target.
+
+==== Syntax
+
+.An explicit conversion
+[example]
+====
+A conversion names its target.
+
+[source,text]
+----
+number("42") <1>
+string(17301) <2>
+convert(2.5 µg, to: "g") <3>
+----
+<1> A string to a number
+<2> A number to a string
+<3> A quantity to another unit
+====
+
+.An impossible conversion
+[example]
+====
+A conversion that cannot be performed is a diagnostic.
+
+[source,text]
+----
+number("forty-two") <1>
+----
+<1> A diagnostic: the string is not a number
+====
+
+==== Implementation notes
+
+1. A conforming processor SHALL NOT coerce a value implicitly.
+2. A conforming processor SHALL report a conversion that cannot be performed
+   as a diagnostic.
+
+== Unresolved values
+
+=== Preserving an unresolved value
+
+==== Purpose
+
+A value whose type, unit or reference does not resolve is preserved and
+reported.
+
+==== Syntax
+
+.An unresolved unit
+[example]
+====
+A quantity whose unit does not resolve is preserved.
+
+[source,text]
+----
+mass: 5 blorps <1>
+----
+<1> A diagnostic: no such unit; the quantity is preserved
+====
+
+.An unresolved type
+[example]
+====
+A value whose type does not resolve is preserved.
+
+[source,text]
+----
+{
+type: unknown.sample <1>
+
+The content is preserved.
+}
+----
+<1> A diagnostic: no such type
+====
+
+==== Notes
+
+An unresolved value is never replaced by nil, an empty string or an empty list.
+
+==== Implementation notes
+
+1. A conforming processor SHALL preserve an unresolved value with its authored
+   text.
+2. A conforming processor SHALL report an unresolved value as a diagnostic.
+
+== A worked example
+
+=== A document of quantities, dates and a formula
+
+==== Purpose
+
+A worked example exercises the value kinds of this extension.
+
+==== Syntax
+
+.The document
+[example]
+====
+The document declares a quantity, a date, a formula and a version.
+
+[source,text]
+----
+`preamble
+use units
+use math
+
+{
+type: rice.sample
+id: sample-1
+mass: 2.5 ± 0.1 µg <1>
+moisture: 15 %
+revdate: 2016-05-01 <2>
+}
+
+{
+type: math.formula
+surface: asciimath
+projection: mathml
+
+t_90 <3>
+}
+
+{
+type: version
+scheme: semver
+value: "1.2.3" <4>
+}
+----
+<1> A quantity with an uncertainty
+<2> A date at the precision of a day
+<3> A formula in the asciimath surface
+<4> A version of the semver scheme
+====
+
+==== Implementation notes
+
+1. A conforming processor SHALL read every value of the worked example and
+   check it against its model.
+
+== Conformance
+
+A conforming processor SHALL implement every value kind of the value algebra and
+the literal form of each.
+
+A conforming processor SHALL check a value against the declared type of the
+slot or declaration it fills.
+
+A conforming processor SHALL NOT coerce values implicitly and SHALL NOT apply
+truthiness to a non-boolean condition.
+
+A conforming processor SHALL compare values by type and content.
+
+A conforming processor SHALL preserve an unresolved value with its authored
+text and report it as a diagnostic.
+
+A conforming processor SHALL carry the precision of a date, the uncertainty of
+a quantity and the significant figures written with a quantity.
+
+[bibliography]
+== Bibliography
+
+* [[[core-1-language,Core I]]] Selagraph Core I, The language
+* [[[core-2-evaluation,Core II]]] Selagraph Core II, Models and evaluation
+* [[[ext-1-vocabulary,Extension 1]]] Selagraph Extension 1, Model import and vocabulary
+* [[[ext-2-surfaces,Extension 2]]] Selagraph Extension 2, Surfaces and data
+* [[[ext-3-projections,Extension 3]]] Selagraph Extension 3, Projections and output
+* [[[r1-syntax,R1]]] Selagraph R1, Syntax reference card
+* [[[r3-diagnostics,R3]]] Selagraph R3, Diagnostics catalogue

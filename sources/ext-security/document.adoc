@@ -1,0 +1,903 @@
+= Selagraph Extension 7: Security, provenance and trust
+:docnumber: Extension 7
+:edition: 1
+:revdate: 2026-12-27
+:copyright-year: 2026
+:language: en
+:title-main-en: Security, provenance and trust
+:doctype: standard
+:status: working-draft
+:mn-document-class: ribose
+:mn-output-extensions: xml,html,pdf,rxl
+:local-cache-only:
+
+.Foreword
+This document is the seventh of the Selagraph Extension documents. It specifies
+the security extension point: classification, protection, signed chain anchors,
+capabilities, policy and the materialization views by which a protected
+document is projected.
+
+== Introduction
+
+A document may carry content of different classifications, may be protected so
+that only a holder of a capability can read it, and may carry a record of who
+signed it and when. The security layer is a model: its constructs are typed
+nodes of the graph, and its guarantees are those of the encryption and signature
+systems the model names.
+
+The concepts are the layered confidentiality and signed provenance of the
+Engyon protection model: classification scoping, protected and stored content,
+immutable content, chain anchors in a directed acyclic graph, capabilities,
+policy rules, key escrow and rotation, post-quantum algorithms and threshold
+signatures.
+
+=== Purpose and scope
+
+This specification:
+
+* states the security extension contract;
+* specifies classification, its levels and its effective classification;
+* specifies protection: protected, stored and immutable content;
+* specifies chain anchors and chain verification;
+* specifies capabilities and policy;
+* specifies the algorithms, escrow and rotation;
+* specifies the materialization views: full, protected and sanitized;
+* specifies the trust boundary of a pure evaluation.
+
+=== Conformance
+
+A conforming security processor SHALL compute the effective classification of
+every node by the scoping rules of this document.
+
+A conforming security processor SHALL verify a chain anchor against its parents,
+its signer and its payload hash before accepting it.
+
+A conforming security processor SHALL NOT read a key from a file, a device or
+the network during evaluation; keys are options.
+
+=== How to read this document
+
+Each construct is presented in four subsections: Purpose, Syntax, Notes and
+Implementation notes.
+
+== Normative references
+
+[bibliography]
+== Normative references
+
+* [[[nr-core-1,Core I]]] Selagraph Core I, The language
+* [[[nr-core-2,Core II]]] Selagraph Core II, Models and evaluation
+* [[[nr-ext-1,Extension 1]]] Selagraph Extension 1, Model import and vocabulary
+* [[[nr-ext-3,Extension 3]]] Selagraph Extension 3, Projections and output
+* [[[nr-r1,R1]]] Selagraph R1, Syntax reference card
+* [[[nr-r3,R3]]] Selagraph R3, Diagnostics catalogue
+
+== Terms and definitions
+
+=== classification
+
+A level assigned to content: public, internal, confidential or secret.
+
+=== effective classification
+
+The classification a node has after the scoping rules are applied.
+
+=== protected content
+
+Content that is encrypted at rest and readable only with a capability.
+
+=== stored content
+
+Content held by its content address, a hash of its content.
+
+=== immutable content
+
+Content that no change may alter.
+
+=== chain anchor
+
+A signed record of a payload hash, its parents, its signer and its timestamp.
+
+=== capability
+
+A key or a right that enables an operation: viewer, reader, decryptor, signer,
+verifier.
+
+=== policy
+
+The rules that state who may do what, under what condition and with what
+effect.
+
+=== materialization view
+
+The form in which a protected document is projected: full, protected or
+sanitized.
+
+== The extension contract
+
+=== What a model may declare
+
+==== Purpose
+
+A model may declare security classes: classifications, protections, anchors,
+capabilities and policies.
+
+==== Syntax
+
+.Security declarations
+[example]
+====
+The model declares a classification enum and the protection classes.
+
+[source,lml]
+----
+enum Classification { public, internal, confidential, secret } <1>
+
+class Protected {
+  recipients: [string]
+  algorithm: string
+}
+----
+<1> The classification levels of the model
+====
+
+.A policy declaration
+[example]
+====
+The model declares a policy rule.
+
+[source,lml]
+----
+class PolicyRule {
+  condition: string
+  action: string
+}
+----
+====
+
+==== Implementation notes
+
+1. A conforming processor SHALL read the security classes a model declares.
+
+=== What a model may not change
+
+==== Purpose
+
+A model may not change the cryptographic algorithms or the scoping rules of this
+document.
+
+==== Syntax
+
+.An algorithm
+[example]
+====
+The algorithm is named by the model and checked against the admitted set.
+
+[source,text]
+----
+{
+type: security.protected
+algorithm: aes-256-gcm <1>
+}
+----
+<1> An admitted algorithm
+====
+
+.An inadmissible algorithm
+[example]
+====
+An algorithm not listed in this document is a diagnostic.
+
+[source,text]
+----
+{
+type: security.protected
+algorithm: des <1>
+}
+----
+<1> A diagnostic: the algorithm is not admitted
+====
+
+==== Implementation notes
+
+1. A conforming processor SHALL admit the algorithms of this document and SHALL
+   report another algorithm as a diagnostic.
+
+== Classification
+
+=== Levels and scoping
+
+==== Purpose
+
+Content carries a classification. The levels are ordered; a scope applies to the
+subtree of the node that declares it.
+
+==== Syntax
+
+.A classification
+[example]
+====
+A node declares its classification.
+
+[source,text]
+----
+{
+type: clause
+classification: confidential <1>
+
+The clause is confidential.
+}
+----
+<1> The classification of the node
+====
+
+.A scope
+[example]
+====
+A document declares a classification scope.
+
+[source,text]
+----
+security {
+  classification: internal <1>
+  levels: [public, internal, confidential, secret]
+}
+----
+<1> The default level of the scope
+====
+
+.A nested scope
+[example]
+====
+A scope applies to the subtree of the node that declares it.
+
+[source,text]
+----
+{
+type: clause
+classification: confidential
+
+{
+type: note
+
+The note inherits the confidential level. <1>
+}
+}
+----
+<1> The child takes the effective level of its parent
+====
+
+==== Notes
+
+The levels are ordered: public ⊂ internal ⊂ confidential ⊂ secret.
+
+==== Implementation notes
+
+1. A conforming processor SHALL read the classification of a node and the scope
+   of a document.
+
+=== Effective classification
+
+==== Purpose
+
+The effective classification of a node is the highest of its own level, the
+effective level of its parent and the default level of its scope.
+
+==== Syntax
+
+.An inherited level
+[example]
+====
+A child of a confidential node is confidential.
+
+[source,text]
+----
+{
+type: clause
+classification: confidential
+
+{
+type: note
+
+This note is confidential. <1>
+}
+}
+----
+<1> The effective level of the note is confidential
+====
+
+.A lowered level
+[example]
+====
+A child that declares a lower level than its parent is reported and takes the
+level of its parent.
+
+[source,text]
+----
+{
+type: clause
+classification: confidential
+
+{
+type: note
+classification: public <1>
+
+This note is still confidential.
+}
+}
+----
+<1> A diagnostic: the child attempts to lower its parent's classification
+====
+
+==== Implementation notes
+
+1. A conforming processor SHALL compute the effective classification of a node
+   from its own level, its ancestors and its scope.
+2. A conforming processor SHALL report a node that declares a level lower than
+   its parent's effective level.
+
+== Protection
+
+=== Protected content
+
+==== Purpose
+
+Protected content is encrypted; it is unreadable without a decryptor capability.
+
+==== Syntax
+
+.Protected content
+[example]
+====
+The node declares its protection and its recipients.
+
+[source,text]
+----
+{
+type: clause
+security.protected { <1>
+  recipients: [alice, bob]
+  algorithm: aes-256-gcm
+}
+
+The clause is encrypted.
+}
+----
+<1> The protection of the node
+====
+
+.A reader without a capability
+[example]
+====
+A processor without a decryptor capability sees the ciphertext.
+
+[source,text]
+----
+materialize(document, view: "protected") <1>
+----
+<1> Protected content remains encrypted
+====
+
+==== Implementation notes
+
+1. A conforming processor SHALL read a protection declaration and encrypt the
+   content with the named algorithm.
+
+=== Stored and immutable content
+
+==== Purpose
+
+Stored content is held by its content address; immutable content is content that
+no change may alter.
+
+==== Syntax
+
+.Stored content
+[example]
+====
+The node names the algorithm and the address of its content.
+
+[source,text]
+----
+security.stored {
+  algorithm: sha3-256
+  address: "b94d27b9934d3e08…"
+}
+----
+====
+
+.Immutable and muted content
+[example]
+====
+Immutable content cannot change; muted content produces no output.
+
+[source,text]
+----
+{
+type: draft-note
+security.immutable: <1>
+security.muted: <2>
+
+The note is preserved and produces no output.
+}
+----
+<1> The content cannot change
+<2> The content produces no output
+====
+
+==== Notes
+
+A content address that does not match the content retrieved is a diagnostic.
+
+==== Implementation notes
+
+1. A conforming processor SHALL verify a content address against the content it
+   retrieves.
+2. A conforming processor SHALL NOT alter immutable content and SHALL NOT emit
+   muted content.
+
+== Chain anchors
+
+=== The anchor
+
+==== Purpose
+
+A chain anchor records that a payload had a given hash at a given time, signed
+by a given signer.
+
+==== Syntax
+
+.A chain anchor
+[example]
+====
+The anchor names its parents, its signer, its timestamp and its signature.
+
+[source,text]
+----
+security.chain-anchor {
+  id: anchor-3
+  parents: [anchor-1, anchor-2]
+  signer: alice
+  timestamp: 2026-12-27T10:00:00Z
+  payload-hash: "sha3-256:…"
+  signature: "ml-dsa:…"
+}
+----
+====
+
+.The chain
+[example]
+====
+The anchors form a directed acyclic graph.
+
+[source,text]
+----
+anchor-1 → anchor-3 ← anchor-2
+----
+====
+
+==== Implementation notes
+
+1. A conforming processor SHALL read a chain anchor with its parents, its
+   signer, its timestamp, its payload hash and its signature.
+
+=== Verification
+
+==== Purpose
+
+`verify-chain` verifies the chain ending at an anchor.
+
+==== Syntax
+
+.A verification
+[example]
+====
+The chain is verified against its parents, its signer, its payload hash and the
+monotonic timestamps.
+
+[source,text]
+----
+verify-chain(anchor-3)
+----
+====
+
+.A failed verification
+[example]
+====
+A chain that fails verification is reported at the failing anchor.
+
+[source,text]
+----
+verify-chain(anchor-3) <1>
+----
+<1> A diagnostic: the signature does not verify
+====
+
+==== Notes
+
+The chain terminates at a trust root of the policy.
+
+==== Implementation notes
+
+1. A conforming processor SHALL verify each anchor's signature, payload hash,
+   parents and monotonic timestamps.
+2. A conforming processor SHALL report a failed verification at the failing
+   anchor.
+
+== Capabilities and policy
+
+=== Capabilities
+
+==== Purpose
+
+A capability is a key or a right that enables an operation.
+
+==== Syntax
+
+.The capabilities
+[example]
+====
+The capabilities of the model.
+
+[cols="1,3",options="header"]
+|===
+| Capability | Enables
+
+| viewer | reading the document's structure and its unprotected content
+| reader | reading protected content as plaintext
+| decryptor | decrypting protected content
+| signer | signing an anchor
+| verifier | verifying a signature
+|===
+====
+
+.A capability grant
+[example]
+====
+The capabilities granted to a holder are the union of those its keys and its
+group memberships grant.
+
+[source,text]
+----
+capabilities: {
+  reader: [alice, bob]
+  signer: [alice]
+}
+----
+====
+
+==== Implementation notes
+
+1. A conforming processor SHALL read the capabilities granted to a holder as
+   the union of its grants.
+
+=== Policy rules
+
+==== Purpose
+
+A policy states the rules of the document's security: a condition and an
+action.
+
+==== Syntax
+
+.A policy rule
+[example]
+====
+The rule states a condition and an action.
+
+[source,text]
+----
+security.policy {
+  trust-root: [alice, bob]
+  monotonic-timestamps: true
+
+  rule {
+    when: this.classification == "secret" <1>
+    then: require: [reader: alice] <2>
+  }
+}
+----
+<1> A boolean condition over the node
+<2> The action of the rule
+====
+
+.A per-WORD requirement
+[example]
+====
+A requirement is evaluated per unit of content.
+
+[source,text]
+----
+rule {
+  when: this.classification in ["confidential", "secret"]
+  then: require: [decryptor: alice]
+}
+----
+====
+
+==== Notes
+
+A rule condition is a boolean expression over the node's attributes.
+
+==== Implementation notes
+
+1. A conforming processor SHALL evaluate a policy rule with a boolean
+   condition.
+2. A conforming processor SHALL require a capability where a rule requires it.
+
+== Algorithms, escrow and rotation
+
+=== The admitted algorithms
+
+==== Purpose
+
+The model admits the algorithms of this document and no others.
+
+==== Syntax
+
+.The algorithms
+[example]
+====
+The admitted algorithms.
+
+[cols="1,2",options="header"]
+|===
+| Purpose | Algorithms
+
+| Content encryption | AES-256-GCM, AES-256-SIV, AES-256-GCM-SIV
+| Hashing | SHA-3-256, SHA-3-512
+| Key derivation | Argon2id, Scrypt, PBKDF2
+| Signatures | ML-DSA, composite signatures
+| Key encapsulation | ML-KEM, composite KEM
+| Threshold | threshold signatures and threshold decryption
+|===
+====
+
+.An inadmissible algorithm
+[example]
+====
+An algorithm not listed is a diagnostic.
+
+[source,text]
+----
+{
+type: security.protected
+algorithm: des <1>
+}
+----
+<1> A diagnostic: the algorithm is not admitted
+====
+
+==== Implementation notes
+
+1. A conforming processor SHALL admit the algorithms of this table.
+2. A conforming processor SHALL report another algorithm as a diagnostic.
+
+=== Escrow and rotation
+
+==== Purpose
+
+An escrow is a copy of a key held for recovery; a rotation replaces a key and
+rewraps the content key.
+
+==== Syntax
+
+.An escrow
+[example]
+====
+The escrow names its holder and its algorithm.
+
+[source,text]
+----
+security.escrow {
+  holder: "escrow@example.org"
+  algorithm: ml-kem-768
+}
+----
+====
+
+.A rotation
+[example]
+====
+A rotation declares its predecessor and its successor.
+
+[source,text]
+----
+security.rotation {
+  predecessor: key-2025
+  successor: key-2026
+}
+----
+====
+
+==== Implementation notes
+
+1. A conforming processor SHALL read an escrow and a rotation declaration.
+
+== Materialization views
+
+=== The views
+
+==== Purpose
+
+A protected document materializes in one of three views: full, protected or
+sanitized.
+
+==== Syntax
+
+.The full view
+[example]
+====
+The document as authored, available only to a holder of the required
+capabilities.
+
+[source,text]
+----
+materialize(document, view: "full")
+----
+====
+
+.The protected view
+[example]
+====
+All content with protected content still encrypted.
+
+[source,text]
+----
+materialize(document, view: "protected")
+----
+====
+
+.The sanitized view
+[example]
+====
+All unprotected content, with protected content removed.
+
+[source,text]
+----
+materialize(document, view: "sanitized")
+----
+====
+
+==== Notes
+
+A projection that names no view of a protected document does not silently
+produce protected content.
+
+==== Implementation notes
+
+1. A conforming processor SHALL produce the full, protected and sanitized
+   materialization views.
+
+=== The trust boundary
+
+==== Purpose
+
+Evaluation is pure: keys and capabilities are options, and no key is read from a
+file, a device or the network.
+
+==== Syntax
+
+.Keys as options
+[example]
+====
+The keys are passed as options of the evaluation.
+
+[source,text]
+----
+evaluate(document, modules, inputs: {
+  capabilities: [reader: alice]
+  keys: [alice: "…"]
+}, options: { view: "full" })
+----
+====
+
+.A processor without a verifier capability
+[example]
+====
+A processor without a verifier capability performs no verification.
+
+[source,text]
+----
+verify-chain(anchor-3) <1>
+----
+<1> No verification is performed without the key
+====
+
+==== Implementation notes
+
+1. A conforming processor SHALL read keys and capabilities only as evaluation
+   options.
+2. A conforming processor SHALL NOT read a key from a file, a device or the
+   network.
+
+== A worked example
+
+=== A protected document
+
+==== Purpose
+
+A worked example declares a classification scope, a protected clause and a chain
+anchor.
+
+==== Syntax
+
+.The document
+[example]
+====
+The document carries its scope, its protected clause and its anchor.
+
+[source,text]
+----
+`preamble
+use security
+
+security {
+  classification: internal <1>
+  levels: [public, internal, confidential, secret]
+}
+
+~~ Restricted clause
+type: demo.section
+
+{
+type: clause
+classification: confidential <2>
+security.protected {
+  recipients: [alice, bob]
+  algorithm: aes-256-gcm
+}
+
+The moisture content shall not exceed 15 %.
+}
+
+security.chain-anchor {
+  id: anchor-1
+  parents: []
+  signer: alice
+  timestamp: 2026-12-27T10:00:00Z
+  payload-hash: "sha3-256:…"
+  signature: "ml-dsa:…"
+}
+----
+<1> The classification scope of the document
+<2> The classification of the clause
+====
+
+==== Implementation notes
+
+1. A conforming processor SHALL read the worked example, compute the effective
+   classification of its clause and verify its anchor.
+
+== Conformance
+
+A conforming security processor SHALL compute the effective classification of a
+node from its own level, its ancestors and its scope, and SHALL report a child
+that attempts to lower its parent's classification.
+
+A conforming security processor SHALL read protected, stored and immutable
+content, and SHALL verify a content address against the content it retrieves.
+
+A conforming security processor SHALL verify a chain anchor against its parents,
+its signer, its payload hash and the monotonic timestamps, and SHALL report a
+failed verification at the failing anchor.
+
+A conforming security processor SHALL read capabilities and policy rules and
+SHALL require a boolean condition for a rule.
+
+A conforming security processor SHALL admit the algorithms of this document and
+SHALL report another algorithm as a diagnostic.
+
+A conforming security processor SHALL produce the full, protected and sanitized
+materialization views, and SHALL NOT read any key except as an evaluation
+option.
+
+[bibliography]
+== Bibliography
+
+* [[[core-1-language,Core I]]] Selagraph Core I, The language
+* [[[core-2-evaluation,Core II]]] Selagraph Core II, Models and evaluation
+* [[[ext-1-vocabulary,Extension 1]]] Selagraph Extension 1, Model import and vocabulary
+* [[[ext-3-projections,Extension 3]]] Selagraph Extension 3, Projections and output
+* [[[r1-syntax,R1]]] Selagraph R1, Syntax reference card
+* [[[r3-diagnostics,R3]]] Selagraph R3, Diagnostics catalogue

@@ -60,8 +60,8 @@ normative statement of every construct.
 | Keyword | Meaning
 
 | `preamble` | the preamble block
-| `mode` | `markup` or `interpretive`
 | `use` | import a module; `from` a path
+| `nesting` | the nesting style of the current context
 | `prefixes` | prefix bindings
 | `include` | include a document; `as` a name
 | `data` | declare data from a file

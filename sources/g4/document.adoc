@@ -39,7 +39,7 @@ The reference document exercises:
 * requirements and their verification;
 * formulas and units;
 * references and cross-references;
-* the interpretive control: rules and `assert`.
+* the control constructs: rules and `assert`.
 
 Its migration to this edition is the next pass: the terms and definitions as
 fill-ins of the terminology model (Selagraph 19), the metadata as the
@@ -54,6 +54,8 @@ items (Selagraph 19), and the titles delegated to the document model
 | Sample | Feature
 
 | `samples/rice.sel` | the reference document, in the syntax of edition 4
+
+| `samples/nesting.sel` | nesting styles: delimiters and indentation, configured per context
 
 | `samples/fill-in.sel` | filling an imported model schema: a typed section and typed blocks, slots, components, an attachment and a bibliographic item
 
@@ -105,11 +107,11 @@ Check a sample:
 selagraph check samples/rice.sel
 ----
 
-Evaluate an interpretive sample and print its graph:
+Evaluate a sample and print its graph:
 
 [source,sh]
 ----
-selagraph eval samples/rice.sel --mode interpretive
+selagraph eval samples/rice.sel
 ----
 
 Project a sample:
@@ -128,8 +130,8 @@ again to the same graph.
 
 A new sample names the feature it demonstrates in its section heading and
 uses only constructs of the specification series. A sample that depends on a
-model imports it in its preamble; a sample that is interpretive declares
-`mode: interpretive`. Add the sample to the table of this guide with the
+model imports it in its preamble; a sample that declares expressions
+evaluates them. Add the sample to the table of this guide with the
 feature it demonstrates.
 
 [bibliography]

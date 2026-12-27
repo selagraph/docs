@@ -1,0 +1,2130 @@
+= Selagraph Core II: Models and evaluation
+:docnumber: Core II
+:edition: 1
+:revdate: 2026-12-27
+:copyright-year: 2026
+:language: en
+:title-main-en: Selagraph Core II — Models and evaluation
+:doctype: standard
+:status: working-draft
+:mn-document-class: ribose
+:mn-output-extensions: xml,html,pdf,rxl
+:local-cache-only:
+
+.Foreword
+This document is the second volume of the Selagraph Core. It specifies the
+model layer that types a document, the evaluation that computes a document
+over its own model, the templates and views that construct and render model
+nodes, and the validation and diagnostics that check a document. Each construct
+is specified with its purpose, its syntax, several worked examples, its notes
+and implementation requirements.
+
+== Introduction
+
+A Selagraph document is a model-text-graph. The graph is typed by a vocabulary
+declared in models, written in the LutaML Model Language (LML); a document
+imports the models it uses and types its nodes by value from their vocabulary.
+Evaluation is a pure function of the document, its models, its inputs and its
+options. Templates construct model nodes; views bind a type to its default
+projection; validation checks the document against its models.
+
+This volume specifies those layers. The syntax of the constructs it names is
+specified in Selagraph Core I; this volume specifies what they mean and how a
+processor computes with them.
+
+=== Purpose and scope
+
+This specification:
+
+* specifies the model layer: classes, slots, constraints, instances, mappings
+  and the document profile;
+* specifies model import, resolution, conflicts and versioning;
+* specifies evaluation: the evaluator, contexts, bindings, iteration, rules,
+  assertions, introspection, purity, budgets and caching;
+* specifies templates and views;
+* specifies validation, diagnostics, normalizations, limits and round-trip.
+
+This specification does not define the syntax of declarations and expressions
+(Selagraph Core I), the surface and data extensions (Selagraph Extension 2),
+the projections (Selagraph Extension 3), or the domain models (Selagraph
+Extension 9).
+
+=== Conformance
+
+A conforming Selagraph processor SHALL:
+
+* resolve every type value and slot name against one resolved vocabulary
+  composed of the models the document imports;
+* evaluate a document as a pure function of the document, the loaded models,
+  the declared inputs and the options;
+* preserve and report a type value, slot or constraint that cannot be
+  resolved;
+* check a template call against the parameter types, block parameter, named
+  slots and arity of the template;
+* report every diagnostic with a code, a path, a slot, a value and a
+  constraint.
+
+=== How to read this document
+
+Each construct is presented in four subsections: Purpose, Syntax, Notes and
+Implementation notes. An example is a captioned `[example]` block; the lines of
+its listing that carry a callout `<1>` are explained below the listing.
+
+[bibliography]
+== Normative references
+
+* [[[nr-core-1,Core I]]] Selagraph Core I, The language
+* [[[nr-ext-1,Extension 1]]] Selagraph Extension 1, Model import and vocabulary
+* [[[nr-ext-2,Extension 2]]] Selagraph Extension 2, Surfaces and data
+* [[[nr-ext-3,Extension 3]]] Selagraph Extension 3, Projections and output
+* [[[nr-ext-4,Extension 4]]] Selagraph Extension 4, Templates and views
+* [[[nr-ext-5,Extension 5]]] Selagraph Extension 5, Rules, derivation and validation
+* [[[nr-ext-6,Extension 6]]] Selagraph Extension 6, Types and values
+* [[[nr-ext-9,Extension 9]]] Selagraph Extension 9, Domain models
+* [[[nr-r1,R1]]] Selagraph R1, Syntax reference card
+* [[[nr-r3,R3]]] Selagraph R3, Diagnostics catalogue
+
+== Terms and definitions
+
+=== model
+
+A vocabulary declared in LML: classes, attributes, constraints, instances and
+mappings, and optionally the document profile.
+
+=== class
+
+A named set of slots; the type of a node.
+
+=== slot
+
+A named place of a class, occupied by a value or a child node.
+
+=== cardinality
+
+The number of values a slot holds: one, optional, zero-or-more or
+one-or-more.
+
+=== enum
+
+A closed enumeration of named values.
+
+=== pattern
+
+A regular expression a value must match.
+
+=== default
+
+The value a slot takes when it is not declared.
+
+=== derive
+
+A slot whose value is computed from the other slots of the instance.
+
+=== mapping
+
+A wire shape for a class: a binding of a slot to the name it takes on the
+wire.
+
+=== transform
+
+A declared transformation between two models.
+
+=== document profile
+
+The declarations Selagraph adds to an LML model: role, content model, region,
+function declarations, surface and projection declarations, configuration,
+metadata and shorthand.
+
+=== role
+
+The structural position a class occupies in a document: section, block,
+inline, list, table, row, cell.
+
+=== content model
+
+The `requires`, `allows` and `title` declarations of a class.
+
+=== region
+
+A localized, titled region of a document, named by a type value.
+
+=== evaluation
+
+The pure computation from a document, its models, its inputs and its options
+to the model-text-graph.
+
+=== context stack
+
+The immutable stack of frames in which an expression is evaluated.
+
+=== binding
+
+An immutable name-to-value association introduced by `let` or by a loop.
+
+=== loop object
+
+The value that describes the current iteration of a loop.
+
+=== rule
+
+A derivation declared in a document that produces content from a selection of
+nodes.
+
+=== assertion
+
+A document statement that must hold for the document to be valid.
+
+=== budget
+
+A declared limit on steps, iterations, depth or output.
+
+=== template
+
+A typed model constructor: parameters and content produce a node of a model
+type.
+
+=== view
+
+The default projection of a type.
+
+=== diagnostic
+
+A report of a violation: a code, a path, a slot, a value, a constraint, a
+message and a suggestion.
+
+=== normalization
+
+A transformation of a graph that preserves its meaning and adopts a canonical
+form.
+
+== Models and vocabulary
+
+=== The model
+
+==== Purpose
+
+A model is a vocabulary: classes, slots, constraints, instances and mappings,
+declared in LML. A document imports the models it uses and types its nodes by
+values from their vocabulary.
+
+==== Syntax
+
+.A model with one class
+[example]
+====
+A model declares its namespace and its classes. The class declares its slots
+with their types.
+
+[source,lml]
+----
+namespace rice prefix rice iri "https://example.org/ns/rice#"
+
+class Sample {
+  id: string <1>
+  mass: quantity <2>
+  moisture: quantity
+}
+----
+<1> A string slot
+<2> A slot of the quantity value type
+====
+
+.A document that fills the model
+[example]
+====
+The document imports the model and types a block by its class.
+
+[source,text]
+----
+`preamble
+use rice from "models/rice.selm" <1>
+
+~~ Sample
+type: rice.sample <2>
+
+{
+type: rice.sample
+id: sample-1
+mass: 2.5 µg
+moisture: 15 %
+}
+----
+<1> The import of the model
+<2> A type value of the imported vocabulary
+====
+
+.A model that declares a role
+[example]
+====
+A class may declare the document profile in the same file. A class that types
+a section declares its role.
+
+[source,lml]
+----
+class Scope {
+  role: section <1>
+  content: {
+    requires: title
+    allows: [paragraph, list]
+    title: region(rice.scope.title)
+  }
+}
+----
+<1> The class types a section
+====
+
+==== Notes
+
+The model language is LML. Selagraph adopts LML semantics wholesale and adds
+only the document profile; there is no Selagraph dialect of the data model.
+
+The vocabulary of a document is the union of the imported models and the models
+they import, transitively. One resolved vocabulary is read by every part of the
+processor.
+
+==== Implementation notes
+
+1. A conforming processor SHALL read a model written in LML and resolve its
+   classes, slots and constraints.
+2. A conforming processor SHALL compose the document vocabulary from the
+   imported models, transitively.
+3. A conforming processor SHALL read the same resolved vocabulary in every
+   operation.
+
+=== Classes and slots
+
+==== Purpose
+
+A class is a named set of slots. A slot is a named place of a class, typed by
+a value type or by another class.
+
+==== Syntax
+
+.Scalar and class-valued slots
+[example]
+====
+A slot may hold a scalar or an instance of another class.
+
+[source,lml]
+----
+class Requirement {
+  obligation: Obligation <1>
+  statement: string
+  verification: Verification <2>
+}
+
+class Verification {
+  method: string
+}
+----
+<1> A slot typed by an enum
+<2> A slot typed by a class
+====
+
+.Inheritance
+[example]
+====
+A class may inherit from another; a subclass satisfies a slot typed by its
+superclass.
+
+[source,lml]
+----
+class Grain {
+  variety: string
+  length: quantity
+}
+
+class MilledGrain < Grain { <1>
+  degree-of-milling: quantity
+}
+----
+<1> MilledGrain is a Grain
+====
+
+.An abstract class
+[example]
+====
+An abstract class is not instantiated; its subclasses are.
+
+[source,lml]
+----
+abstract class Section { <1>
+  id: string
+  title: string
+}
+
+class Scope < Section {
+  subject: [string]
+}
+----
+<1> Section is abstract; Scope is its subclass
+====
+
+==== Notes
+
+A subclass inherits the slots of its superclass. A value of a subclass
+satisfies a slot typed by the superclass.
+
+A class that declares no role may still be used as a type value; it contributes
+types and slots and adds no document-level behaviour.
+
+==== Implementation notes
+
+1. A conforming processor SHALL resolve the slots of a class, including the
+   slots inherited from its superclass.
+2. A conforming processor SHALL accept a subclass where a slot requires its
+   superclass.
+
+=== Cardinality and optionality
+
+==== Purpose
+
+A cardinality states the number of values a slot holds. A slot may hold one
+value, an optional value, zero or more values, or one or more values.
+
+==== Syntax
+
+.Cardinalities
+[example]
+====
+A slot with no cardinality holds one value; `?` marks it optional; brackets
+mark a collection.
+
+[source,lml]
+----
+class Sample {
+  id: string <1>
+  note: string? <2>
+  measurements: [Measurement] <3>
+  references: [Reference]+ <4>
+}
+----
+<1> Exactly one value
+<2> Zero or one value
+<3> Zero or more values
+<4> One or more values
+====
+
+.A required slot that is not filled
+[example]
+====
+A required slot that the node does not fill is reported.
+
+[source,text]
+----
+{
+type: rice.sample
+id: sample-1 <1>
+
+The mass is not given.
+}
+----
+<1> A diagnostic: `mass` is required and is not filled
+====
+
+==== Notes
+
+A collection slot takes a list of values or a list of components. An optional
+slot takes `nil` where it is not filled.
+
+==== Implementation notes
+
+1. A conforming processor SHALL check the cardinality of every slot.
+2. A conforming processor SHALL report a missing required value and a surplus
+   value as diagnostics.
+
+=== Enumerations, patterns and defaults
+
+==== Purpose
+
+A slot may constrain its values with an enum, a closed set of values, a
+pattern, or a default.
+
+==== Syntax
+
+.An enum
+[example]
+====
+An enum declares a closed set of named values.
+
+[source,lml]
+----
+enum Obligation { normative, informative } <1>
+
+class Requirement {
+  obligation: Obligation
+}
+----
+<1> `obligation` takes one of the two values
+====
+
+.A pattern
+[example]
+====
+A pattern is a regular expression a string value must match.
+
+[source,lml]
+----
+class Identifier {
+  docnumber: string pattern: "^[0-9]+$" <1>
+}
+----
+<1> A value that does not match the pattern is a diagnostic
+====
+
+.A default
+[example]
+====
+A default is the value a slot takes when it is not declared.
+
+[source,lml]
+----
+class Requirement {
+  kind: string default: "general" <1>
+}
+----
+<1> A requirement with no `kind` takes the value `general`
+====
+
+.An invalid value
+[example]
+====
+A value outside the enum is reported.
+
+[source,text]
+----
+{
+type: requirement
+obligation: shall <1>
+
+The mass fraction of moisture shall not exceed 15 %.
+}
+----
+<1> A diagnostic: `shall` is not an obligation
+====
+
+==== Notes
+
+A default is never written back into the document. A value that violates a
+constraint is preserved as authored.
+
+==== Implementation notes
+
+1. A conforming processor SHALL check a value against the enum, the pattern and
+   the permitted values of its slot.
+2. A conforming processor SHALL apply the default of a slot at materialization
+   and SHALL NOT write it into the document.
+
+=== Derived slots and instances
+
+==== Purpose
+
+A derived slot computes its value from the other slots of the instance. A
+model may also declare named instances of its own classes.
+
+==== Syntax
+
+.A derived slot
+[example]
+====
+The value of `aspect` is computed from `length` and `width`.
+
+[source,lml]
+----
+class Grain {
+  length: quantity
+  width: quantity
+  aspect: number derive: "length / width" <1>
+}
+----
+<1> The expression is evaluated when the slot is read
+====
+
+.A named instance
+[example]
+====
+A model may declare an instance of its own class.
+
+[source,lml]
+----
+class Variety {
+  name: string
+
+  instance indica { name: "indica" } <1>
+  instance japonica { name: "japonica" }
+}
+----
+<1> A named instance of the `Variety` class
+====
+
+==== Notes
+
+A derived slot is computed, not stored; its value is not written back into the
+document.
+
+==== Implementation notes
+
+1. A conforming processor SHALL compute a derived slot from the other slots of
+   the instance.
+2. A conforming processor SHALL read a named instance of a model.
+
+=== Mappings and transforms
+
+==== Purpose
+
+A mapping binds a slot to the name it takes in a wire format. A transform
+carries an instance of one model to an instance of another.
+
+==== Syntax
+
+.A mapping
+[example]
+====
+A mapping declares the wire name of a slot for a wire format.
+
+[source,lml]
+----
+mapping Sample json { <1>
+  mass: "mass"
+  moisture: "moistureContent"
+}
+----
+<1> The JSON mapping of the `Sample` class
+====
+
+.A transform
+[example]
+====
+A transform carries an instance from one model to another.
+
+[source,lml]
+----
+transform rice-to-relaton <1>
+----
+<1> A named transform between the rice and the Relaton models
+====
+
+==== Notes
+
+A mapping is the model's; the language has no serialization of its own. A
+document read in a wire format uses the mapping the model declares for that
+format (Selagraph Extension 2).
+
+==== Implementation notes
+
+1. A conforming processor SHALL use the mapping a model declares for a wire
+   format.
+2. A conforming processor SHALL apply a declared transform to an instance.
+
+=== The document profile
+
+==== Purpose
+
+The document profile declares the concepts a document has and a data model does
+not: the role of a class, its content model, a titled region, function
+declarations, surface and projection declarations, configuration, metadata and
+shorthand.
+
+==== Syntax
+
+.A document profile
+[example]
+====
+The profile declares a section class with its role, content model and title
+region.
+
+[source,lml]
+----
+region rice.scope.title {
+  lang.en { Scope }
+  lang.fr { Domaine d'application }
+}
+
+profile rice {
+  class Scope {
+    role: section <1>
+    content: {
+      requires: [title, statement] <2>
+      allows: [note, table, formula] <3>
+      title: region(rice.scope.title) <4>
+    }
+  }
+}
+----
+<1> The class types a section
+<2> The children the content requires
+<3> The children the content admits
+<4> The title comes from the region
+====
+
+.A function declaration
+[example]
+====
+A model may declare a function with its signature.
+
+[source,lml]
+----
+profile rice {
+  fn rice.fn.percent(m: quantity) -> quantity { <1>
+    convert(m * 100, to: "%")
+  }
+}
+----
+<1> The name, the typed parameter and the result type
+====
+
+.A surface and a projection
+[example]
+====
+A model declares the surfaces it reads and writes and the projections it
+offers.
+
+[source,lml]
+----
+profile math {
+  surface asciimath { parse: ...; render: ... } <1>
+  projection mathml { target: "mathml" } <2>
+}
+----
+<1> A surface declaration
+<2> A projection declaration
+====
+
+.Configuration, metadata and shorthand
+[example]
+====
+A model declares its configuration options, its metadata vocabulary and its
+shorthands.
+
+[source,lml]
+----
+profile iso-standard {
+  config {
+    section.refsig: { default: "Clause" } <1>
+    table.caption: { default: "Table" }
+  }
+  meta {
+    language: string
+    revdate: date
+  }
+  shorthand strong: "**" <2>
+}
+----
+<1> A configuration option and its default
+<2> A shorthand declaration
+====
+
+==== Notes
+
+The document profile is written in the same model file as the LML part. It is
+the only part of the model language that Selagraph itself defines.
+
+==== Implementation notes
+
+1. A conforming processor SHALL read the document profile of a model and apply
+   its role, content model, regions, functions, surfaces, projections,
+   configuration, metadata and shorthand.
+2. A conforming processor SHALL NOT treat a document-profile declaration as a
+   data-model declaration.
+
+=== Model import and resolution
+
+==== Purpose
+
+A document imports a model with `use`; a model may import another model. The
+vocabulary of a document is resolved once, before evaluation.
+
+==== Syntax
+
+.Import by name and by path
+[example]
+====
+A document may import a model the implementation knows by name, or one declared
+at a path.
+
+[source,text]
+----
+`preamble
+use iso-standard
+use rice from "models/rice.selm"
+----
+====
+
+.A model that imports another model
+[example]
+====
+A model declares the models it requires.
+
+[source,lml]
+----
+model rice
+require glossarist <1>
+import relaton <2>
+----
+<1> A required model
+<2> An imported model
+====
+
+.A conflict
+[example]
+====
+Two models that declare the same name differently conflict.
+
+[source,text]
+----
+`preamble
+use rice
+use grain
+----
+====
+
+==== Notes
+
+Resolution of a name is by type value: its first segment names the model, the
+remaining segments walk the vocabulary of that model.
+
+A conflict between two definitions of the same name is a diagnostic naming both
+models. A document may disambiguate by prefixing the type value with the
+namespace prefix.
+
+==== Implementation notes
+
+1. A conforming processor SHALL resolve a type value by its first segment
+   against the loaded models.
+2. A conforming processor SHALL report a conflict between two definitions of
+   the same name as a diagnostic.
+3. A conforming processor SHALL preserve and report a type value that resolves
+   to no class.
+
+=== Model versioning and deprecation
+
+==== Purpose
+
+A model declares its version. A class, slot or function may state the version
+at which it was introduced and the version at which it was deprecated.
+
+==== Syntax
+
+.A version and a deprecation
+[example]
+====
+A model declares its version; a class may be deprecated with its replacement.
+
+[source,lml]
+----
+version: "1.0"
+
+@since: "1.0"
+class Limit { ... }
+
+@deprecated: "1.1", replacement: rice.limit <1>
+class LegacyLimit { ... }
+----
+<1> A use of `LegacyLimit` is reported with its replacement
+====
+
+.A version requirement
+[example]
+====
+A document may state the version of a model it requires.
+
+[source,text]
+----
+`preamble
+use rice from "models/rice.selm" version: "1.0"
+----
+====
+
+==== Notes
+
+A deprecated declaration is not removed while a document in the model register
+uses it. Removal is a major version change.
+
+==== Implementation notes
+
+1. A conforming processor SHALL report a use of a deprecated declaration with
+   the replacement it names.
+2. A conforming processor SHALL report a model version that does not satisfy a
+   stated requirement.
+
+=== Schema import
+
+==== Purpose
+
+A model may be derived from a schema that is not written in LML: XSD, RNG,
+RNC, JSON Schema, EXPRESS or UML/XMI.
+
+==== Syntax
+
+.An imported schema
+[example]
+====
+A schema is imported as a model; its complex types become classes and its
+elements and attributes become slots.
+
+[source,text]
+----
+`preamble
+use iso-standard from "schemas/iso-standard.xsd"
+----
+====
+
+==== Notes
+
+A schema import produces an LML model. The derived model may carry a document
+profile added by hand; the import itself creates the LML part only.
+
+==== Implementation notes
+
+1. A conforming processor SHALL derive an LML model from a schema of a
+   supported schema language.
+2. A conforming processor SHALL record information of the source schema that has
+   no LML equivalent as an annotation on the derived class.
+
+== Evaluation
+
+=== The evaluator
+
+==== Purpose
+
+The evaluator reads a document, its models, its inputs and its options, and
+produces the model-text-graph. Evaluation is a pure function of that quadruple.
+
+==== Syntax
+
+.The evaluation function
+[example]
+====
+The evaluator takes the document, the models, the inputs and the options and
+returns the graph.
+
+[source,text]
+----
+evaluate(document, modules, inputs, options) -> graph <1>
+----
+<1> The same four arguments produce the same graph
+====
+
+.A document that computes
+[example]
+====
+A document may declare expressions, bindings and assertions. They are evaluated
+over the document's own model.
+
+[source,text]
+----
+`preamble
+use iso-standard
+
+~~ Summary
+type: iso-standard.section.clause
+
+There are { count(sections[type ~= "*.clause"]) } clauses in this document.
+
+assert count(sections[type ~= "*.section.scope"]) == 1
+----
+====
+
+.The same document, the same result
+[example]
+====
+Evaluation is deterministic; the order in which the evaluator visits nodes does
+not change the result.
+
+[source,text]
+----
+let total = count(sections[type ~= "*.clause"])
+
+~~ Summary
+type: iso-standard.section.clause
+
+There are { total } clauses.
+----
+====
+
+==== Notes
+
+There is no mode and no switch: a document is read as one graph and its
+expressions are evaluated where they occur. A document that declares no
+expression evaluates trivially; a document that declares expressions is
+computed by the same reader.
+
+Evaluation does not mutate the document, the models or the options.
+
+==== Implementation notes
+
+1. A conforming evaluator SHALL be a pure function of the document, the loaded
+   models, the declared inputs and the options.
+2. A conforming evaluator SHALL be deterministic and order-independent.
+3. A conforming evaluator SHALL NOT mutate its arguments.
+
+=== Contexts and scoping
+
+==== Purpose
+
+An expression is evaluated in a context stack: an immutable stack of frames,
+each naming the node in scope and the bindings visible there.
+
+==== Syntax
+
+.The context stack
+[example]
+====
+The frames of the stack are, from the outermost, the document, a module, a
+section, a block and an annotation.
+
+[source,text]
+----
+document → module → section → block → annotation
+----
+====
+
+.Name resolution
+[example]
+====
+A name resolves in the innermost frame that binds it; an outer binding is
+visible in an inner frame.
+
+[source,text]
+----
+let total = 3
+
+~~ Summary
+type: iso-standard.section.clause
+
+~~ Detail
+type: iso-standard.section.clause
+
+There are { total } clauses above. <1>
+----
+<1> `total` resolves to the binding of the outer frame
+====
+
+.Shadowing
+[example]
+====
+A binding in an inner frame shadows an outer binding of the same name.
+
+[source,text]
+----
+let total = 3
+
+{
+let total = 4 <1>
+type: note
+
+This note sees { total }.
+}
+----
+<1> The inner binding shadows the outer one for this block
+====
+
+==== Notes
+
+The stack is immutable: evaluating an expression does not change the frame it
+was evaluated in. A construct that introduces a binding pushes a frame, and the
+frame is gone when the construct ends.
+
+==== Implementation notes
+
+1. A conforming evaluator SHALL maintain the context stack of this document.
+2. A conforming evaluator SHALL resolve a name in the innermost frame that binds
+   it.
+3. A conforming evaluator SHALL NOT mutate a frame during evaluation.
+
+=== Bindings: let and fn
+
+==== Purpose
+
+`let` binds a name to the value of an expression for the rest of its block.
+`fn` declares a document-local function.
+
+==== Syntax
+
+.A binding
+[example]
+====
+A binding is immutable and block-scoped.
+
+[source,text]
+----
+let limit = 15 % <1>
+
+~~ Scope
+type: iso-standard.section.scope
+
+The limit is { limit }.
+----
+<1> The binding is visible to the end of its block
+====
+
+.A function
+[example]
+====
+A function declares its parameters and its result type.
+
+[source,text]
+----
+fn clause-count(s: iso-standard.section) -> number { <1>
+  count(s.sections[type ~= "*.clause"])
+}
+
+~~ Summary
+type: iso-standard.section.clause
+
+This section has { clause-count(this) } clauses.
+----
+<1> The parameter is typed by a model class
+====
+
+.A recursive function
+[example]
+====
+A function may call itself; the recursion is bounded by the depth budget.
+
+[source,text]
+----
+fn depth(s: iso-standard.section) -> number {
+  if s.parent.type == "iso-standard.document" then 0 else depth(s.parent) + 1
+}
+----
+====
+
+==== Notes
+
+There is no assignment to a binding, no increment and no mutation of an outer
+scope. A binding is evaluated once, in the frame of its introduction.
+
+==== Implementation notes
+
+1. A conforming evaluator SHALL bind a name with `let` immutably and
+   block-scoped.
+2. A conforming evaluator SHALL evaluate a binding once, in the frame of its
+   introduction.
+3. A conforming evaluator SHALL check a call against the signature of the
+   function.
+
+=== Iteration
+
+==== Purpose
+
+`for` evaluates its body for each element of a list; `repeat` evaluates its body
+a number of times; `when` evaluates its body when a condition is true.
+
+==== Syntax
+
+.A for loop
+[example]
+====
+A `for` loop binds its variable to each element; a `where` clause filters the
+elements.
+
+[source,text]
+----
+for s in sections[type ~= "*.clause"] where s.obligation == "normative" {
+  ~~ { s.title }
+  type: iso-standard.section.clause
+}
+----
+====
+
+.A repeat loop
+[example]
+====
+A `repeat` loop runs a number of times; `as` binds the loop object.
+
+[source,text]
+----
+repeat 3 as i {
+  {
+  type: note
+
+  This is repetition { i.index } of { i.length }.
+  }
+}
+----
+====
+
+.A when block
+[example]
+====
+A `when` block runs when its condition is true.
+
+[source,text]
+----
+when count(sections) > 0 {
+  {
+  type: note
+
+  The document has at least one section.
+  }
+}
+----
+====
+
+.The loop object
+[example]
+====
+Every iteration has a loop object with `index`, `first`, `last` and `length`.
+
+[source,text]
+----
+for s in sections {
+  {
+  type: note
+
+  Item { loop.index } of { loop.length }.
+  }
+}
+----
+====
+
+.Loop modifiers
+[example]
+====
+A loop may be limited, offset or reversed.
+
+[source,text]
+----
+for s in sections limit: 3 { … }
+for s in sections offset: 1 { … }
+for s in sections reversed { … }
+----
+====
+
+.A loop over a non-list
+[example]
+====
+A loop over a value that is not a list is a diagnostic.
+
+[source,text]
+----
+for s in this.title { … } <1>
+----
+<1> A diagnostic: `title` is a string, not a list
+====
+
+==== Notes
+
+A `for` over an empty list produces nothing and is not an error.
+
+==== Implementation notes
+
+1. A conforming evaluator SHALL evaluate `for`, `repeat` and `when` as this
+   section specifies.
+2. A conforming evaluator SHALL bind the loop object with `index`, `first`,
+   `last` and `length`.
+3. A conforming evaluator SHALL apply `limit`, `offset` and `reversed` before
+   iteration.
+4. A conforming evaluator SHALL report a loop over a non-list as a diagnostic.
+
+=== Rules and derivation
+
+==== Purpose
+
+A rule derives content from a selection of nodes. The product of a rule is a
+*derivation*, spliced into the graph at the position of the rule.
+
+==== Syntax
+
+.A rule
+[example]
+====
+A rule names itself, walks a selection and produces content.
+
+[source,text]
+----
+rule abbreviations {
+  for s in sections[type ~= "*.abbreviation"] { <1>
+    term: s.term
+    definition: s.definition
+  }
+}
+----
+<1> The rule derives an entry for each abbreviation section
+====
+
+.A rule that derives sections
+[example]
+====
+A rule may derive whole sections.
+
+[source,text]
+----
+rule table-of-contents {
+  for s in sections[type ~= "*.clause"] {
+    ~~ { s.title }
+    type: iso-standard.section.clause
+  }
+}
+----
+====
+
+.A recursive derivation
+[example]
+====
+A rule that derives from its own product is bounded by the depth budget.
+
+[source,text]
+----
+rule outline {
+  for s in sections {
+    {
+    type: outline.entry
+    title: s.title
+    }
+
+    rule outline
+  }
+}
+----
+====
+
+==== Notes
+
+Rules are evaluated in the declaration order of the document. A derivation is
+spliced as authored: it is parsed and typed as if written at the place of its
+splice, and it is validated as authored content.
+
+A rule cannot splice into a node that precedes it in the document.
+
+==== Implementation notes
+
+1. A conforming evaluator SHALL evaluate rules in declaration order.
+2. A conforming evaluator SHALL splice a derivation as authored content and
+   validate it.
+3. A conforming evaluator SHALL bound a recursive derivation by the depth
+   budget.
+
+=== Assertions
+
+==== Purpose
+
+An assertion states a property the document must have. Assertions are evaluated
+after the rules.
+
+==== Syntax
+
+.An assertion
+[example]
+====
+An assertion names a property of the document.
+
+[source,text]
+----
+assert count(sections[type ~= "*.section.scope"]) == 1 <1>
+assert count(terms) > 0
+----
+<1> The scope is unique
+====
+
+.A failing assertion
+[example]
+====
+A false assertion is a diagnostic that names the assertion as written.
+
+[source,text]
+----
+assert count(sections) == 99 <1>
+----
+<1> A diagnostic: the assertion is false
+====
+
+.A non-boolean assertion
+[example]
+====
+An assertion whose value is not a boolean is a diagnostic.
+
+[source,text]
+----
+assert sections <1>
+----
+<1> A diagnostic: the value is a list, not a boolean
+====
+
+==== Notes
+
+An assertion is not a substitute for validation: a model constraint is enforced
+whether or not the document asserts it.
+
+==== Implementation notes
+
+1. A conforming evaluator SHALL evaluate assertions after the rules.
+2. A conforming evaluator SHALL report a false assertion and a non-boolean
+   assertion as diagnostics naming the assertion.
+
+=== Introspection
+
+==== Purpose
+
+A document can inspect itself and its vocabulary.
+
+==== Syntax
+
+.The axes and the introspection values
+[example]
+====
+The current node reports its path and its type; the vocabulary reports its
+types and its modules.
+
+[source,text]
+----
+This clause is at { this.path } and is of type { this.type }. <1>
+The loaded modules are { modules.loaded | join(", ") }.
+The available types are { types.available | join(", ") }.
+----
+<1> `this` and `self` are the current node
+====
+
+.Describing a type
+[example]
+====
+A type may be described: its class, slots, subtypes and functions.
+
+[source,text]
+----
+The slots of this type are { model.describe(this.type).slots | join(", ") }.
+Its subtypes are { model.describe(this.type).subtypes | join(", ") }.
+----
+====
+
+.References and back-references
+[example]
+====
+The references of a node and the nodes that reference it are available.
+
+[source,text]
+----
+This node is referenced by { backrefs(this) | count } nodes.
+----
+====
+
+==== Notes
+
+Introspection is read-only: it is a function of the vocabulary and the graph.
+
+==== Implementation notes
+
+1. A conforming evaluator SHALL expose the introspection values of this
+   section.
+2. A conforming evaluator SHALL accept `this` and `self` as the current-node
+   axis.
+
+=== Purity, determinism and budgets
+
+==== Purpose
+
+Evaluation is pure and deterministic. A document declares the budgets the
+evaluator enforces.
+
+==== Syntax
+
+.Purity
+[example]
+====
+Evaluation reads no clock, no file, no network and no random source; the values
+a document needs from outside are its inputs.
+
+[source,text]
+----
+inputs {
+  revision: "2026"
+  reviewer: "alice"
+}
+----
+====
+
+.Budgets
+[example]
+====
+A document declares its budgets in `limits`.
+
+[source,text]
+----
+limits {
+  steps: 100000
+  iterations: 10000
+  depth: 100
+  output: 100000
+}
+----
+====
+
+.A budget exceeded
+[example]
+====
+A budget that is exceeded is a diagnostic naming the budget and the value
+reached.
+
+[source,text]
+----
+limits {
+  iterations: 2
+}
+
+repeat 5 {
+  {
+  type: note
+
+  This loop exceeds its budget. <1>
+  }
+}
+----
+<1> A diagnostic: the iteration budget is exceeded
+====
+
+==== Notes
+
+An evaluation over budget does not return a partial result silently.
+
+==== Implementation notes
+
+1. A conforming evaluator SHALL NOT read the clock, the file system, the
+   network or a random source.
+2. A conforming evaluator SHALL enforce the declared budgets.
+3. A conforming evaluator SHALL report an exceeded budget as a diagnostic.
+
+=== Caching and the dependency graph
+
+==== Purpose
+
+An evaluation result is cached under the tuple of the document, the models, the
+inputs and the options. The dependencies of a result are visible before
+evaluation.
+
+==== Syntax
+
+.The cache key
+[example]
+====
+A cached result is reused only when all four elements are equal.
+
+[source,text]
+----
+(document, modules, inputs, options)
+----
+====
+
+.The dependency graph
+[example]
+====
+A result names what it depends on.
+
+[source,text]
+----
+depends-on(this) → [modules, inputs]
+----
+====
+
+==== Notes
+
+The cache is an optimisation and has no observable effect on the result.
+
+==== Implementation notes
+
+1. A conforming evaluator SHALL cache under the cache key of this section.
+2. A conforming evaluator SHALL record the dependencies of a result.
+
+== Templates and views
+
+=== The template declaration
+
+==== Purpose
+
+A template is a typed model constructor. It takes typed parameters and content
+and returns a node of a model type.
+
+==== Syntax
+
+.A template
+[example]
+====
+A template declares its parameters and its result type.
+
+[source,text]
+----
+template term-entry(c: glossarist.concept) -> iso-standard.term { <1>
+  term: c.designation
+  definition: c.definition
+}
+----
+<1> The parameter is typed by a model class
+====
+
+.A block parameter
+[example]
+====
+A template may take a block parameter whose value is the content supplied at
+the call site.
+
+[source,text]
+----
+template callout(kind: string, body: content) -> iso-standard.admonition {
+  kind: kind
+  body: body
+}
+----
+====
+
+.A default parameter
+[example]
+====
+A parameter may declare a default value.
+
+[source,text]
+----
+template callout(kind: string, title: string = "") -> iso-standard.admonition {
+  …
+}
+----
+====
+
+==== Notes
+
+A template is pure: it reads its parameters, the document and its vocabulary,
+and produces model nodes.
+
+==== Implementation notes
+
+1. A conforming processor SHALL read a template declaration with its
+   parameters, its block parameter and its result type.
+2. A conforming processor SHALL treat a template as a pure model constructor.
+
+=== Template calls
+
+==== Purpose
+
+A template is called by an interpolation or an inline construct. A call may
+supply a block parameter in a brace body.
+
+==== Syntax
+
+.A call
+[example]
+====
+The arguments of the call fill the parameters of the template.
+
+[source,text]
+----
+{ term-entry(#paddy) } <1>
+----
+<1> The concept is passed to the template
+====
+
+.A call with a block parameter
+[example]
+====
+A brace body after the argument list supplies the block parameter.
+
+[source,text]
+----
+{ callout("warning") { Do not exceed the stated dose. } } <1>
+----
+<1> The content in the braces is the block parameter
+====
+
+.A call as a value
+[example]
+====
+A call may stand wherever an expression stands.
+
+[source,text]
+----
+term: { term-entry(#paddy) }
+----
+====
+
+==== Notes
+
+The result of a call is a node of the declared type, or a list of such nodes.
+
+==== Implementation notes
+
+1. A conforming processor SHALL evaluate a call and splice its result as
+   authored content.
+2. A conforming processor SHALL pass a brace body as the block parameter of the
+   template.
+
+=== Views
+
+==== Purpose
+
+A view binds a type to its default projection.
+
+==== Syntax
+
+.A view
+[example]
+====
+A view names the projection that renders the type by default.
+
+[source,text]
+----
+view math.formula {
+  show: mathml <1>
+}
+----
+<1> The formula is projected to MathML by default
+====
+
+.An explicit projection
+[example]
+====
+A projection may be asked for another projection of the type.
+
+[source,text]
+----
+{ type: math.formula, surface: asciimath, projection: svg | t_90 }
+----
+====
+
+==== Notes
+
+A type with no view has no default projection; a projection that encounters a
+node of such a type without an explicit projection is a diagnostic.
+
+==== Implementation notes
+
+1. A conforming processor SHALL use the view of a type as its default
+   projection.
+2. A conforming processor SHALL allow an explicit projection to override the
+   view.
+
+=== Type checking of calls
+
+==== Purpose
+
+A call is checked against the template declaration: the parameter types, the
+block parameter, the named slots and the arity.
+
+==== Syntax
+
+.A wrong argument type
+[example]
+====
+A value of another type than the parameter requires is a diagnostic.
+
+[source,text]
+----
+template term-entry(t: glossarist.concept) -> iso-standard.term { … }
+
+{ term-entry(42) } <1>
+----
+<1> A diagnostic: the parameter requires a concept
+====
+
+.A wrong arity
+[example]
+====
+A call with a missing or surplus argument is a diagnostic.
+
+[source,text]
+----
+{ term-entry() } <1>
+----
+<1> A diagnostic: the parameter is missing
+====
+
+.A named slot that does not exist
+[example]
+====
+A body declaration that names no slot of the result type is a diagnostic.
+
+[source,text]
+----
+{ callout("warning") { non-slot: value } } <1>
+----
+<1> A diagnostic: `non-slot` is not a slot of the result type
+====
+
+==== Notes
+
+The check is structural: a subclass satisfies a parameter typed by its
+superclass.
+
+==== Implementation notes
+
+1. A conforming processor SHALL check every argument against its parameter
+   type.
+2. A conforming processor SHALL check the arity, the block parameter and the
+   named slots of a call.
+3. A conforming processor SHALL report a mismatch as a diagnostic.
+
+=== Recursion
+
+==== Purpose
+
+A template may call itself. The recursion is bounded by the depth budget.
+
+==== Syntax
+
+.A recursive template
+[example]
+====
+A template that walks a section and recurses on its children.
+
+[source,text]
+----
+template outline(s: iso-standard.section) -> iso-standard.outline {
+  title: s.title
+
+  for child in s.sections {
+    { outline(child) } <1>
+  }
+}
+----
+<1> One recursion per child
+====
+
+.An unbounded recursion
+[example]
+====
+A recursion that passes the depth budget is a diagnostic.
+
+[source,text]
+----
+template loop(x) -> demo.node {
+  { loop(x) } <1>
+}
+----
+<1> A diagnostic: the depth budget is exceeded
+====
+
+==== Implementation notes
+
+1. A conforming processor SHALL bound template recursion by the depth budget.
+2. A conforming processor SHALL report a bound exceeded as a diagnostic.
+
+== Validation and diagnostics
+
+=== Validation constraints
+
+==== Purpose
+
+Validation checks a document against its models: a required slot, a
+cardinality, a type, a permitted value, a pattern and a reference.
+
+==== Syntax
+
+.A missing required slot
+[example]
+====
+A required slot that the node does not fill is reported.
+
+[source,text]
+----
+{
+type: rice.sample
+id: sample-1
+
+The mass is not given. <1>
+}
+----
+<1> A diagnostic: `mass` is required
+====
+
+.A wrong type
+[example]
+====
+A value of another type than its slot requires is reported.
+
+[source,text]
+----
+{
+type: rice.sample
+mass: "heavy" <1>
+}
+----
+<1> A diagnostic: `mass` requires a quantity
+====
+
+.A value outside the enum
+[example]
+====
+A value outside the enum of its slot is reported.
+
+[source,text]
+----
+{
+type: requirement
+obligation: shall <1>
+
+The mass fraction of moisture shall not exceed 15 %.
+}
+----
+<1> A diagnostic: `shall` is not an obligation
+====
+
+.An invalid reference
+[example]
+====
+A reference that resolves to no node is reported.
+
+[source,text]
+----
+See { xref(#no-such-anchor) }. <1>
+----
+<1> A diagnostic: unresolved reference target
+====
+
+==== Notes
+
+Validation happens after evaluation and before any projection. A node produced
+by a rule or a template is validated as an authored node.
+
+A value that fails validation is preserved as authored; no diagnostic removes
+content.
+
+==== Implementation notes
+
+1. A conforming validator SHALL check the required slots, the cardinalities, the
+   types, the permitted values, the patterns and the references of every node.
+2. A conforming validator SHALL preserve a value that fails validation.
+3. A conforming validator SHALL report every diagnostic of the document in one
+   pass.
+
+=== Diagnostics
+
+==== Purpose
+
+A diagnostic reports a violation: a code, a path, a slot, a value, a constraint,
+a message and a suggestion.
+
+==== Syntax
+
+.A diagnostic
+[example]
+====
+The fields of a diagnostic.
+
+[source,text]
+----
+{
+  code: SG-Type-001
+  path: document.clause[7].requirement[2].obligation
+  slot: obligation
+  value: shall
+  constraint: iso-standard.requirement.obligation: enum(normative, informative)
+  message: The value "shall" is not an obligation of iso-standard.requirement.
+  suggestion: Use "normative" or "informative".
+}
+----
+====
+
+.The code families
+[example]
+====
+The prefix of a code names its family.
+
+[cols="1,3",options="header"]
+|===
+| Prefix | Family
+
+| `SG-Lex` | a lexical or syntactic error
+| `SG-Type` | a type or constraint error
+| `SG-Ref` | an unresolved reference
+| `SG-Unresolved` | an unresolved name, unit, module or scheme
+| `SG-Eval` | an evaluation error, including a budget exceeded
+| `SG-Surface` | a surface or data error
+| `SG-IO` | a missing file or resource
+|===
+====
+
+==== Notes
+
+A code is stable: it names a kind of diagnostic across releases and is never
+reused for another kind.
+
+==== Implementation notes
+
+1. A conforming validator SHALL give every diagnostic a stable code, a path, a
+   slot, a value and a constraint.
+2. A conforming validator SHALL include a suggestion where a candidate exists.
+
+=== Normalizations
+
+==== Purpose
+
+A normalization transforms a graph into a canonical form without changing its
+meaning.
+
+==== Syntax
+
+.The normalizations
+[example]
+====
+The normalizations a processor may apply.
+
+[cols="1,3",options="header"]
+|===
+| Normalization | Effect
+
+| paragraph reflow | adjacent lines of a paragraph are joined
+| metadata nesting | a dotted key is nested into the group it addresses
+| constructor to field form | a term written as a constructor is written as fields
+| derived to authored | derived content is recorded as authored at its splice
+|===
+====
+
+.A normalization in practice
+[example]
+====
+The dotted and the group forms are normalized to one group.
+
+[source,text]
+----
+identifier.docnumber: 17301
+
+identifier {
+  docnumber: 17301
+}
+----
+====
+
+==== Notes
+
+A normalization is never lossy: a run that cannot be normalized without losing
+content is left as authored and reported.
+
+==== Implementation notes
+
+1. A conforming processor MAY apply the normalizations of this section.
+2. A conforming processor SHALL report every normalization it applies.
+3. A conforming processor SHALL NOT apply a lossy normalization.
+
+=== Limits
+
+==== Purpose
+
+Every implementation states its limits, and a document states its evaluation
+budgets.
+
+==== Syntax
+
+.Implementation limits
+[example]
+====
+An implementation states its limits as limits, not as constraints of the
+language.
+
+[source,text]
+----
+limits {
+  implementation {
+    depth: 64
+    declaration-length: 4096
+    anchors: 100000
+  }
+}
+----
+====
+
+.Evaluation budgets
+[example]
+====
+A document declares its evaluation budgets.
+
+[source,text]
+----
+limits {
+  steps: 100000
+  iterations: 10000
+  depth: 100
+  output: 100000
+}
+----
+====
+
+==== Notes
+
+A limit is a property of the implementation, reported and configurable; a
+budget is a property of the document.
+
+==== Implementation notes
+
+1. A conforming processor SHALL state its implementation limits.
+2. A conforming processor SHALL report an exceeded evaluation budget as a
+   diagnostic.
+
+=== Round trip
+
+==== Purpose
+
+A round trip compares a graph with the graph produced by writing the first graph
+in a surface and parsing the result.
+
+==== Syntax
+
+.A round trip
+[example]
+====
+Parse, render, parse again; the two graphs are equal.
+
+[source,text]
+----
+parse(text) → graph
+render(graph) → text
+parse(text) → graph
+----
+====
+
+.A loss report
+[example]
+====
+A round trip that is not equal produces a loss report naming every difference.
+
+[source,text]
+----
+loss-report: [document.clause[7].title]
+----
+====
+
+==== Notes
+
+Graph equality compares nodes, types, slots, values, content and edges.
+Semantic equivalence is not graph equality: a normalized graph is semantically
+equivalent to its authored graph and is not equal to it.
+
+==== Implementation notes
+
+1. A conforming processor SHALL compare a round trip by graph equality.
+2. A conforming processor SHALL distinguish graph equality from semantic
+   equivalence.
+3. A conforming processor SHALL produce a loss report naming every difference.
+
+== Conformance
+
+A conforming Selagraph processor SHALL:
+
+* resolve every type value and slot name against one resolved vocabulary;
+* evaluate a document as a pure function of the document, the loaded models,
+  the declared inputs and the options;
+* maintain the context stack, lexical scoping and name resolution of this
+  document;
+* implement `let`, `fn`, `for`, `repeat`, `when`, the loop object and the loop
+  modifiers;
+* evaluate rules in declaration order and splice their derivations as authored
+  content;
+* evaluate assertions after the rules;
+* expose the introspection values of this document;
+* enforce the declared budgets and report an exceeded budget as a diagnostic;
+* check a template call against the parameter types, block parameter, named
+  slots and arity of the template;
+* resolve the view of a type and use its projection as the default projection of
+  the type;
+* validate every node against its class and report every diagnostic with a
+  code, a path, a slot, a value and a constraint.
+
+[bibliography]
+== Bibliography
+
+* [[[core-1-lang,Core I]]] Selagraph Core I, The language
+* [[[ext-1-vocab,Extension 1]]] Selagraph Extension 1, Model import and vocabulary
+* [[[ext-2-data,Extension 2]]] Selagraph Extension 2, Surfaces and data
+* [[[ext-3-proj,Extension 3]]] Selagraph Extension 3, Projections and output
+* [[[ext-4-tmpl,Extension 4]]] Selagraph Extension 4, Templates and views
+* [[[ext-5-rules,Extension 5]]] Selagraph Extension 5, Rules, derivation and validation
+* [[[ext-6-values,Extension 6]]] Selagraph Extension 6, Types and values
+* [[[ext-9-domain,Extension 9]]] Selagraph Extension 9, Domain models
+* [[[r1-reference,R1]]] Selagraph R1, Syntax reference card
+* [[[r3-catalogue,R3]]] Selagraph R3, Diagnostics catalogue

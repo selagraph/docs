@@ -1,0 +1,1730 @@
+= Selagraph Extension 9: Domain models
+:docnumber: Extension 9
+:edition: 1
+:revdate: 2026-12-27
+:copyright-year: 2026
+:language: en
+:title-main-en: Domain models
+:doctype: standard
+:status: working-draft
+:mn-document-class: ribose
+:mn-output-extensions: xml,html,pdf,rxl
+:local-cache-only:
+
+.Foreword
+This document is the ninth of the Selagraph Extension documents. It specifies
+the domain-model extension point: the models that supply the document, knowledge,
+quantitative, visual and governance semantics, and how a domain model is
+declared.
+
+== Introduction
+
+The vocabulary of Selagraph is data. A domain model is a model, written in
+LML, that supplies the classes of one domain of semantics: the document model,
+the terminology model, the bibliographic model, the unit model, the diagram
+model, the governance model. A document imports the domain models it uses and
+types its nodes by value from their vocabulary.
+
+This extension point is where Selagraph's semantics live. The language itself
+declares no document keyword: a clause, a requirement, a figure, a term, a
+decision are classes of domain models, and the grammar knows none of them.
+
+=== Purpose and scope
+
+This specification:
+
+* states the domain-model extension contract;
+* specifies the document semantics: structure, requirements, change, index,
+  table of contents, footnotes, tables, figures, numbering, boilerplate,
+  mentions, links and citations;
+* specifies the knowledge semantics: terminology, bibliography, identifiers
+  and code lists;
+* specifies the quantitative, temporal and version semantics: mathematics,
+  units, chemistry, dates and versions;
+* specifies the visual semantics: diagrams, vector, raster, matrix, fonts and
+  geospatial features;
+* specifies the governance semantics: meetings and decisions;
+* specifies how a domain model is declared and tested.
+
+=== Conformance
+
+A conforming processor SHALL resolve a domain class by its type value against
+the domain model.
+
+A conforming processor SHALL NOT recognise a domain construct by a keyword of
+its parser.
+
+A conforming processor SHALL preserve and report a domain class that does not
+resolve.
+
+=== How to read this document
+
+Each construct is presented in four subsections: Purpose, Syntax, Notes and
+Implementation notes.
+
+== Normative references
+
+[bibliography]
+== Normative references
+
+* [[[nr-core-1,Core I]]] Selagraph Core I, The language
+* [[[nr-core-2,Core II]]] Selagraph Core II, Models and evaluation
+* [[[nr-ext-1,Extension 1]]] Selagraph Extension 1, Model import and vocabulary
+* [[[nr-ext-2,Extension 2]]] Selagraph Extension 2, Surfaces and data
+* [[[nr-ext-3,Extension 3]]] Selagraph Extension 3, Projections and output
+* [[[nr-ext-6,Extension 6]]] Selagraph Extension 6, Types and values
+* [[[nr-r1,R1]]] Selagraph R1, Syntax reference card
+* [[[nr-r3,R3]]] Selagraph R3, Diagnostics catalogue
+
+== Terms and definitions
+
+=== domain model
+
+A model that supplies the classes of one domain of semantics.
+
+=== document model
+
+The model of a document: its classes, slots, content models and regions.
+
+=== requirement
+
+A normative statement with an obligation and, optionally, a verification.
+
+=== index term
+
+A term that points at a position of the document and appears in the index.
+
+=== concept
+
+A unit of knowledge: a class of objects, described by a definition and
+identified by a designation.
+
+=== bibliographic item
+
+A reference to a publication: its identifiers, title, contributors, dates and
+extent.
+
+=== pubid
+
+The structured identifier of a document or a standard, of a flavour.
+
+=== decision
+
+The formal outcome of a meeting: a resolution, a declaration, a statement or an
+action.
+
+== The extension contract
+
+=== What a domain model provides
+
+==== Purpose
+
+A domain model provides classes, slots, constraints, regions and projections for
+one domain of semantics.
+
+==== Syntax
+
+.A document-model class
+[example]
+====
+The domain model declares a class and its slot.
+
+[source,lml]
+----
+class Requirement {
+  role: block
+  obligation: enum(normative, informative)
+  statement: string
+  verification: Verification?
+}
+----
+====
+
+.A domain class in a document
+[example]
+====
+The document types a block by the class.
+
+[source,text]
+----
+{
+type: requirement
+obligation: normative
+
+The mass fraction of moisture shall not exceed 15 %.
+}
+----
+====
+
+.A domain projection
+[example]
+====
+The domain model declares the projection of its classes.
+
+[source,lml]
+----
+profile iso-standard {
+  projection html { target: "html" }
+}
+----
+====
+
+==== Notes
+
+The domain model is imported like any other model; its classes are type values.
+
+==== Implementation notes
+
+1. A conforming processor SHALL read the classes, slots, constraints, regions
+   and projections a domain model declares.
+
+=== What a domain model may not change
+
+==== Purpose
+
+A domain model may not change the grammar of the language or the meaning of a
+value kind.
+
+==== Syntax
+
+.A type value
+[example]
+====
+The document names a domain class by its type value; the parser knows no
+keyword of the domain.
+
+[source,text]
+----
+{
+type: requirement
+obligation: normative
+}
+----
+====
+
+==== Implementation notes
+
+1. A conforming processor SHALL NOT recognise a domain construct by a parser
+   keyword.
+2. A conforming processor SHALL NOT let a domain model change the syntax of the
+   language.
+
+== Document semantics
+
+=== The document model
+
+==== Purpose
+
+The document model declares the classes of a document: its clauses, annexes,
+foreword, introduction, glossary, bibliography, index and their prefatory
+order.
+
+==== Syntax
+
+.The document model
+[example]
+====
+A document uses the classes of the document model.
+
+[source,text]
+----
+`preamble
+use iso-standard
+
+= Rice
+
+~~ Scope
+type: iso-standard.section.scope
+
+The scope.
+----
+====
+
+.A clause and an annex
+[example]
+====
+The document model declares the clause and annex classes.
+
+[source,text]
+----
+~~ Test report
+type: iso-standard.section.clause
+
+The report.
+
+~~ Annex A
+type: iso-standard.section.annex
+
+The annex.
+----
+====
+
+.An out-of-order section
+[example]
+====
+The document model declares the order of the prefatory sections.
+
+[source,text]
+----
+~~ Scope
+type: iso-standard.section.scope
+
+~~ Foreword
+type: iso-standard.section.foreword <1>
+
+The foreword.
+----
+<1> A diagnostic: a foreword precedes the scope
+====
+
+==== Notes
+
+The document model declares the prefatory order, the obligations and the
+required content of a section.
+
+==== Implementation notes
+
+1. A conforming processor SHALL resolve the document classes by their type
+   values.
+2. A conforming processor SHALL check the prefatory order and the obligations
+   of the document model.
+
+=== Requirements and conformance tests
+
+==== Purpose
+
+A requirement is a typed node: a normative statement, its obligation and,
+optionally, a verification.
+
+==== Syntax
+
+.A requirement
+[example]
+====
+The requirement names its obligation and its identifier.
+
+[source,text]
+----
+{
+type: requirement
+obligation: normative
+id: req-moisture
+
+The mass fraction of moisture shall not exceed 15 %.
+}
+----
+====
+
+.A verification
+[example]
+====
+A requirement may carry its verification.
+
+[source,text]
+----
+{
+type: requirement
+obligation: normative
+
+The mass fraction of moisture shall not exceed 15 %.
+
+{
+type: requirement.verification
+
+Determine the mass fraction of moisture in accordance with ISO 712.
+}
+}
+----
+====
+
+.A conformance test
+[example]
+====
+A conformance test verifies a requirement.
+
+[source,text]
+----
+{
+type: conformance-test
+verifies: #req-moisture
+
+Determine the mass fraction of moisture in accordance with ISO 712.
+}
+----
+====
+
+==== Implementation notes
+
+1. A conforming processor SHALL read a requirement with its obligation, its
+   identifier and its verification.
+2. A conforming processor SHALL read a conformance test and its `verifies`
+   reference.
+
+=== Change and review
+
+==== Purpose
+
+A reviewer annotation states a proposed change. A change set is a group of
+machine-readable changes; a revision history is a table of the versions of a
+document.
+
+==== Syntax
+
+.A reviewer annotation
+[example]
+====
+The annotation names its kind, its reviewer, its date and its visibility.
+
+[source,text]
+----
+{
+type: annotation.change
+kind: substitution
+from: "the mass fraction of moisture"
+to: "the mass fraction of moisture, determined in accordance with ISO 712"
+by: alice
+date: 2026-12-20
+visibility: [author, editor]
+}
+----
+====
+
+.A machine-readable change
+[example]
+====
+The change records an action, a path, a replacement and a numbering.
+
+[source,text]
+----
+{
+type: change
+action: replace
+path: "document.clause[7].requirement[2]"
+replacement: "The mass fraction of moisture shall not exceed 14 %."
+numbering: 3
+}
+----
+====
+
+==== Notes
+
+A change set whose path does not resolve against the document is a diagnostic;
+it is preserved and reported.
+
+==== Implementation notes
+
+1. A conforming processor SHALL read a reviewer annotation and a change.
+2. A conforming processor SHALL report a change whose path does not resolve as
+   a diagnostic.
+
+=== Index
+
+==== Purpose
+
+The index is a section class of the document model; an index term is a node
+that points at a position of the document.
+
+==== Syntax
+
+.An index term
+[example]
+====
+The term points at its position.
+
+[source,text]
+----
+Rice{ type: index-term, term: "rice" | } is the seed of Oryza sativa. <1>
+----
+<1> The term is rendered at its position and indexed
+====
+
+.Subterms and hidden terms
+[example]
+====
+A term may have levels and a hidden form.
+
+[source,text]
+----
+Rice{ type: index-term, term: "rice", secondary: "husked", tertiary: "milling" | }
+
+Husking{ type: index-term, term: "husking", hidden: true | } removes the husk.
+----
+====
+
+.A range term
+[example]
+====
+A range term spans a range of the document.
+
+[source,text]
+----
+{ type: index-range, term: "testing", start: true | }
+The test is performed on a sample of 100 grains.
+{ type: index-range, term: "testing", end: true | }
+----
+====
+
+.See and see-also
+[example]
+====
+A term may refer to another term.
+
+[source,text]
+----
+{ type: index-term, term: "husking", see: "milling" | }
+{ type: index-term, term: "husking", see-also: "milling" | }
+----
+====
+
+.An index section
+[example]
+====
+The index section is placed after the bibliography.
+
+[source,text]
+----
+~~ Index
+type: index.index
+----
+====
+
+==== Notes
+
+An index entry lists the locators of the output being produced; the locator is
+a property of the projection and not of the index term.
+
+==== Implementation notes
+
+1. A conforming processor SHALL read index terms with their levels, see,
+   see-also, hidden and rich forms, ranges and the index section.
+2. A conforming processor SHALL report an unclosed range term as a diagnostic.
+
+=== Table of contents
+
+==== Purpose
+
+A table of contents is a typed node of the document model.
+
+==== Syntax
+
+.A table of contents
+[example]
+====
+The document declares whether it has a table of contents and its depth.
+
+[source,text]
+----
+document {
+  toc: <1>
+  sectnumlevels: 7 <2>
+}
+----
+<1> The document has a table of contents
+<2> Sections are numbered to seven levels
+====
+
+.A table-of-contents node
+[example]
+====
+The table of contents may be a typed node.
+
+[source,text]
+----
+{
+type: toc
+levels: 3
+}
+----
+====
+
+.A list of tables
+[example]
+====
+The document model declares lists of figures, tables and recommendations.
+
+[source,text]
+----
+{
+type: list-of
+of: table
+}
+----
+====
+
+==== Implementation notes
+
+1. A conforming processor SHALL implement the table of contents and the lists
+   of figures, tables and recommendations.
+
+=== Footnotes, forms, admonitions, tables, figures
+
+==== Purpose
+
+The document model declares the inline and block apparatus of a document.
+
+==== Syntax
+
+.A footnote
+[example]
+====
+The footnote is an inline node.
+
+[source,text]
+----
+The moisture{ type: footnote | determined as in ISO 712 } is measured.
+----
+====
+
+.A form
+[example]
+====
+A form is a block of form controls.
+
+[source,text]
+----
+{
+type: form
+{
+type: form.label
+for: name
+
+Full name
+}
+{
+type: form.input
+name: name
+required: true
+}
+}
+----
+====
+
+.An admonition
+[example]
+====
+The admonition names its kind.
+
+[source,text]
+----
+{
+type: admonition
+kind: warning
+
+Do not exceed the stated dose.
+}
+----
+====
+
+.A table
+[example]
+====
+The table declares its header rows and its title.
+
+[source,text]
+----
+{
+type: table
+header-rows: 1
+title: Maximum limits of defects
+
+| Defect | in husked rice | in milled rice |
+| Extraneous matter: organic | 1,0 | 0,5 |
+}
+----
+====
+
+.A figure
+[example]
+====
+The figure carries its image and its alternative text.
+
+[source,text]
+----
+{
+type: figure
+id: fig-grain
+title: Rice grain structure
+
+{
+type: image
+path: "figures/grain.svg"
+alt: "A rice grain in longitudinal section"
+}
+}
+----
+====
+
+==== Implementation notes
+
+1. A conforming processor SHALL read footnotes, forms, admonitions, tables and
+   figures as nodes of the document model.
+
+=== Numbering and title variants
+
+==== Purpose
+
+A section may set its number and its title explicitly.
+
+==== Syntax
+
+.A manual number
+[example]
+====
+The number overrides the derived number.
+
+[source,text]
+----
+~~ Test report
+type: iso-standard.section.clause
+number: 7
+----
+====
+
+.An unnumbered section
+[example]
+====
+The section takes no number.
+
+[source,text]
+----
+~~ Scope
+type: iso-standard.section.scope
+unnumbered: true
+----
+====
+
+.A discrete heading
+[example]
+====
+A heading without content, in the position it is written.
+
+[source,text]
+----
+~~ Note
+type: iso-standard.section.clause
+discrete: true
+----
+====
+
+==== Notes
+
+A numbered projection derives the number of a section from its position unless
+a manual number is declared.
+
+==== Implementation notes
+
+1. A conforming processor SHALL read the number and title variants of a
+   section.
+
+=== Boilerplate, concepts, links and citations
+
+==== Purpose
+
+The document model declares the boilerplate and the linking classes of a
+document.
+
+==== Syntax
+
+.Boilerplate
+[example]
+====
+A document declares its copyright and licence.
+
+[source,text]
+----
+{
+type: copyright
+year: 2026
+holder: Selagraph
+}
+----
+====
+
+.A concept mention
+[example]
+====
+A mention names a concept of the terminology model.
+
+[source,text]
+----
+The { type: concept-mention, concept: paddy | paddy } is the rice in the husk.
+----
+====
+
+.A link
+[example]
+====
+The link names its target and its text.
+
+[source,text]
+----
+{ type: link, target: "https://www.iso.org", title: "ISO" | the ISO website }
+----
+====
+
+.A citation
+[example]
+====
+The citation points at a bibliography entry.
+
+[source,text]
+----
+{ type: citation, target: #iso712, locality: "clause 4" | ISO 712 }
+----
+====
+
+.A cross-reference
+[example]
+====
+The reference derives its text from the target, the locality and the style.
+
+[source,text]
+----
+{ xref(#clause-7, locality: "Table 3", style: short) }
+----
+====
+
+==== Implementation notes
+
+1. A conforming processor SHALL read the boilerplate, concept mentions, links,
+   citations and cross-references of the document model.
+2. A conforming processor SHALL derive the reference text from the target, the
+   locality and the style.
+
+== Knowledge semantics
+
+=== Terminology
+
+==== Purpose
+
+The terminology model is the glossarist concept model: concepts, designations,
+definitions, sources and relations.
+
+==== Syntax
+
+.A concept
+[example]
+====
+The concept has a designation, a definition and a relation.
+
+[source,text]
+----
+{
+type: glossarist.concept
+id: paddy
+designation { text: paddy, lang: en, status: preferred } <1>
+definition {
+  text: rice in the husk
+  source: #iso7301
+}
+related { type: broader, concept: #rice } <2>
+}
+----
+<1> The designation has a language and a normative status
+<2> The relation names its kind and the related concept
+====
+
+.A term in a document
+[example]
+====
+The concept is the content of a terms section.
+
+[source,text]
+----
+~~ Terms
+type: iso-standard.section.terms
+
+{
+type: glossarist.concept
+id: paddy
+designation { text: paddy, lang: en, status: preferred }
+definition { text: rice in the husk, source: #iso7301 }
+}
+----
+====
+
+==== Implementation notes
+
+1. A conforming processor SHALL resolve a term by the concept model.
+2. A conforming processor SHALL report a designation, a definition source or a
+   relation that does not resolve as a diagnostic.
+
+=== Bibliography
+
+==== Purpose
+
+The bibliographic model is the Relaton model: bibliographic items, citations,
+document identifiers and contributors.
+
+==== Syntax
+
+.A bibliographic item
+[example]
+====
+The item declares its identifier, its title and its contributors.
+
+[source,text]
+----
+{
+type: relaton.bibliographic-item
+id: iso712
+identifier { docnumber: 712, edition: 2009 }
+title: Cereals and cereal products — Determination of moisture content
+contributor { name: ISO/TC 34, role: technical-committee }
+date: 2009
+}
+----
+====
+
+.A citation in a style
+[example]
+====
+The citation names its style.
+
+[source,text]
+----
+{ type: citation, target: #iso712, style: iso690 | }
+----
+====
+
+==== Notes
+
+The citation styles are the citation models of relaton-models: ISO 690, APA,
+MLA, Chicago and JIS. A style is a projection of the citation.
+
+==== Implementation notes
+
+1. A conforming processor SHALL resolve a citation by the bibliographic model.
+2. A conforming processor SHALL render a citation in the citation styles of
+   this document.
+
+=== Identifiers
+
+==== Purpose
+
+The identifier model is the pubid model: the structured identifier of a
+document or a standard, in every flavour.
+
+==== Syntax
+
+.An identifier as a model
+[example]
+====
+The identifier is filled field by field.
+
+[source,text]
+----
+{
+type: pubid.iso
+docnumber: 17301
+partnumber: 1
+edition: 2
+stage: 30
+typed-stage: stage-30
+}
+----
+====
+
+.An identifier parsed from a string
+[example]
+====
+The identifier is written as a string and parsed.
+
+[source,text]
+----
+identifier: "ISO 17301-1:2016" <1>
+----
+<1> The string is parsed into the model of its flavour
+====
+
+.A subset match
+[example]
+====
+A matcher gives only some of the fields.
+
+[source,text]
+----
+match: { docnumber: 17301 }
+----
+====
+
+==== Notes
+
+A string that does not parse is a diagnostic naming the string and the flavour.
+An identifier has a URN form: the identifier written as a URN of its flavour.
+
+==== Implementation notes
+
+1. A conforming processor SHALL parse an identifier from its string and write it
+   to its string, its URN and its subset match.
+2. A conforming processor SHALL report an identifier that does not parse.
+
+=== Code lists and symbol sort
+
+==== Purpose
+
+A code list is a set of coded values with their descriptions. Concepts,
+symbols and abbreviations are ordered by the sort key of their designation.
+
+==== Syntax
+
+.A code list
+[example]
+====
+The code list declares its entries.
+
+[source,text]
+----
+{
+type: genericode.code-list
+id: rice-defect
+
+{
+type: genericode.entry
+code: 1.0
+description: "Extraneous matter: organic"
+}
+}
+----
+====
+
+.A sorted collection
+[example]
+====
+The collection declares its sort and its language.
+
+[source,text]
+----
+{
+type: glossarist.concept-collection
+sort: collation
+lang: en
+}
+----
+====
+
+==== Implementation notes
+
+1. A conforming processor SHALL read a code list and its entries.
+2. A conforming processor SHALL sort a collection by the sort of the language.
+
+== Quantitative, temporal and version semantics
+
+=== Mathematics
+
+==== Purpose
+
+The math model is the plurimath model: a hub that reads a formula from its
+surfaces and renders it into its targets.
+
+==== Syntax
+
+.The surfaces of a formula
+[example]
+====
+The surfaces and the targets of the math model.
+
+[source,text]
+----
+{
+type: math.formula
+surface: asciimath <1>
+projection: mathml <2>
+
+t_90 = (0.5 (x - mu)^2) / sigma
+}
+----
+<1> The surface the formula is written in
+<2> The target the formula is projected to
+====
+
+==== Notes
+
+The surfaces are asciimath, latexmath, umath, mathml, omml and openmath. The
+semantic formula is the one representation from which every rendering is
+produced.
+
+==== Implementation notes
+
+1. A conforming processor SHALL read a formula from each surface and produce
+   the semantic formula.
+2. A conforming processor SHALL render a formula to its targets.
+
+=== Units and quantities
+
+==== Purpose
+
+The units model is the unitsdb data and the unitsml model: units, dimensions
+and quantities.
+
+==== Syntax
+
+.A quantity in asciiunits
+[example]
+====
+The quantity is written in the asciiunits surface.
+
+[source,text]
+----
+{
+type: units.quantity
+surface: asciiunits
+2.5 ± 0.1 µg
+}
+----
+====
+
+.A conversion
+[example]
+====
+The conversion names its target unit.
+
+[source,text]
+----
+convert(2.5 µg, to: "g")
+----
+====
+
+==== Notes
+
+The units model declares the dimension of a unit; an operation on incompatible
+dimensions is a diagnostic.
+
+==== Implementation notes
+
+1. A conforming processor SHALL check the dimension of an operation on
+   quantities.
+2. A conforming processor SHALL convert a quantity only on an explicit
+   conversion.
+
+=== Chemistry
+
+==== Purpose
+
+The chemistry model is the asciichem and chemicalml models, with chemomer for
+identity.
+
+==== Syntax
+
+.A substance in asciichem
+[example]
+====
+The substance is written in the asciichem surface.
+
+[source,text]
+----
+{
+type: chem.substance
+surface: asciichem
+
+H2O
+}
+----
+====
+
+.An InChI identity
+[example]
+====
+The substance carries its identity.
+
+[source,text]
+----
+{
+type: chem.substance
+identity: "InChI=1S/H2O/h1H2"
+}
+----
+====
+
+==== Implementation notes
+
+1. A conforming processor SHALL read a substance from the asciichem surface and
+   materialize it to CML and InChI.
+
+=== Dates and calendars
+
+==== Purpose
+
+Dates and calendars are the ISO 8601 model and the era model.
+
+==== Syntax
+
+.An era
+[example]
+====
+An era is a named period with a start and an end.
+
+[source,text]
+----
+{
+type: era.era
+id: heisei
+name: Heisei
+start: 1989-01-08
+end: 2019-04-30
+}
+----
+====
+
+.A date in an era
+[example]
+====
+The date resolves to its ISO 8601 date through the era data.
+
+[source,text]
+----
+{ type: date.han, era: "Heisei", year: 1, month: 1, day: 8 | }
+----
+====
+
+==== Implementation notes
+
+1. A conforming processor SHALL read ISO 8601 dates, eras and era dates.
+
+=== Versions
+
+==== Purpose
+
+A version is a value of the versionian model: a version string parsed by a
+declarative version scheme.
+
+==== Syntax
+
+.A version scheme
+[example]
+====
+The scheme declares how a version string is parsed and compared.
+
+[source,lml]
+----
+class VersionScheme {
+  id: string
+  pattern: string
+  order: [string]
+}
+----
+====
+
+.A version value
+[example]
+====
+The version names its scheme and its value.
+
+[source,text]
+----
+{
+type: version
+scheme: semver
+value: "1.2.3"
+}
+----
+====
+
+==== Implementation notes
+
+1. A conforming processor SHALL parse a version under its scheme and order two
+   versions of the same scheme.
+
+== Visual semantics
+
+=== Diagrams
+
+==== Purpose
+
+The diagram model is etassia: a common representation of a diagram with the
+Mermaid and PlantUML surfaces and an SVG projection.
+
+==== Syntax
+
+.A Mermaid diagram
+[example]
+====
+The diagram is written in the Mermaid surface.
+
+[source,text]
+----
+{
+type: diagram
+surface: mermaid
+kind: sequence
+
+sequenceDiagram
+  participant A as Author
+  participant M as Model
+  A->>M: declare
+  M-->>A: resolve
+}
+----
+====
+
+==== Notes
+
+The diagram model is independent of the surface it was read from: a diagram
+read from Mermaid and the same diagram read from PlantUML are equal when their
+nodes and edges are equal.
+
+==== Implementation notes
+
+1. A conforming processor SHALL read a diagram from the Mermaid and PlantUML
+   surfaces and render the diagram model to SVG.
+
+=== Vector, raster, matrix and claricle
+
+==== Purpose
+
+The visual models extend a document with vector, raster and matrix values.
+
+==== Syntax
+
+.A vector graphic
+[example]
+====
+The vector graphic is written in the EKM surface.
+
+[source,text]
+----
+{
+type: vector.graphic
+surface: ekm
+…
+}
+----
+====
+
+.A matrix symbol
+[example]
+====
+The matrix symbol is a value of the matrix model.
+
+[source,text]
+----
+{
+type: matrix.symbol
+kind: qr
+value: "https://www.selagraph.org"
+}
+----
+====
+
+==== Notes
+
+The visual models are eikogram for vector graphics, eikopixel for raster
+images, eikomatrix for matrix symbols and claricle for the visual hub.
+
+==== Implementation notes
+
+1. A conforming processor SHALL read a vector, a raster and a matrix symbol and
+   render it to the target its model declares.
+
+=== Fonts and geospatial features
+
+==== Purpose
+
+A font is a directive of an output projection. A geospatial feature is a value
+of the GML model.
+
+==== Syntax
+
+.A font directive
+[example]
+====
+The document names the fonts of a target.
+
+[source,text]
+----
+document {
+  output {
+    pdf {
+      font {
+        family: "Source Serif"
+        role: body
+      }
+    }
+  }
+}
+----
+====
+
+.A GML feature
+[example]
+====
+The feature carries its geometry and its properties.
+
+[source,text]
+----
+{
+type: gml.feature
+id: lake-biwa
+geometry: "POLYGON((…))"
+properties {
+  name: Lake Biwa
+  type: lake
+}
+}
+----
+====
+
+==== Notes
+
+A font is not document content: the document does not embed a font, and a font
+that does not resolve is a diagnostic.
+
+==== Implementation notes
+
+1. A conforming processor SHALL resolve a font directive through the font
+   model.
+2. A conforming processor SHALL read a geospatial feature and materialize it to
+   GML.
+
+== Governance semantics
+
+=== The edoxen model
+
+==== Purpose
+
+The governance model is the edoxen model: meetings, agendas, minutes, motions,
+voting and decisions.
+
+==== Syntax
+
+.A meeting
+[example]
+====
+The meeting declares its body, its dates and its venue.
+
+[source,text]
+----
+{
+type: edoxen.meeting
+id: cipm-2026
+body: #cipm
+date-range { start: 2026-03-10, end: 2026-03-11 }
+venue { type: physical, place: Sèvres }
+}
+----
+====
+
+.An agenda and minutes
+[example]
+====
+The agenda item and its minutes section.
+
+[source,text]
+----
+{
+type: edoxen.agenda
+{
+type: edoxen.agenda-item
+number: 4
+topic: #topic-mise-en-pratique
+}
+}
+----
+====
+
+.A motion and its voting
+[example]
+====
+The voting records its counts and its records.
+
+[source,text]
+----
+{
+type: edoxen.voting
+counts { in-favour: 18, against: 1, abstain: 2 }
+record { person: #person-a, vote: in-favour }
+}
+----
+====
+
+==== Notes
+
+A voting count that does not equal the sum of its records, where records are
+complete, is a diagnostic.
+
+==== Implementation notes
+
+1. A conforming processor SHALL read a meeting, its agenda, items, minutes and
+   sections.
+2. A conforming processor SHALL read motions, voting, counts and vote records.
+
+=== Decisions and resolutions
+
+==== Purpose
+
+A decision is the formal outcome of a meeting. Its kind is a decision kind; one
+of the kinds is `resolution`.
+
+==== Syntax
+
+.A decision
+[example]
+====
+The decision names its kind, its date, its approval and its relations.
+
+[source,text]
+----
+{
+type: edoxen.decision
+id: resolution-2026-1
+kind: resolution <1>
+date: 2026-03-11
+title: Adoption of the framework for rice quality
+approved-by: #cipm-2026
+decision-relation { type: supersedes, decision: #resolution-2025-3 }
+}
+----
+<1> The kind of the decision
+====
+
+.An action
+[example]
+====
+The decision assigns an action.
+
+[source,text]
+----
+{
+type: edoxen.action
+actor: #person-a
+task: Publish the framework
+}
+----
+====
+
+==== Notes
+
+The `Decision` class is the resolution. The superseded `resolution_type` slot is
+reported with a diagnostic naming `DecisionKind` as the replacement.
+
+==== Implementation notes
+
+1. A conforming processor SHALL implement a decision with its decision kind,
+   its date, its approval, its relations and its actions.
+2. A conforming processor SHALL report a use of the superseded
+   `resolution_type` with the replacement it names.
+
+=== Profile extensions
+
+==== Purpose
+
+A body or a conference adds its own fields to the governance model with a
+profile extension.
+
+==== Syntax
+
+.An extension class
+[example]
+====
+The extension declares its slots without changing the edoxen model.
+
+[source,lml]
+----
+class CipmMeeting < edoxen.meeting {
+  cipm-session: number
+}
+----
+====
+
+.An extension slot in a document
+[example]
+====
+The document fills the extension slot.
+
+[source,text]
+----
+{
+type: cipm.meeting
+id: cipm-2026
+cipm-session: 112
+}
+----
+====
+
+==== Implementation notes
+
+1. A conforming processor SHALL support a profile extension through
+   `MeetingExtension`.
+
+== Declaring a domain model
+
+=== The model file
+
+==== Purpose
+
+A domain model is a model file with its namespace, its classes and its profile.
+
+==== Syntax
+
+.A domain model
+[example]
+====
+A domain model declares a namespace, a class, a region and a projection.
+
+[source,lml]
+----
+lml "1.0"
+
+namespace demo prefix demo iri "https://example.org/ns/demo#"
+
+model demo
+
+class Entry {
+  role: block
+  title: string
+  body: string
+}
+
+profile demo {
+  region demo.entry.title {
+    lang.en { Entry }
+  }
+
+  projection demo-html { target: "html" }
+}
+----
+====
+
+.A document that uses it
+[example]
+====
+The document imports the model and fills its class.
+
+[source,text]
+----
+`preamble
+use demo from "models/demo.selm"
+
+{
+type: demo.entry
+title: A demo entry
+body: The content of the entry.
+}
+----
+====
+
+==== Implementation notes
+
+1. A conforming processor SHALL read a domain model and resolve its classes,
+   regions and projections.
+
+=== Testing a domain model
+
+==== Purpose
+
+A domain model is tested by a document that fills its classes and passes
+validation.
+
+==== Syntax
+
+.A conformance document
+[example]
+====
+The document fills every class of the domain model.
+
+[source,text]
+----
+`preamble
+use demo from "models/demo.selm"
+
+{
+type: demo.entry
+title: A demo entry
+body: The content of the entry.
+}
+
+assert count(entries) >= 1
+----
+====
+
+==== Implementation notes
+
+1. A conforming processor SHALL report every violation of a domain-model
+   constraint.
+
+== A worked example
+
+=== A document across three domains
+
+==== Purpose
+
+A worked example combines the document, quantitative and governance domains in
+one document.
+
+==== Syntax
+
+.The document
+[example]
+====
+A requirement, a formula and a decision in one graph.
+
+[source,text]
+----
+`preamble
+use iso-standard
+use math
+use edoxen
+
+~~ Scope
+type: iso-standard.section.scope
+
+{
+type: requirement
+obligation: normative
+id: req-moisture
+
+The mass fraction of moisture shall not exceed 15 %.
+}
+
+~~ Formula
+type: iso-standard.section.clause
+
+{
+type: math.formula
+surface: asciimath
+projection: mathml
+
+t_90
+}
+
+{
+type: edoxen.decision
+id: resolution-2026-1
+kind: resolution
+date: 2026-03-11
+title: Adoption of the framework for rice quality
+}
+----
+====
+
+==== Implementation notes
+
+1. A conforming processor SHALL resolve every class of the worked example
+   against its domain model and read the document into one graph.
+
+== Conformance
+
+A conforming processor SHALL resolve a domain class by its type value against
+the domain model, and SHALL NOT recognise a domain construct by a keyword of
+its parser.
+
+A conforming processor SHALL implement the document, knowledge, quantitative,
+visual and governance classes of this document.
+
+A conforming processor SHALL report a violation of a domain constraint as a
+diagnostic with a code, a path, a slot, a value and a constraint.
+
+A conforming processor SHALL preserve and report a domain class that does not
+resolve.
+
+[bibliography]
+== Bibliography
+
+* [[[core-1-language,Core I]]] Selagraph Core I, The language
+* [[[core-2-evaluation,Core II]]] Selagraph Core II, Models and evaluation
+* [[[ext-1-vocabulary,Extension 1]]] Selagraph Extension 1, Model import and vocabulary
+* [[[ext-2-surfaces,Extension 2]]] Selagraph Extension 2, Surfaces and data
+* [[[ext-3-projections,Extension 3]]] Selagraph Extension 3, Projections and output
+* [[[ext-6-values,Extension 6]]] Selagraph Extension 6, Types and values
+* [[[r1-syntax,R1]]] Selagraph R1, Syntax reference card
+* [[[r3-diagnostics,R3]]] Selagraph R3, Diagnostics catalogue
