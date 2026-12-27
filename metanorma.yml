@@ -15,6 +15,7 @@ metanorma:
       - sources/ext-annotation/document.adoc
       - sources/ext-domains/document.adoc
       - sources/ext-change/document.adoc
+      - sources/ext-collection/document.adoc
       - sources/r1/document.adoc
       - sources/r2/document.adoc
       - sources/r3/document.adoc

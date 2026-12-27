@@ -30,8 +30,8 @@ documents specify the points at which the language is extended: model import
 and vocabulary (Extension 1), surfaces and data (2), projections and output
 (3), templates and views (4), rules, derivation and validation (5), types and
 values (6), security, provenance and trust (7), annotation profiles (8), domain
-models (9), and change, diff and review (10). The references R1–R8 and the
-guides G1–G5 stand beside them.
+models (9), change, diff and review (10), and collections and multi-document
+composition (11). The references R1–R8 and the guides G1–G5 stand beside them.
 
 * `TODO/00-programme.md` — the programme and the status of the documents
 
@@ -74,6 +74,8 @@ references and the guides, one directory per document.
 `sources/ext-domains/document.adoc`::: Selagraph Extension 9: Domain models
 
 `sources/ext-change/document.adoc`::: Selagraph Extension 10: Change, diff and review
+
+`sources/ext-collection/document.adoc`::: Selagraph Extension 11: Collections and multi-document composition
 
 `sources/r1`–`sources/r8`::: the references R1–R8: syntax reference card,
 Rosetta, diagnostics catalogue, projection matrix, model library catalogue,

@@ -1129,6 +1129,82 @@ between the graph before and the graph after.
 1. A conforming surface SHALL declare its round-trip class.
 2. A conforming surface SHALL produce a loss report for every difference.
 
+== Resources and attachments
+
+=== A resource
+
+==== Purpose
+
+A *resource* is a file or a value that travels with a document and is not a
+content node: an image, a data file, a stylesheet, a font.
+
+==== Syntax
+
+.A resource declaration
+[example]
+====
+The resource is declared once and named by its identifier.
+
+[source,text]
+----
+resource grain-png {
+  path: "img/grain.png"
+  media-type: "image/png" <1>
+  description: "Rice grain"
+}
+----
+<1> The media type of the resource
+====
+
+==== Notes
+
+A node that uses a resource refers to it by its identifier: an image node, a
+data block. A resource whose path does not exist is a diagnostic.
+
+==== Implementation notes
+
+1. A conforming processor SHALL read a resource declaration and SHALL resolve a
+   reference to it.
+2. A conforming processor SHALL report a missing resource as a diagnostic.
+
+=== An attachment
+
+==== Purpose
+
+An *attachment* is a resource declared with a path, an identifier, a
+description and a relationship to the document or to a node.
+
+==== Syntax
+
+.An attachment
+[example]
+====
+[source,text]
+----
+{
+type: attachment
+id: att-1
+path: "data/samples.csv"
+description: "Measured moisture samples"
+relationship: source <1>
+}
+----
+<1> The relationship of the attachment to the document
+====
+
+==== Notes
+
+An attachment is carried by a projection that keeps attachments (Core 0,
+*projection*); a projection that does not drops the attachment set and reports
+it as a loss (Extension 2, *Round-trip classes and loss reports*).
+
+==== Implementation notes
+
+1. A conforming processor SHALL read an attachment with its path, identifier,
+   description and relationship.
+2. A conforming processor SHALL report an attachment whose path does not exist
+   as a diagnostic.
+
 == A worked example
 
 === A document with a surface and a data block

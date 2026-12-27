@@ -846,6 +846,53 @@ other); `other` is required. A message nests: a variant may itself be a message.
    the selector value.
 2. A conforming processor SHALL report a message without `other` as a diagnostic.
 
+=== Transliteration
+
+==== Purpose
+
+A text is converted from one script or spelling to another by a *conversion
+system*: a scheme of the ISO 24229 registry. `transliterate` returns the
+converted text.
+
+==== Syntax
+
+.A transliteration
+[example]
+====
+The text is converted to a target script by a named scheme.
+
+[source,text]
+----
+{ transliterate("東京", to: "Latn", scheme: "US:ja-Jpan:ja-Latn:2010") } <1>
+----
+<1> The converted text: "Tōkyō"
+====
+
+.A conversion system code
+[example]
+====
+A conversion system code names a country, the source script, the target script
+and a year.
+
+[source,text]
+----
+scheme: "US:ja-Jpan:ja-Latn:2010"
+----
+====
+
+==== Notes
+
+A scheme that is unknown, or a target script the scheme does not convert to,
+is a diagnostic. The converted text keeps the locale of the node unless the
+call names another. The text and its scheme are preserved in the graph.
+
+==== Implementation notes
+
+1. A conforming processor SHALL convert a text by the named conversion system
+   and SHALL report an unknown scheme as a diagnostic.
+2. A conforming processor SHALL preserve the text and the conversion system in
+   the graph.
+
 == A worked example
 
 === A document of quantities, dates and a formula
