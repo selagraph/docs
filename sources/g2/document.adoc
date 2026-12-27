@@ -46,17 +46,17 @@ selagraph check rice.sel
 
 == Step 2 — The preamble
 
-A document that uses models and evaluates declares a preamble. The backtick
-line opens it:
+A document that uses models and evaluates declares a preamble: the
+declarations before the title. The declarations may also be written as a
+`preamble { … }` group:
 
 [source,text]
 ----
-`preamble
 use iso-standard
 use stem
 
-iso-standard.meta {
-  language: en
+meta {
+  locale: "en"
   revdate: 2026-12-26
 }
 ----
@@ -82,15 +82,17 @@ The type value `iso-standard.section.scope` names a class of the vocabulary:
 the module `iso-standard`, the section class `scope`. The parser knew no word
 of this; it resolved the value against the loaded model (Selagraph Core II).
 
-A class may delegate its title to a region. Then the heading is written with
-the region's type value as its title:
+A class may delegate its title to a region. Then the heading states no literal
+title and names the region with `title-from`:
 
 [source,text]
 ----
-~~ { iso-standard.sec.foreword }
+~~
+type: iso-standard.section.foreword
+title-from: iso-standard.foreword
 ----
 
-The title is resolved in the language of the document (Selagraph 15).
+The title is resolved in the locale of the document (Core I).
 
 == Step 4 — A typed block with fields
 
@@ -125,7 +127,7 @@ in milled rice shall not exceed 15 %.
 The declarations before `|` state the type and the slots; the content after
 `|` is the inline content. The shared shorthand — `**strong**`, `_emphasis_`,
 `` `code` ``, `^sup^`, `~sub~` — is the same construct in its short form
-(Selagraph 2).
+(Core I).
 
 A reference to a node is `#id`, and a cross-reference is `xref(#id)`:
 
@@ -136,23 +138,23 @@ As stated in { xref(#req-moisture) }, the limit applies to milled rice.
 
 == Step 6 — An expression
 
-A declaration may take an expression as its value, written `key: { expr }`,
+A declaration may take an expression as its value, written `key: = expr`,
 and content may interpolate one:
 
 [source,text]
 ----
-subject: { sections[type ~= "*.section.scope"] | count }
+subject: = sections[? type ~= "*.section.scope"] |> count
 ----
 
 In content:
 
 [source,text]
 ----
-This document has { count(sections[type ~= "*.clause"]) } clauses.
+This document has { count(sections[? type ~= "*.clause"]) } clauses.
 ----
 
 An expression walks the graph: `sections` is the sections of the current node;
-the predicate `[type ~= "*.clause"]` keeps the clauses; `count` counts them.
+the predicate `[? type ~= "*.clause"]` keeps the clauses; `count` counts them.
 The expression language is specified in Selagraph Core I and evaluated by Selagraph Core II.
 
 == Step 7 — Let, rule and assert
@@ -169,7 +171,7 @@ A rule derives content from a selection:
 [source,text]
 ----
 rule clauses {
-  for s in sections[type ~= "*.clause"] {
+  for s in sections[? type ~= "*.clause"] {
     ~~ { s.title }
     type: iso-standard.section.clause
   }
@@ -180,7 +182,7 @@ An assertion states a property of the document:
 
 [source,text]
 ----
-assert count(sections[type ~= "*.section.scope"]) == 1
+assert count(sections[? type ~= "*.section.scope"]) == 1
 ----
 
 The assertion is evaluated after the rules; a failed assertion is a diagnostic
@@ -228,12 +230,13 @@ selagraph materialize rice.sel --to jsonld
 ----
 
 The JSON-LD projection generates the `@context` from the loaded namespaces
-(Selagraph 13): the document is a semantic graph — a set of typed resources.
+(Extension 3, Projections and output): the document is a semantic graph — a
+set of typed resources.
 
 == Step 10 — Validate and render
 
 Validation checks the document against its models: a required slot, a type, a
-constraint, a reference (Selagraph 17).
+constraint, a reference (Extension 5, Rules, derivation and validation).
 
 [source,sh]
 ----
@@ -255,11 +258,9 @@ Each diagnostic has a stable code, the path of the node and a suggestion.
 [bibliography]
 == Bibliography
 
-* [[[selagraph-2-selagraph-syntax,Selagraph 2]]] Selagraph 2, Selagraph syntax
-* [[[selagraph-4-the-model-layer,Selagraph 4]]] Selagraph 4, The model layer
-* [[[selagraph-6-expressions-paths-and-filter,Selagraph 6]]] Selagraph 6, Expressions, paths, and filters
-* [[[selagraph-7-evaluation-and-control,Selagraph 7]]] Selagraph 7, Evaluation and control
-* [[[selagraph-8-templates-and-views,Selagraph 8]]] Selagraph 8, Templates and views
-* [[[selagraph-11-projections-and-output,Selagraph 11]]] Selagraph 11, Projections and output
-* [[[selagraph-13-namespaces-iris-and-the-sem,Selagraph 13]]] Selagraph 13, Namespaces, IRIs, and the semantic graph
-* [[[selagraph-17-validation-diagnostics-and,Selagraph 17]]] Selagraph 17, Validation, diagnostics, and limits
+* [[[core-1-language,Core I]]] Selagraph Core I, The language
+* [[[core-2-models,Core II]]] Selagraph Core II, Models and evaluation
+* [[[ext-3-projections,Extension 3]]] Selagraph Extension 3, Projections and output
+* [[[ext-4-templates,Extension 4]]] Selagraph Extension 4, Templates and views
+* [[[ext-5-rules,Extension 5]]] Selagraph Extension 5, Rules, derivation and validation
+* [[[ext-6-types,Extension 6]]] Selagraph Extension 6, Types and values

@@ -1,10 +1,9 @@
-`preamble
 ~~ Code, pseudocode and verbatim
 type: demo.section
 
 {
 type: code
-lang: ruby
+surface: ruby
 line-numbers: true
 highlight: true
 

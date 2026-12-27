@@ -1,8 +1,7 @@
-`preamble
 ~~ Repeated clauses
 type: demo.section
 
-for s in sections[type ~= "*.clause"] limit: 3 {
+for s in sections[? type ~= "*.clause"] limit: 3 {
   ~~ { s.title }
   type: iso-standard.section.clause
 }
@@ -16,7 +15,7 @@ repeat 3 as i {
   }
 }
 
-when count(sections) > 0 {
+if count(sections) > 0 {
   {
   type: note
 

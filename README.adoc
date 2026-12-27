@@ -14,21 +14,23 @@ Metanorma's site generator assembles the individual specification documents into
 a single navigable collection, renders each in multiple formats, and GitHub
 Actions deploys the result to GitHub Pages.
 
-The site publishes the official specifications for Selagraph, a model-driven
-text language in which a document is a typed model-text-graph: model nodes
-that carry text, joined by containment, slot, reference and relation edges.
-The vocabulary that types the graph is data, written in the LutaML Model
-Language (LML); a document imports the models it uses, and every output is a
-projection of the same graph.
+The site publishes the official specifications for Selagraph, a model graph
+authoring language: a document is a programmable model graph whose nodes are
+typed model instances — the text model, LML models, and imported models such as
+Relaton, glossarist, pubid and CHAM — joined by containment, slot, reference and
+relation edges. The vocabulary that types the graph is data, written in the
+LutaML Model Language (LML); a document imports the models it uses, evaluates
+over the graph, and every output is a projection and flattening of the same
+graph into a configurable format.
 
 The collection is organized around one core and its extension points. The
-*Core* specifies the language and its evaluation: Core I, *The language*, and
-Core II, *Models and evaluation*. The *Extension* documents specify the points
-at which the language is extended: model import and vocabulary (Extension 1),
-surfaces and data (2), projections and output (3), templates and views (4),
-rules, derivation and validation (5), types and values (6), security,
-provenance and trust (7), annotation profiles (8), and domain models (9). The
-references R1–R6 and the guides G1–G4 stand beside them.
+*Core* specifies the language and its evaluation: Core 0, *The model graph*;
+Core I, *The language*; and Core II, *Models and evaluation*. The *Extension*
+documents specify the points at which the language is extended: model import
+and vocabulary (Extension 1), surfaces and data (2), projections and output
+(3), templates and views (4), rules, derivation and validation (5), types and
+values (6), security, provenance and trust (7), annotation profiles (8), and
+domain models (9). The references R1–R6 and the guides G1–G4 stand beside them.
 
 * `TODO/00-programme.md` — the programme and the status of the documents
 
@@ -45,6 +47,8 @@ written against.
 
 `sources/`:: source files for the Selagraph Core, the Extension documents, the
 references and the guides, one directory per document.
+
+`sources/core-0/document.adoc`::: Selagraph Core 0: The model graph
 
 `sources/core-1/document.adoc`::: Selagraph Core I: The language
 

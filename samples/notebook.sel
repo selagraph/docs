@@ -1,4 +1,3 @@
-`preamble
 use iso-standard
 
 ~~ A notebook-style document
@@ -12,7 +11,7 @@ The limit is { moisture }.
 
 {
 type: code
-lang: ruby
+surface: ruby
 
 limit = 15.0
 puts "The limit is #{limit} %"
@@ -36,4 +35,4 @@ title: Measured values
 | B | 15.0 % |
 }
 
-assert count(sections[type ~= "*.clause"]) >= 1
+assert count(sections[? type ~= "*.clause"]) >= 1

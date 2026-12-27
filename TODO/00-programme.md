@@ -7,7 +7,8 @@ reference and guide apparatus.
 
 | Document | File | Status |
 |---|---|---|
-| Selagraph Core I: The language | `sources/core-1/document.adoc` | **drafted** |
+| Selagraph Core 0: The model graph | `sources/core-0/document.adoc` | **drafted** |
+| Selagraph Core I: The language | `sources/core-1/document.adoc` | **drafted** — syntax v2 |
 | Selagraph Core II: Models and evaluation | `sources/core-2/document.adoc` | **drafted** |
 | Extension 1: Model import and vocabulary | `sources/ext-model/document.adoc` | **drafted** |
 | Extension 2: Surfaces and data | `sources/ext-surfaces/document.adoc` | **drafted** |
@@ -40,15 +41,25 @@ subsections:
 
 ## Ground rules
 
-- **Model-first.** A document is a typed model-text-graph; text is node
-  content; every output is a projection. There is no mode switching and no
-  shebang: one language, read as one graph.
+- **Model graph.** A Selagraph document is a programmable model graph: nodes
+  of the text model, of LML models and of imported models (Relaton, glossarist,
+  pubid, edoxen, CHAM), joined by containment, slot, reference and relation
+  edges. Every output is a projection and flattening of the graph into a
+  configurable format — model-to-text programming.
+- **Model-first.** The vocabulary is data (LML); adding semantics imports a
+  model, never a grammar change. There is no mode switching and no shebang:
+  one language, read as one graph.
+- **Syntax v2.** Distinct value forms (`key: phrase`, `key: [list]`,
+  `key: {map}`, `key: = expr`, `key: |` text block, `key { group }`); reserved
+  structural keys `type`, `id`, `nesting`; slot-first components; inline
+  constructs begin with `type:`; `|>` is the only pipe; predicates are `where`
+  or `[? … ]`; `if` blocks and `match` replace `when`; localized values are
+  maps of locale tags and `locale` carries language and script; a delegated
+  title is `title-from: <region>` under an untitled heading.
 - **Nesting styles.** Bodies nest by delimiters or by indentation; the style is
   a configuration of the current context (`nesting:`), inherited and
   overridable.
 - **Self.** `this` and `self` are the current-node axis.
-- **Vocabulary is data.** Models are LML; Selagraph adds only the document
-  profile. Adding a kind imports a model — never a grammar change.
 - **One concern per document.** The Core covers the language and its evaluation
   in full; each extension point has its own document.
 - **Conformance.** Each document states its conformance requirements as SHALL

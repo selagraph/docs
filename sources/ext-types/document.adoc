@@ -820,7 +820,6 @@ The document declares a quantity, a date, a formula and a version.
 
 [source,text]
 ----
-`preamble
 use units
 use math
 

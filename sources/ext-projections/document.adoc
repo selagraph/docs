@@ -532,10 +532,10 @@ font {
 <2> The role the font applies to
 ====
 
-.A font for a script or a language
+.A font for a script or a locale
 [example]
 ====
-A font rule may apply to a script or a language.
+A font rule may apply to a script or to a locale.
 
 [source,text]
 ----
@@ -543,11 +543,11 @@ font {
   family: "Noto Serif CJK JP"
   role: body
   script.jpne: true <1>
-  lang.ja: true <2>
+  locale.ja: true <2>
 }
 ----
 <1> Applies to the script named by the ISO 15924 code
-<2> Applies to the language named by the ISO 639 code
+<2> Applies to the locale whose language is named by the ISO 639 code
 ====
 
 .An unresolved font
@@ -792,7 +792,6 @@ The document fills the class and configures an output directive.
 
 [source,text]
 ----
-`preamble
 use demo
 
 {

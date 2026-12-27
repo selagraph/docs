@@ -48,7 +48,7 @@ These constructs are spelled as you know them:
 | Code | `` `text` `` | AsciiDoc, Markdown
 | Fenced code | ```` ```ruby ```` | Markdown
 | Heading | `~~ Title` | nothing — see below
-| Table row | `| a | b |` | Markdown
+| Table row | `\| a \| b \|` | Markdown
 | Escape | `\` | AsciiDoc, Markdown
 | Comment | `//` | AsciiDoc
 |===

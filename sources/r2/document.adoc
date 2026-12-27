@@ -67,7 +67,7 @@ models of Selagraph 18 and Selagraph 19.
 | ```` ```ruby ````
 | `.. code-block:: ruby`
 | ```` ```ruby ````
-| shared with Markdown; the type form `{ type: code, lang: ruby }`
+| shared with Markdown; the type form `{ type: code, surface: ruby }`
 
 | Quote
 | `[quote]` block
@@ -234,7 +234,7 @@ models of Selagraph 18 and Selagraph 19.
 | `[ruby]text`
 | `[^text]`
 | —
-| `{ type: ruby, annotation: …, \| text }`
+| `{ type: ruby, annotation: …, locale: "ja-Hira" \| text }`
 | a typed inline with its annotation
 
 | Formula
@@ -276,8 +276,8 @@ models of Selagraph 18 and Selagraph 19.
 | —
 | —
 | —
-| `` `preamble ``
-| the preamble is explicit
+| the declarations before the title; `preamble { … }` writes them as a group
+| the preamble is implicit; the group makes it explicit
 
 | Table of contents
 | `:toc:`

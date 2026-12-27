@@ -829,7 +829,6 @@ The document carries its scope, its protected clause and its anchor.
 
 [source,text]
 ----
-`preamble
 use security
 
 security {

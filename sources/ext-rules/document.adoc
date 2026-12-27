@@ -124,7 +124,7 @@ The rule names itself and derives an entry for each abbreviation section.
 [source,text]
 ----
 rule abbreviations { <1>
-  for s in sections[type ~= "*.abbreviation"] {
+  for s in sections[? type ~= "*.abbreviation"] {
     term: s.term
     definition: s.definition
   }
@@ -141,7 +141,7 @@ A rule may derive whole sections.
 [source,text]
 ----
 rule table-of-contents {
-  for s in sections[type ~= "*.clause"] {
+  for s in sections[? type ~= "*.clause"] {
     ~~ { s.title }
     type: iso-standard.section.clause
   }
@@ -158,7 +158,7 @@ A rule may derive content under a condition.
 ----
 rule notes {
   for s in sections {
-    when s.obligation == "normative" {
+    if s.obligation == "normative" {
       {
       type: note
 
@@ -200,7 +200,7 @@ The selection is a path with a predicate.
 [source,text]
 ----
 rule normative-clauses {
-  for s in sections[type ~= "*.clause"][obligation == "normative"] { <1>
+  for s in sections[? type ~= "*.clause"] where s.obligation == "normative" { <1>
     { type: note | a normative clause }
   }
 }
@@ -216,7 +216,7 @@ The derivation is parsed and typed as if it were written at the splice point.
 [source,text]
 ----
 rule toc {
-  for s in sections[type ~= "*.clause"] {
+  for s in sections[? type ~= "*.clause"] {
     ~~ { s.title }
     type: iso-standard.section.clause
   }
@@ -326,7 +326,7 @@ The assertion names a property of the document.
 
 [source,text]
 ----
-assert count(sections[type ~= "*.section.scope"]) == 1 <1>
+assert count(sections[? type ~= "*.section.scope"]) == 1 <1>
 assert count(terms) > 0
 ----
 <1> The scope is unique
@@ -384,7 +384,7 @@ The module states the property its documents must have.
 [source,lml]
 ----
 profile iso-standard {
-  assert: "count(sections[type ~= '*.section.scope']) == 1" <1>
+  assert: "count(sections[? type ~= '*.section.scope']) == 1" <1>
 }
 ----
 <1> A property of every document of the `iso-standard` vocabulary
@@ -676,7 +676,7 @@ The assertion checks that every sample has a mass.
 
 [source,text]
 ----
-assert count(samples[has-mass]) == count(samples)
+assert count(samples[? has-mass]) == count(samples)
 ----
 ====
 

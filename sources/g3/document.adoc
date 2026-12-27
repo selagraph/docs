@@ -138,8 +138,10 @@ content model and its title region:
 [source,lml]
 ----
 region rice.limit.title {
-  lang.en { Limit }
-  lang.fr { Limite }
+  title: {
+    en: "Limit"
+    fr: "Limite"
+  }
 }
 
 profile rice {
@@ -208,22 +210,23 @@ not removed while a document uses it (Selagraph 4).
 
 == Step 9 — Import the model in a document
 
-A document imports the model and types its nodes by value:
+A document imports the model and types its nodes by value. The class binds
+its title to the region, so the heading states no literal title:
 
 [source,text]
 ----
-`preamble
 use rice from "models/rice.selm"
 
-~~ Limit
+~~
 type: rice.limit
 
 The mass fraction of moisture shall not exceed 15 %.
 ----
 
 `use rice from "models/rice.selm"` imports the model declared at the path
-(Selagraph 2). The section's type value `rice.limit` resolves to the class
-`Limit` of the `rice` namespace.
+(Core I). The section's type value `rice.limit` resolves to the class
+`Limit` of the `rice` namespace; its title is the title of the region in the
+locale of the document.
 
 == Step 10 — Check the document
 

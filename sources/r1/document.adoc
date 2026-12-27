@@ -12,13 +12,13 @@
 :local-cache-only:
 
 .Foreword
-This document is the reference card of the Selagraph syntax (Selagraph 2).
+This document is the reference card of the Selagraph syntax (Core I).
 
 == Introduction
 
 The card lists the sigils, the keywords, the grammar of a type value and the
-shorthand set of the native Selagraph syntax. It refers to Selagraph 2 for the
-normative statement of every construct.
+shorthand set of the native Selagraph syntax. It refers to Selagraph Core I for
+the normative statement of every construct.
 
 == Sigils
 
@@ -44,12 +44,14 @@ normative statement of every construct.
 | `* `, `- ` | an unordered list item
 | `1. ` | an ordered list item
 | `key: value` | a declaration
-| `key { … }` | a group or a text value
-| `key: { expr }` | an expression value
-| `{ declarations \| content }` | an inline construct
+| `key: [a, b]` | a list value
+| `key: { k: v }` | a map value
+| `key: = expr` | an expression value
+| `key: \|` | a text block, indented below the key
+| `key { … }` | a group
+| `{ type: …, slot: value \| content }` | an inline construct
 | `{ expr }` | an interpolation
-| `{{{ … }}}` | an inline construct inside verbatim content
-| `preamble` (after `` ` ``) | opens the preamble
+| `expr \|> operation` | a pipeline
 | `=` and a space | the document title
 |===
 
@@ -59,7 +61,7 @@ normative statement of every construct.
 |===
 | Keyword | Meaning
 
-| `preamble` | the preamble block
+| `preamble` | the declarations before the title; `preamble { … }` writes them as a group
 | `use` | import a module; `from` a path
 | `nesting` | the nesting style of the current context
 | `prefixes` | prefix bindings
@@ -75,9 +77,9 @@ normative statement of every construct.
 | `assert` | an assertion
 | `for` | iteration; `in`, `where`
 | `repeat` | repetition; `as`
-| `when` | a conditional block
-| `if … then … else` | a conditional expression
-| `else` | the alternative branch
+| `if` | a conditional block; with `then` and `else`, a conditional expression
+| `match` | a match expression; a pattern and its result are joined by `->`
+| `else` | the alternative branch or pattern
 | `and`, `or`, `not` | boolean operators
 | `mod` | the modulo operator
 | `in` | membership
@@ -122,11 +124,13 @@ and never by a parser keyword.
 | Form | Meaning
 
 | `key: value` | a declaration
-| `key: { expr }` | an expression value
-| `key { text }` | a text value
+| `key: = expr` | an expression value
+| `key: \|` | a text block
 | `key { … }` | a group
-| `key.lang.en { text }` | a dotted key
-| `key:` | a boolean asserted, or a group opened
+| `key: { en: "text", fr: "texte" }` | a localized value
+| `locale: "ja-Hira"` | the locale of a node
+| `title-from: region` | a title delegated to a region
+| `nesting: delimiters \| indentation` | the nesting style of the context
 | `[a, b]` | a list
 | `{k: v}` | an ordered map
 | `#id` | a reference
@@ -135,5 +139,5 @@ and never by a parser keyword.
 [bibliography]
 == Bibliography
 
-* [[[selagraph-2-selagraph-syntax,Selagraph 2]]] Selagraph 2, Selagraph syntax
-* [[[selagraph-3-grammar-reference,Selagraph 3]]] Selagraph 3, Grammar reference
+* [[[core-1-language,Core I]]] Selagraph Core I, The language
+* [[[core-2-models,Core II]]] Selagraph Core II, Models and evaluation
