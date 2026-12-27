@@ -168,7 +168,7 @@ construct; the model classes define the slots.
 === Cross-references and links
 
 An AsciiDoc `\<<clause7>>` is `{ xref(#clause7) }` in Selagraph; a link
-`link:url[text]` is `{ type: link, target: "url" | text }`. The reference
+`\link:url[text]` is `{ type: link, target: "url" | text }`. The reference
 `#clause7` is a value (Selagraph 5): it points to the node that carries the
 identifier.
 

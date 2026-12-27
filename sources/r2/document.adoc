@@ -210,7 +210,7 @@ models of Selagraph 18 and Selagraph 19.
 | a function call on a reference
 
 | External link
-| `link:url[text]`
+| `\link:url[text]`
 | `[text](url)`
 | `\`text <url>\`_`
 | `{ type: link, target: "url" \| text }`
