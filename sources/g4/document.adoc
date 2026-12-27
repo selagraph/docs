@@ -42,10 +42,10 @@ The reference document exercises:
 * the control constructs: rules and `assert`.
 
 Its migration to this edition is the next pass: the terms and definitions as
-fill-ins of the terminology model (Selagraph 19), the metadata as the
-metadata schema of its module (Selagraph 4), the bibliography as Relaton
-items (Selagraph 19), and the titles delegated to the document model
-(Selagraph 15).
+fill-ins of the terminology model (Extension 9), the metadata as the
+metadata schema of its module (Core II), the bibliography as Relaton
+items (Extension 9), and the titles delegated to the document model
+(Core I).
 
 == The samples
 
@@ -59,7 +59,7 @@ items (Selagraph 19), and the titles delegated to the document model
 
 | `samples/fill-in.sel` | filling an imported model schema: a typed section and typed blocks, slots, components, an attachment and a bibliographic item
 
-| `samples/repeats.sel` | procedural repeats: `for` with a limit, `repeat` with a loop object, `when`
+| `samples/repeats.sel` | procedural repeats: `for` with a limit, `repeat` with a loop object, `if`
 
 | `samples/introspection.sel` | introspection: `this.path`, `this.type`, `modules.loaded`, `types.available`, `model.describe`
 
@@ -123,7 +123,7 @@ selagraph render samples/rice.sel --target html --out out/
 ----
 
 A sample used by a test of the implementation is a conformance corpus: the
-round-trip suite of Selagraph 3 parses each sample, renders it, and parses it
+round-trip suite parses each sample, renders it, and parses it
 again to the same graph.
 
 == Adding a sample
@@ -137,7 +137,7 @@ feature it demonstrates.
 [bibliography]
 == Bibliography
 
-* [[[selagraph-2-selagraph-syntax,Selagraph 2]]] Selagraph 2, Selagraph syntax
-* [[[selagraph-9-surfaces-data-and-inclusion,Selagraph 9]]] Selagraph 9, Surfaces, data, and inclusion
-* [[[selagraph-18-document-semantics,Selagraph 18]]] Selagraph 18, Document semantics
-* [[[selagraph-23-annotation-semantics,Selagraph 23]]] Selagraph 23, Annotation semantics
+* [[[core-1-language,Core I]]] Selagraph Core I, The language
+* [[[ext-2-surfaces,Extension 2]]] Selagraph Extension 2, Surfaces and data
+* [[[ext-9-domains,Extension 9]]] Selagraph Extension 9, Domain models
+* [[[ext-8-annotation,Extension 8]]] Selagraph Extension 8, Annotation profiles

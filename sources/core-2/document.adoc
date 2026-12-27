@@ -21,7 +21,7 @@ and implementation requirements.
 
 == Introduction
 
-A Selagraph document is a model-text-graph. The graph is typed by a vocabulary
+A Selagraph document is a model graph. The graph is typed by a vocabulary
 declared in models, written in the LutaML Model Language (LML); a document
 imports the models it uses and types its nodes by value from their vocabulary.
 Evaluation is a pure function of the document, its models, its inputs and its
@@ -151,7 +151,7 @@ A localized, titled region of a document, named by a type value.
 === evaluation
 
 The pure computation from a document, its models, its inputs and its options
-to the model-text-graph.
+to the model graph.
 
 === context stack
 
@@ -885,7 +885,7 @@ profile added by hand; the import itself creates the LML part only.
 ==== Purpose
 
 The evaluator reads a document, its models, its inputs and its options, and
-produces the model-text-graph. Evaluation is a pure function of that quadruple.
+produces the model graph. Evaluation is a pure function of that quadruple.
 
 ==== Syntax
 

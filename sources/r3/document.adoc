@@ -13,12 +13,12 @@
 
 .Foreword
 This document is the catalogue of Selagraph diagnostics: the stable code, the
-meaning and the fix of every diagnostic Selagraph 17 defines.
+meaning and the fix of every diagnostic Extension 5 defines.
 
 == Introduction
 
 A diagnostic of Selagraph has a stable code, a path, a slot, a value and a
-constraint (Selagraph 17). A code names a kind of diagnostic and is never
+constraint (Extension 5). A code names a kind of diagnostic and is never
 reused for another kind. This catalogue lists the codes, what each means and
 what resolves it.
 
@@ -203,9 +203,9 @@ catalogued is reported under the code `SG-<Family>-000` and is added to the
 catalogue in the next edition.
 
 A fix names the smallest change that resolves the diagnostic. A processor
-SHALL include the `suggestion` field where a candidate exists (Selagraph 17).
+SHALL include the `suggestion` field where a candidate exists (Extension 5).
 
 [bibliography]
 == Bibliography
 
-* [[[selagraph-17-validation-diagnostics-and,Selagraph 17]]] Selagraph 17, Validation, diagnostics, and limits
+* [[[ext-5-rules,Extension 5]]] Selagraph Extension 5, Rules, derivation and validation

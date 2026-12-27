@@ -18,7 +18,7 @@ models and the targets to which each projects.
 == Introduction
 
 A projection is a pure function from an instance, a target and options to an
-output (Selagraph 11). The projection matrix names, for each type, the
+output (Extension 3). The projection matrix names, for each type, the
 projections its model declares and the targets they serve. The matrix is data:
 it is generated from the projection declarations of the loaded models and is
 not a fixed table of the language. This document records the matrix of the
@@ -29,7 +29,7 @@ series' models.
 A row names a type, its model, the projection and the target. A projection
 the loaded vocabulary does not declare does not exist for that document. The
 target of a projection is the target name of the output directive
-(Selagraph 11).
+(Extension 3).
 
 == Mathematics and units
 
@@ -114,7 +114,7 @@ profile math {
 ----
 
 A model that the document does not import contributes no row to the matrix of
-that document. The view of a type (Selagraph 8) selects the default projection
+that document. The view of a type (Extension 4) selects the default projection
 of the type; the output directive may name another projection for the nodes it
 names.
 
@@ -127,7 +127,6 @@ table.
 [bibliography]
 == Bibliography
 
-* [[[selagraph-11-projections-and-output,Selagraph 11]]] Selagraph 11, Projections and output
-* [[[selagraph-8-templates-and-views,Selagraph 8]]] Selagraph 8, Templates and views
-* [[[selagraph-20-quantitative-temporal-and-v,Selagraph 20]]] Selagraph 20, Quantitative, temporal, and version semantics
-* [[[selagraph-21-visual-semantics,Selagraph 21]]] Selagraph 21, Visual semantics
+* [[[ext-3-projections,Extension 3]]] Selagraph Extension 3, Projections and output
+* [[[ext-4-templates,Extension 4]]] Selagraph Extension 4, Templates and views
+* [[[ext-9-domains,Extension 9]]] Selagraph Extension 9, Domain models
