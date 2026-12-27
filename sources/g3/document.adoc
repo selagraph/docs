@@ -18,7 +18,7 @@ profile so that a document can type its nodes with the model.
 == Introduction
 
 A model is a vocabulary. It is written in the LutaML Model Language (LML) and
-imported by a document (Selagraph 4). This guide writes a small model for a
+imported by a document (Extension 1). This guide writes a small model for a
 rice-quality domain, adds the document profile to it, imports it in a
 document and checks a document against it.
 
@@ -37,7 +37,7 @@ model rice
 ----
 
 The namespace gives the model its base IRI; every class and slot gets an IRI
-under it unless it declares its own (Selagraph 13).
+under it unless it declares its own (Extension 1).
 
 == Step 2 — Declare classes and attributes
 
@@ -116,7 +116,7 @@ class Grain {
 
 == Step 5 — Declare the wire mapping
 
-A mapping binds a slot to the name it takes in a wire format (Selagraph 4):
+A mapping binds a slot to the name it takes in a wire format (Extension 2):
 
 [source,lml]
 ----
@@ -126,7 +126,7 @@ mapping Sample json {
 }
 ----
 
-A document reads a data block in JSON through the mapping (Selagraph 9); a
+A document reads a data block in JSON through the mapping (Extension 2); a
 slot with no mapping takes its name as written.
 
 == Step 6 — Add the document profile
@@ -158,7 +158,7 @@ profile rice {
 
 `role` says the class types a section; `content` says what its content
 requires and admits; `title` delegates its title to the region `rice.limit.title`
-(Selagraph 15).
+(Core I).
 
 == Step 7 — Declare a function, a projection and a shorthand
 
@@ -185,9 +185,8 @@ profile rice {
 }
 ----
 
-A function is pure (Selagraph 4); a projection names a target (Selagraph 11);
-a configuration option is read from a module block of a document (Selagraph
-2); metadata declares the module's metadata schema; a shorthand adds a
+A function is pure (Core II); a projection names a target (Extension 3);
+a configuration option is read from a module block of a document (Core I); metadata declares the module's metadata schema; a shorthand adds a
 spelling to the inline syntax.
 
 == Step 8 — Version and deprecate
@@ -206,7 +205,7 @@ class LegacyLimit { … }
 ----
 
 A deprecated declaration is reported when used, with its replacement; it is
-not removed while a document uses it (Selagraph 4).
+not removed while a document uses it (Core II).
 
 == Step 9 — Import the model in a document
 
@@ -237,7 +236,7 @@ selagraph check document.sel
 
 The validator checks the document against the model: a required slot, a
 cardinality, a type, a value outside its enum or its pattern, and a
-reference (Selagraph 17). A diagnostic names the model, the class, the slot
+reference (Extension 5). A diagnostic names the model, the class, the slot
 and a suggestion.
 
 == Step 11 — Project the model
@@ -250,19 +249,18 @@ selagraph materialize document.sel --to jsonld
 ----
 
 The JSON-LD projection types every node by the IRI of its class under the
-namespace, and generates its `@context` from the namespaces (Selagraph 13).
+namespace, and generates its `@context` from the namespaces (Extension 1 and Extension 3).
 
 == Where to go next
 
-* Selagraph 4, The model layer — the normative statement of the model layer.
-* Selagraph 13, Namespaces, IRIs, and the semantic graph — namespaces and
-  alignment.
+* Core II, Models and evaluation — the normative statement of the model layer.
+* Extension 1, Model import and vocabulary — namespaces and alignment.
 * Selagraph R5, Model library catalogue — the models already written.
 
 [bibliography]
 == Bibliography
 
-* [[[selagraph-4-the-model-layer,Selagraph 4]]] Selagraph 4, The model layer
-* [[[selagraph-13-namespaces-iris-and-the-sem,Selagraph 13]]] Selagraph 13, Namespaces, IRIs, and the semantic graph
-* [[[selagraph-17-validation-diagnostics-and,Selagraph 17]]] Selagraph 17, Validation, diagnostics, and limits
+* [[[core-2-models,Core II]]] Selagraph Core II, Models and evaluation
+* [[[ext-1-vocabulary,Extension 1]]] Selagraph Extension 1, Model import and vocabulary
+* [[[ext-5-rules,Extension 5]]] Selagraph Extension 5, Rules, derivation and validation
 * [[[lutaml-model-language-lml-rs-3001-rs-301,LutaML Model Language (LML)]]] LutaML Model Language (LML), RS 3001, RS 3010

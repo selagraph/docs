@@ -20,7 +20,7 @@ specifies them.
 
 The vocabulary of Selagraph is data. The model library is the set of models
 that the specifications of the series define and name. Each model is written
-in LML (Selagraph 4); this catalogue names each model, its root classes and
+in LML (Extension 1); this catalogue names each model, its root classes and
 the document that specifies it.
 
 == Reading the catalogue
@@ -120,7 +120,7 @@ is a reference; where it and a specification differ, the specification governs.
 
 == The catalogue and the vocabulary
 
-A document imports a model with `use <model>` (Selagraph 4). The catalogue is
+A document imports a model with `use <model>` (Extension 1). The catalogue is
 a data list: a model is available to a document where the implementation
 resolves it. A model whose root class the catalogue names is specified by the
 document named in the last column.
@@ -133,10 +133,6 @@ ships, and SHALL report a model it does not ship as `SG-Unresolved-003`.
 [bibliography]
 == Bibliography
 
-* [[[selagraph-4-the-model-layer,Selagraph 4]]] Selagraph 4, The model layer
-* [[[selagraph-18-document-semantics,Selagraph 18]]] Selagraph 18, Document semantics
-* [[[selagraph-19-knowledge-semantics,Selagraph 19]]] Selagraph 19, Knowledge semantics
-* [[[selagraph-20-quantitative-temporal-and-v,Selagraph 20]]] Selagraph 20, Quantitative, temporal, and version semantics
-* [[[selagraph-21-visual-semantics,Selagraph 21]]] Selagraph 21, Visual semantics
-* [[[selagraph-22-governance-semantics,Selagraph 22]]] Selagraph 22, Governance semantics
-* [[[selagraph-23-annotation-semantics,Selagraph 23]]] Selagraph 23, Annotation semantics
+* [[[ext-1-vocabulary,Extension 1]]] Selagraph Extension 1, Model import and vocabulary
+* [[[ext-9-domains,Extension 9]]] Selagraph Extension 9, Domain models
+* [[[ext-8-annotation,Extension 8]]] Selagraph Extension 8, Annotation profiles

@@ -108,7 +108,7 @@ The sample is drawn from the consignment.
 The first segment of the type value is the model that declares the class
 (`note`, `requirement`, `iso-standard.section.clause`). The parser does not
 know the word `note`; it reads a type value and resolves it against the loaded
-vocabulary (Selagraph 4). Adding a kind is importing a model, not extending a
+vocabulary (Extension 1). Adding a kind is importing a model, not extending a
 grammar.
 
 === There is no presentation syntax
@@ -129,7 +129,7 @@ document {
 ----
 
 The same document projects to HTML, PDF, JSON-LD or SVG without a change
-(Selagraph 11).
+(Extension 3).
 
 === Formatting is not a construct
 
@@ -141,7 +141,7 @@ In AsciiDoc, a bold word is `*word*`. In Selagraph the shared shorthand
 { type: strong | word }
 ----
 
-The shorthand is declared by the model (Selagraph 2, Selagraph 4). The graph
+The shorthand is declared by the model (Core I, Extension 1). The graph
 holds a node of type `strong` whose content is the word; a projection renders
 it. This is why a shorthand is a convenience and not a special case of the
 grammar: the inline construct is the general form, and the shorthand expands to
@@ -169,7 +169,7 @@ construct; the model classes define the slots.
 
 An AsciiDoc `\<<clause7>>` is `{ xref(#clause7) }` in Selagraph; a link
 `\link:url[text]` is `{ type: link, target: "url" | text }`. The reference
-`#clause7` is a value (Selagraph 5): it points to the node that carries the
+`#clause7` is a value (Extension 6): it points to the node that carries the
 identifier.
 
 === Metadata
@@ -247,7 +247,7 @@ construct is a node of the graph; nothing was lost.
 == Reading documents without converting
 
 You do not have to convert to start. Selagraph reads AsciiDoc, Markdown and
-reStructuredText through their surfaces (Selagraph 9):
+reStructuredText through their surfaces (Extension 2):
 
 [source,sh]
 ----
@@ -262,7 +262,7 @@ a construct that has no class is preserved with a diagnostic naming it.
 == Diagnostics that teach
 
 When a construct is wrong, the diagnostic names the slot, the value and the
-constraint, and it suggests a fix (Selagraph 17):
+constraint, and it suggests a fix (Extension 5):
 
 [source,text]
 ----
@@ -276,7 +276,7 @@ the class and the slot; the suggestion names the value that would satisfy it.
 
 == Where to go next
 
-* Selagraph 2, Selagraph syntax — the normative syntax.
+* Core I, The language — the normative syntax.
 * Selagraph R1, Syntax reference card — the sigils and keywords.
 * Selagraph R2, Rosetta — one row per construct.
 * Selagraph G2, A document in ten minutes — the running example.
@@ -284,9 +284,9 @@ the class and the slot; the suggestion names the value that would satisfy it.
 [bibliography]
 == Bibliography
 
-* [[[selagraph-2-selagraph-syntax,Selagraph 2]]] Selagraph 2, Selagraph syntax
-* [[[selagraph-9-surfaces-data-and-inclusion,Selagraph 9]]] Selagraph 9, Surfaces, data, and inclusion
-* [[[selagraph-17-validation-diagnostics-and,Selagraph 17]]] Selagraph 17, Validation, diagnostics, and limits
+* [[[core-1-language,Core I]]] Selagraph Core I, The language
+* [[[ext-2-surfaces,Extension 2]]] Selagraph Extension 2, Surfaces and data
+* [[[ext-5-rules,Extension 5]]] Selagraph Extension 5, Rules, derivation and validation
 * [[[selagraph-r1-syntax-reference-card,Selagraph R1]]] Selagraph R1, Syntax reference card
 * [[[selagraph-r2-rosetta,Selagraph R2]]] Selagraph R2, Rosetta
 * [[[selagraph-g2-a-document-in-ten-minutes,Selagraph G2]]] Selagraph G2, A document in ten minutes

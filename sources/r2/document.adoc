@@ -22,11 +22,11 @@ Selagraph adopts, in its native syntax, only the constructs that AsciiDoc and
 Markdown share. Every other construct is native Selagraph syntax, written in a
 model-first way and mapped from the syntax a reader already knows. A document
 written in AsciiDoc, Markdown or reStructuredText is read through its surface
-(Selagraph 9) into the same model a native Selagraph document reads into.
+(Extension 2) into the same model a native Selagraph document reads into.
 
 The tables below are a learning aid. The normative statement of each Selagraph
-construct is Selagraph 2; the model behind a construct is in the document
-models of Selagraph 18 and Selagraph 19.
+construct is Core I; the model behind a construct is in the domain models
+of Extension 9.
 
 == Blocks
 
@@ -298,14 +298,14 @@ models of Selagraph 18 and Selagraph 19.
 | —
 | `.. glossary::`
 | concept of the terminology model
-| a concept is a model node (Selagraph 19)
+| a concept is a model node (Extension 9)
 
 | Citation
 | `cite:[item]`, `\<<item>>`
 | `[@item]`
 | `[cite]_`
 | `{ type: citation, target: #item \| }`
-| the bibliographic model (Selagraph 19)
+| the bibliographic model (Extension 9)
 |===
 
 == The reasons
@@ -318,16 +318,15 @@ The Selagraph column follows three rules:
   the construct is a typed model node written in the native syntax;
 * *no presentation*: no Selagraph construct names a page, a font, a colour or
   a layout; presentation is an output directive or a projection
-  (Selagraph 11).
+  (Extension 3).
 
 A construct of AsciiDoc or Markdown that is not in the tables is read through
-its surface (Selagraph 9) into the closest model class; where no class fits,
+its surface (Extension 2) into the closest model class; where no class fits,
 the construct is preserved with a diagnostic naming it.
 
 [bibliography]
 == Bibliography
 
-* [[[selagraph-2-selagraph-syntax,Selagraph 2]]] Selagraph 2, Selagraph syntax
-* [[[selagraph-9-surfaces-data-and-inclusion,Selagraph 9]]] Selagraph 9, Surfaces, data, and inclusion
-* [[[selagraph-18-document-semantics,Selagraph 18]]] Selagraph 18, Document semantics
-* [[[selagraph-19-knowledge-semantics,Selagraph 19]]] Selagraph 19, Knowledge semantics
+* [[[core-1-language,Core I]]] Selagraph Core I, The language
+* [[[ext-2-surfaces,Extension 2]]] Selagraph Extension 2, Surfaces and data
+* [[[ext-9-domains,Extension 9]]] Selagraph Extension 9, Domain models

@@ -13,7 +13,7 @@
 
 .Foreword
 This document is the second of the Selagraph Extension documents. It specifies
-the surface extension point: how a text form reads into the model-text-graph
+the surface extension point: how a text form reads into the model graph
 and writes from it, how the ASCII surfaces of the domain models are written,
 how data enters a document, and how a document includes another.
 
@@ -43,7 +43,7 @@ This specification:
 === Conformance
 
 A conforming surface SHALL be a parse/render pair bound to a type, and SHALL
-parse the text form it claims into the model-text-graph and render it back to
+parse the text form it claims into the model graph and render it back to
 the same graph.
 
 A conforming processor SHALL read a data block in every format this document
@@ -268,7 +268,7 @@ surface defect.
 ==== Purpose
 
 The native Selagraph syntax is the primary document surface. It reads into the
-model-text-graph and writes from it.
+model graph and writes from it.
 
 ==== Syntax
 
@@ -1073,7 +1073,7 @@ same graph.
 == Conformance
 
 A conforming surface SHALL be a parse/render pair bound to a type, and SHALL
-parse the text form it claims into the model-text-graph and render it back to
+parse the text form it claims into the model graph and render it back to
 the same graph.
 
 A conforming processor SHALL support the document surfaces and the ASCII

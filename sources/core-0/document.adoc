@@ -78,6 +78,8 @@ A conforming Selagraph projection SHALL be a pure function of the graph, its
 target and its options, and a conforming flattening SHALL be a projection to a
 flat format according to a declared mapping.
 
+Where two documents of the series differ, this document governs.
+
 == Normative references
 
 [bibliography]
