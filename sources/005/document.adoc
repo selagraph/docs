@@ -1,0 +1,480 @@
+= Selagraph 5: Values and types
+:docnumber: 5
+:edition: 1
+:revdate: 2026-12-26
+:copyright-year: 2026
+:language: en
+:title-main-en: Values and types
+:doctype: standard
+:status: working-draft
+:mn-document-class: ribose
+:mn-output-extensions: xml,html,pdf,rxl
+:local-cache-only:
+
+.Foreword
+This document is part of the Selagraph specifications series. It specifies
+the value algebra of Selagraph: the values a declaration, slot or expression
+may take, how each value is written as a literal, and how a value is checked
+against its type.
+
+== Introduction
+
+A model-text-graph is composed of nodes. Every node carries slots, and every
+slot carries a value. This document specifies what a value is: the kinds of
+value that exist, the literal form of each, the types that describe them, and
+the rules of strictness by which a value is checked.
+
+A Selagraph value is typed. The type of a value is either a value type of
+this document or a class of the model layer (Selagraph 4). Selagraph does not
+coerce a value of one type to another; a value that does not have the type its
+slot requires is a diagnostic, not a conversion.
+
+=== Purpose and scope
+
+This document specifies:
+
+* the value algebra: the value kinds and their relationship;
+* the literal form of each value;
+* quantities, units, uncertainty and significant figures;
+* dates, times, durations and intervals;
+* formulas as values;
+* types and type checking, strictness and equality;
+* unresolved values;
+* conversions, which are explicit and never implicit.
+
+This document does not specify the operators and functions over values
+(Selagraph 6), the evaluation of expressions (Selagraph 7), the units model
+and the math model in detail (Selagraph 20), or the diagnostics of a type
+failure (Selagraph 17).
+
+=== Conformance
+
+A conforming processor SHALL implement every value kind of the value algebra
+and SHALL check a value against the type of its slot or declaration.
+
+A conforming processor SHALL NOT coerce a value to another type implicitly,
+and SHALL NOT treat a non-boolean value as a condition.
+
+A conforming processor SHALL preserve a value whose type, unit or name does
+not resolve and SHALL report it as a diagnostic; it SHALL NOT replace it with
+nil, an empty string or an empty list.
+
+[bibliography]
+== Normative references
+
+* [[[selagraph-4-the-model-layer,Selagraph 4]]] Selagraph 4, The model layer
+* [[[selagraph-6-expressions-paths-and-filter,Selagraph 6]]] Selagraph 6, Expressions, paths, and filters
+* [[[selagraph-7-evaluation-and-control,Selagraph 7]]] Selagraph 7, Evaluation and control
+* [[[selagraph-17-validation-diagnostics-and,Selagraph 17]]] Selagraph 17, Validation, diagnostics, and limits
+* [[[selagraph-20-quantitative-temporal-and-v,Selagraph 20]]] Selagraph 20, Quantitative, temporal, and version semantics
+* [[[iso-8601-1-iso-8601-2-date-and-time-repr,ISO 8601-1]]] ISO 8601-1, ISO 8601-2, Date and time representations
+* [[[iso-80000-quantities-and-units-bipm-si-b,ISO 80000 (Quantities and units)]]] ISO 80000 (Quantities and units), BIPM SI Brochure
+
+== Terms and definitions
+
+=== value
+a datum of the graph: the content of a slot, a declaration or an expression
+result
+
+=== value type
+one of the kinds of value of the value algebra
+
+=== quantity
+a number with a unit, optionally with an uncertainty and a number of
+significant figures
+
+=== significant figures
+the number of digits of a quantity that are meaningful
+
+=== reference
+a value that points to a node carrying an identifier
+
+=== record
+an ordered set of named fields whose names and types are declared by a class
+
+=== ordered map
+an ordered set of key-value entries whose keys are not declared by a class
+
+=== literal
+the surface form by which a value is written
+
+=== conversion
+an explicit function from one value to another
+
+=== unresolved value
+a value whose type, unit or reference name does not resolve; preserved and
+reported
+
+== The value algebra
+
+Selagraph has the following value kinds.
+
+[cols="1,3",options="header"]
+|===
+| Kind | Meaning
+
+| nil | the absence of a value; written `nil`
+| boolean | true or false; written `true` or `false`
+| number | an integer or decimal number, optionally exact
+| quantity | a number with a unit, optionally an uncertainty and significant
+  figures
+| string | a sequence of characters
+| date, time, datetime | an instant or a day, at a declared precision
+| duration | a length of time
+| interval | a span between two instants or dates, or an open range of time
+| range | a sequence from a start to an end, inclusive or exclusive
+| list | an ordered sequence of values
+| ordered map | an ordered set of key-value entries
+| record | an instance of a model class
+| reference | a pointer to a node by identifier
+| type | a type value
+| function | a function value
+| projection | a projection value
+| formula | a semantic formula value
+| node | a node of the model-text-graph, spliced as content
+|===
+
+The kinds divide into *scalar* values (nil, boolean, number, quantity, string,
+date, time, datetime, duration, interval, range), *composite* values (list,
+ordered map, record) and *referential* values (reference, type, function,
+projection, formula, node).
+
+A record differs from an ordered map: a record is an instance of a model
+class, so its fields have declared names and types and are checked against the
+class; an ordered map has no class and its keys are values. A list, an ordered
+map and a record preserve the order in which they were written.
+
+=== Scalar values
+
+A number is an integer or a decimal. A number literal is written in base ten,
+with an optional fractional part and an optional exponent:
+
+[source,text]
+----
+42
+3.14159
+6.022e23
+----
+
+A quantity is written as a number and a unit separated by a space:
+
+[source,text]
+----
+15 %
+1,4 mm
+2.5 ± 0.1 µg
+9.80665 m/s²
+----
+
+A string is written as a phrase or as a quoted string. A quoted string is
+literal and is not interpolated. A phrase is the value after a colon to the
+end of the declaration line.
+
+A boolean is `true` or `false`. There is no other truth value.
+
+`nil` is the absence of a value. `nil` is a value; it is not false.
+
+=== Composite values
+
+A list is written in square brackets:
+
+[source,text]
+----
+[a, b, c]
+[1, 2, 3]
+----
+
+An ordered map is written in braces as comma-separated `key: value` entries:
+
+[source,text]
+----
+{k: v, n: 1}
+----
+
+A record is written as a group whose declared type is a class, or in an inline
+construct:
+
+[source,text]
+----
+identifier {
+  docnumber: 17301
+  edition: 2
+}
+----
+
+=== Referential values
+
+A reference is written `#id` and points to the node that carries the
+identifier `id` (Selagraph 2).
+
+A type value is a dotted name that names a class of a loaded model
+(Selagraph 4).
+
+A function value is a named function or a lambda (Selagraph 6).
+
+A projection value names a projection and its target (Selagraph 11).
+
+A formula value is a semantic formula (see below).
+
+A node value is a node of the graph; a node spliced into content becomes
+content, and a node spliced into a value slot fills the slot.
+
+== Literals
+
+A literal is the surface form of a value. A value that is not a literal is an
+expression (Selagraph 6).
+
+=== Numbers
+
+A number literal is a run of digits, optionally with a decimal point and
+digits, optionally with an exponent. Whether the decimal separator is `.` or
+`,` is a matter of the number profile; the literal grammar recognises both,
+and the locale profile (Selagraph 15) states which separator the document
+uses. Where both contexts permit, a comma without a following digit is a list
+separator.
+
+=== Quantities and units
+
+A quantity literal is a number followed by a unit expression:
+
+[source,text]
+----
+15 %
+1,4 mm
+2.5 ± 0.1 µg
+25 °C
+9.80665 m/s²
+----
+
+The unit expression is a unit symbol, optionally divided by a unit, raised to
+a power. The unit symbols and their dimensions are given by the units model
+(Selagraph 20). A unit that resolves is recorded as its unit; a unit that does
+not resolve is preserved and reported.
+
+An uncertainty is written `±` between the value and the uncertainty. The
+uncertainty is a quantity of the same unit. The significant figures of a
+quantity are those written in its literal; a conversion or a rendering
+preserves them unless the operation explicitly changes them.
+
+=== Dates, times and durations
+
+Date and time literals are ISO 8601:
+
+[source,text]
+----
+2016-05-01
+2016-05-01T09:00:00Z
+2016
+2016-05
+P30D
+PT2H30M
+2016-01-01/2017-01-01
+----
+
+A date literal states the precision it is written at: `2016` is a year,
+`2016-05` a month, `2016-05-01` a day. A date does not silently gain a
+precision it was not written with.
+
+A duration literal is an ISO 8601 duration: `P30D`, `PT2H30M`, `P1Y6M`. An
+interval is two instants or dates separated by `/`; either end may be
+abbreviated by a duration, as in `2016-01-01/P1Y`.
+
+=== Ranges
+
+A range is written `start..end` (inclusive) or `start..<end` (exclusive):
+
+[source,text]
+----
+1..10
+1..<10
+2016-01-01..2016-12-31
+----
+
+A range of numbers or dates is iterable (Selagraph 7). A range whose start is
+after its end is empty; its emptiness is not an error.
+
+=== Lists, maps and references
+
+A list literal is `[a, b, c]`; an empty list is `[]`. An ordered map literal
+is `{k: v, n: 1}`; an empty map is `{}`. A reference literal is `#id`.
+
+== Quantities and units
+
+A quantity is the value of a measurement. It consists of a number, a unit, an
+optional uncertainty and the significant figures written.
+
+=== Units
+
+A unit is a value of the units model (Selagraph 20). Its meaning — its
+dimension, its symbol, its relation to other units — is declared by the units
+model and not by this document. A quantity whose unit is not declared by a
+loaded units model is unresolved; it is preserved with its text and reported.
+
+=== Dimensions and conversions
+
+A quantity has a dimension derived from its unit. An operation that combines
+two quantities requires compatible dimensions; a combination of incompatible
+dimensions is a diagnostic, not a silent result.
+
+A conversion between units of the same dimension is explicit. It is a
+function of the expression language (Selagraph 6), not an implicit rule of
+the value algebra:
+
+[source,text]
+----
+convert(2.5 µg, to: "g")
+----
+
+=== Uncertainty and significant figures
+
+An uncertainty is carried with its quantity through arithmetic that preserves
+it. An uncertainty of `0` is permitted and is not the same as no uncertainty.
+
+The significant figures of a quantity are the digits written in its literal.
+An operation states its result in the significant figures of its least precise
+operand unless it is asked to state more; a conversion preserves the
+significant figures of its input.
+
+== Dates and times
+
+=== Precision
+
+A date, time or datetime value carries the precision at which it was written:
+a year, a month, a day, a second, a fraction of a second. Comparisons of
+values of different precision are defined on the intervals they denote; a
+date written `2016` is the interval of that year, not a point at midnight on
+1 January.
+
+=== Intervals and durations
+
+An interval is the span between two instants, or between an instant and a
+duration. A duration is the difference of two instants. An interval has a
+start and an end; the two may be open.
+
+=== Arithmetic
+
+A date plus a duration is a date; a date minus a date is a duration; a
+date-plus-duration that leaves a calendar unit at its end of month resolves
+by the calendar rule of the date model (Selagraph 20). Explicit calendar and
+time-zone rules are values of the date model and are stated where a value
+needs them; no evaluation reads the clock (Selagraph 7).
+
+== Formulas
+
+A formula is a value: a semantic formula tree, not a string. A formula is
+written in a formula surface and read into its model (Selagraph 9, Selagraph
+20):
+
+[source,text]
+----
+formula {
+  type: math.formula
+  surface: asciimath
+  t_90
+}
+----
+
+The value of the formula slot is the formula model instance. Its surfaces —
+asciimath, latexmath, umath — and its projections — MathML, SVG — are
+declared by the math model (Selagraph 20); this document specifies only that
+a formula is a value, that it is compared by its model, and that it is
+spliced into content as a node.
+
+== Types
+
+=== Value types
+
+Each kind of the value algebra is a value type: `number`, `string`,
+`boolean`, `quantity`, `date`, `duration`, `interval`, `range`, `list`,
+`map`, `record`, `reference`, `type`, `function`, `projection`, `formula`,
+`node`, `nil`. A model class is a type as well; a value of a class is a
+record.
+
+A slot, a declaration or a function parameter is either untyped — it admits
+any value — or has a type: a value type, a class, or a type expression (a
+list of a type, an optional type, a union of types).
+
+=== Type checking
+
+A value is checked against its type when it is assigned to a slot or
+declaration. The check is structural: a record of a class satisfies a slot
+typed by a superclass of that class (Selagraph 4); a list satisfies a list
+type when every element satisfies the element type; an optional type admits
+nil; a union type admits a value satisfying any member.
+
+A value that does not satisfy its type is a diagnostic naming the slot, the
+type required and the type found. The value is preserved as authored.
+
+=== Strictness
+
+Every condition in Selagraph is a boolean. A condition whose value is not a
+boolean is a diagnostic; it is not converted. There is no truthiness: `""`,
+`0`, `[]`, `{}` and `nil` are not false, and a non-boolean is not true.
+
+=== Equality
+
+Two values are equal when they have the same type and the same content. A
+number and a quantity are not equal even where the quantity has a unit of
+bound 1. A date and a datetime are not equal. Two records of different classes
+are not equal, even where one has every field of the other. A reference is
+equal to another reference to the same node. A formula is equal to another
+formula when their formula models are equal.
+
+== Unresolved values
+
+A value is *unresolved* when its type does not resolve, its unit does not
+resolve, or its reference does not resolve.
+
+An unresolved value SHALL be preserved in the graph with its authored text
+and SHALL be reported as a diagnostic. It SHALL NOT be replaced by nil, by an
+empty string, by an empty list, or by any other value. A declaration whose
+value is unresolved makes the declaration fail validation; it does not make
+the document unreadable, and its neighbours are unaffected.
+
+== Coercion rules
+
+There are no implicit conversions. A string is not a number; a number is not
+a quantity; a quantity of unit `%` is not a quantity of unit `g`; a list of one
+element is not its element; a date is not its string.
+
+A conversion is an explicit function of the expression language (Selagraph 6)
+that names both its source and its target:
+
+[source,text]
+----
+number("42")
+string(17301)
+convert(2.5 µg, to: "g")
+date("2016-05-01")
+----
+
+A conversion that cannot be performed is a diagnostic. It is not a nil result.
+
+== Conformance
+
+A conforming processor SHALL implement every value kind of the value algebra
+and the literal form of each.
+
+A conforming processor SHALL check a value against the declared type of the
+slot or declaration it fills.
+
+A conforming processor SHALL NOT coerce values implicitly and SHALL NOT apply
+truthiness to a non-boolean condition.
+
+A conforming processor SHALL compare values by type and content.
+
+A conforming processor SHALL preserve an unresolved value with its authored
+text and SHALL report it as a diagnostic.
+
+A conforming processor SHALL carry the precision of a date, the uncertainty of
+a quantity and the significant figures written with a quantity.
+
+[bibliography]
+== Bibliography
+
+* [[[iso-8601-1-date-and-time-representations,ISO 8601-1]]] ISO 8601-1, Date and time representations — Basic rules
+* [[[iso-8601-2-date-and-time-representations,ISO 8601-2]]] ISO 8601-2, Date and time representations — Extensions
+* [[[iso-80000-1-quantities-and-units-general,ISO 80000-1]]] ISO 80000-1, Quantities and units — General
+* [[[bipm-si-brochure-9th-edition,BIPM SI Brochure]]] BIPM SI Brochure, 9th edition
+* [[[unitsdb-and-unitsml-the-units-model,UnitsDB and UnitsML]]] UnitsDB and UnitsML, the units model
+* [[[plurimath-the-formula-model,Plurimath]]] Plurimath, the formula model

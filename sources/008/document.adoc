@@ -1,0 +1,342 @@
+= Selagraph 8: Templates and views
+:docnumber: 8
+:edition: 1
+:revdate: 2026-12-26
+:copyright-year: 2026
+:language: en
+:title-main-en: Templates and views
+:doctype: standard
+:status: working-draft
+:mn-document-class: ribose
+:mn-output-extensions: xml,html,pdf,rxl
+:local-cache-only:
+
+.Foreword
+This document is part of the Selagraph specifications series. It specifies
+templates and views: the typed model constructor by which a document names a
+reusable model, and the binding of a type to its default projection.
+
+== Introduction
+
+A template is a typed model constructor. It takes typed parameters and
+content, and it returns a node of a model type. A template is not a text
+template: it does not splice a string into another string, and it has no
+host-language semantics — no HTML, no component model, no DOM, no events, no
+reactivity. Its result is a model node, and its slots are model slots.
+
+A view is the default projection of a type: the statement that a type of the
+vocabulary is rendered, by default, by a named projection. A view is
+declared once, by the model, and a projection may be asked to show another
+projection of the same type.
+
+Templates are declared with `template`; views with `view`. Both are declared
+in the document or in a model, and both are pure: a template is a function
+from its arguments to a model node (Selagraph 7).
+
+=== Purpose and scope
+
+This document specifies:
+
+* the template declaration and its parameters;
+* template calls and how a call supplies its arguments and content;
+* the typed result of a template;
+* views and the `show:` declaration;
+* the type checking of template arguments;
+* the prohibition of host-language semantics;
+* recursion bounds for templates.
+
+This document does not specify the expression language (Selagraph 6), the
+evaluation of a document (Selagraph 7), the projections themselves
+(Selagraph 11) or the template's appearance in a projection (Selagraph 11).
+
+=== Conformance
+
+A conforming processor SHALL check a template call against the parameter
+types, slots and arity of the template, and SHALL report a mismatch as a
+diagnostic.
+
+A conforming processor SHALL return a node of the declared model type or a
+list of such nodes from a template.
+
+A conforming processor SHALL NOT give a template any DOM, component, event or
+host-language semantics.
+
+A conforming processor SHALL resolve a view declared for a type before a
+projection of that type runs.
+
+[bibliography]
+== Normative references
+
+* [[[selagraph-4-the-model-layer,Selagraph 4]]] Selagraph 4, The model layer
+* [[[selagraph-6-expressions-paths-and-filter,Selagraph 6]]] Selagraph 6, Expressions, paths, and filters
+* [[[selagraph-7-evaluation-and-control,Selagraph 7]]] Selagraph 7, Evaluation and control
+* [[[selagraph-11-projections-and-output,Selagraph 11]]] Selagraph 11, Projections and output
+
+== Terms and definitions
+
+=== template
+a typed model constructor: parameters and content produce a node of a model
+type
+
+=== block parameter
+a parameter whose value is the content supplied at the call site
+
+=== named slot
+a slot of the template's result type that a call fills by name
+
+=== view
+the default projection of a type
+
+=== call
+a template applied to arguments and content
+
+=== show
+the declaration that names the projection a view binds to a type
+
+== The template declaration
+
+A template is declared with `template`, its parameters, and its result type:
+
+[source,text]
+----
+template concept-entry(c: glossarist.concept) -> iso-standard.term {
+  term: c.designation
+  definition: c.definition
+}
+----
+
+`template`:: the keyword.
+`concept-entry`:: the name of the template, unique in its scope.
+`(c: glossarist.concept)`:: the parameters: name and type.
+`-> iso-standard.term`:: the type of the result.
+`{ … }`:: the body: an expression, or a group whose declarations fill the
+slots of the result.
+
+A template with no parameters is written `template name() -> T`.
+
+=== Parameters
+
+A parameter has a name and a type from the model layer. The type is a value
+type (Selagraph 5) or a class. A parameter may have a default:
+
+[source,text]
+----
+template callout(kind: string, title: string = "") -> iso-standard.admonition {
+  …
+}
+----
+
+=== Block parameters and named slots
+
+A template may declare a block parameter: a parameter whose value is content
+supplied at the call site.
+
+[source,text]
+----
+template callout(kind: string, body: content) -> iso-standard.admonition {
+  type: iso-standard.admonition
+  kind: kind
+  body: body
+}
+----
+
+The type `content` is the content of a node: a sequence of nodes (Selagraph
+1). The parameter receives the content written at the call site.
+
+A template may also name the slots of its result type. A call fills a named
+slot by name:
+
+[source,text]
+----
+template clause(title: string, body: content) -> iso-standard.section.clause {
+  title: title
+  body: body
+}
+----
+
+The named slots of the result are the slots of its model class; there are no
+other slots. A slot name that is not a slot of the result type is a
+diagnostic.
+
+=== The body
+
+The body of a template is an expression or a content block. A content block
+is a typed construct and produces a node of the declared type by filling its
+slots; an expression produces a node or a list of nodes directly.
+
+A template is pure. It reads its parameters, the document and its vocabulary,
+and produces model nodes. It has no effect and it does not read the clock,
+the file system, the network or a random source (Selagraph 7).
+
+== Template calls
+
+A template is called in content by an interpolation or in an inline construct:
+
+[source,text]
+----
+{ concept-entry(c) }
+
+{ callout("warning") { Do not exceed the stated dose. } }
+----
+
+A call whose template declares a block parameter takes its content in a brace
+body after the argument list. The content written in the body is the value of
+the block parameter.
+
+A call of a template with no block parameter is `{ name(args) }` with no
+body. A call with a brace body where the template declares no block
+parameter is a diagnostic.
+
+=== A call as a value
+
+A call is an expression (Selagraph 6). It may stand wherever an expression
+may stand: as the value of a declaration, as the argument of a function, or
+as the content of a typed construct.
+
+[source,text]
+----
+term: { concept-entry(c) }
+----
+
+A call whose result is a node fills the slot with that node.
+
+== The typed result
+
+The result of a template is a node of the declared model type, or a list of
+nodes of that type. The result is spliced as authored: it becomes part of the
+graph at the position of the call, typed by its declared type, and validated
+as any node is validated.
+
+A template whose declared result type is a class the vocabulary does not
+resolve is a diagnostic; the template is preserved and its calls are
+preserved, unresolved.
+
+A template does not produce a string. A template that produces text produces
+a node whose content is that text (Selagraph 5).
+
+== Views
+
+A view binds a type to its default projection:
+
+[source,text]
+----
+view math.formula {
+  show: mathml
+}
+
+view iso-standard.term {
+  show: term-entry
+}
+----
+
+`view T { … }` declares the view of type `T`. Its `show:` declaration names
+the projection that renders the type by default. The name is a projection
+declared by a model (Selagraph 11) or a view defined in the document.
+
+A projection of a node whose type has a view uses that view unless the
+projection is asked, explicitly, for another projection of the type. A view
+is a default, not a constraint: every declared projection of the type remains
+available.
+
+A type with no view has no default projection; a projection that encounters a
+node of that type without an explicit projection for it is a diagnostic.
+
+A view declaration whose type or projection does not resolve is a diagnostic;
+the declaration is preserved.
+
+=== View and output directives
+
+An output directive (Selagraph 11) may select the projection of a target. An
+output directive's selection overrides the default view for the nodes it
+names; the view remains the default for the nodes it does not name.
+
+== Type checking
+
+A template call is checked against the template declaration when the call is
+evaluated:
+
+* each argument is checked against the type of its parameter; a value of
+  another type is a diagnostic naming the parameter, the type required and
+  the type found;
+* a positional argument beyond the declared parameters, or a missing required
+  argument, is a diagnostic of arity;
+* a named argument that names no parameter is a diagnostic;
+* content supplied to a template that declares no block parameter is a
+  diagnostic;
+* a body declaration that names no slot of the result type is a diagnostic.
+
+The check is structural (Selagraph 5): a subclass satisfies a parameter typed
+by its superclass.
+
+[source,text]
+----
+template term-entry(t: glossarist.concept) -> iso-standard.term { … }
+
+{ term-entry(42) }
+----
+
+The call is a diagnostic: the parameter `t` requires `glossarist.concept`
+and the argument is a number.
+
+== No host-language semantics
+
+A template is a model-to-model construct and has no host-language semantics.
+
+A template SHALL NOT declare an HTML element, a component, a DOM node, an
+event handler, a state variable or a reactive binding. A template slot SHALL
+be a slot of a model class. The result of a template SHALL be a model node,
+not a rendering.
+
+Presentation is the work of projections (Selagraph 11). Both the template and
+the view produce or select a model; neither produces a page.
+
+== Recursion
+
+A template may call itself. Recursion is bounded by the evaluation depth
+budget (Selagraph 7); a template that recurses past the bound is a diagnostic
+naming the template and the depth reached.
+
+A recursive template uses a loop object (Selagraph 7) where it needs the
+position and count of its iteration: `index`, `first`, `last`, `length`. A
+template that iterates over a recursive model — a section that contains
+sections — iterates its children with a block and recurses once per child.
+
+[source,text]
+----
+template outline(s: iso-standard.section) -> iso-standard.outline {
+  title: s.title
+  for child in s.sections {
+    { outline(child) }
+  }
+}
+----
+
+== Conformance
+
+A conforming processor SHALL check a template call against the parameter
+types, the block parameter, the named slots and the arity of the template,
+and SHALL report a mismatch as a diagnostic.
+
+A conforming processor SHALL return a node of the declared type, or a list of
+such nodes, from a template.
+
+A conforming processor SHALL splice a template result as authored content and
+validate it as any node.
+
+A conforming processor SHALL resolve the view of a type and use its `show:`
+projection as the default projection of the type.
+
+A conforming processor SHALL NOT interpret a template as a text template, a
+component or an HTML construct, and SHALL NOT give any slot host-language
+semantics.
+
+A conforming processor SHALL bound template recursion by the evaluation depth
+budget and report a bound exceeded as a diagnostic.
+
+[bibliography]
+== Bibliography
+
+* [[[selagraph-4-the-model-layer-2,Selagraph 4]]] Selagraph 4, The model layer
+* [[[selagraph-6-expressions-paths-and-filter-2,Selagraph 6]]] Selagraph 6, Expressions, paths, and filters
+* [[[selagraph-7-evaluation-and-control-2,Selagraph 7]]] Selagraph 7, Evaluation and control
+* [[[selagraph-11-projections-and-output-2,Selagraph 11]]] Selagraph 11, Projections and output

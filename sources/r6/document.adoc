@@ -1,0 +1,386 @@
+= Selagraph R6: Glossary
+:docnumber: R6
+:edition: 1
+:revdate: 2026-12-26
+:copyright-year: 2026
+:language: en
+:title-main-en: Glossary
+:doctype: standard
+:status: working-draft
+:mn-document-class: ribose
+:mn-output-extensions: xml,html,pdf,rxl
+:local-cache-only:
+
+.Foreword
+This document is the glossary of the Selagraph specifications series: the
+terms defined across the series, with the document that defines each.
+
+== Introduction
+
+A term of this glossary is defined in the document named in parentheses; the
+definition here is a summary. Where a definition and its source differ, the
+source governs.
+
+== Syntax and the model-text-graph
+
+=== model-text-graph
+the typed graph of a document: model nodes that carry text, joined by
+containment, slot, reference and relation edges (Selagraph 1)
+
+=== node
+one construct of the graph: a typed model instance, or a text run (1)
+
+=== slot
+a named place of a model class, occupied by a value or a child node (1)
+
+=== type value
+a dotted name, drawn from a model vocabulary, that names the model class of a
+node (1, 4)
+
+=== vocabulary
+the set of types, slots, functions, regions and declarations a set of models
+makes available to a document (1, 4)
+
+=== declaration
+a `key: value` line that assigns a value to a key (2)
+
+=== declaration head
+the run of declarations at the top of a block body, or after a heading (2)
+
+=== brace block
+a block delimited by `{` on its own line and its matching `}` (2)
+
+=== inline construct
+a brace-delimited inline construct of the form `{ declarations | content }`
+(2)
+
+=== shorthand
+a declared spelling, bound to a type, that expands to an inline construct (2)
+
+=== anchor
+a node's identifier, carried by an `id` declaration or an anchor line (2)
+
+=== context stack
+the immutable stack of frames in which an expression is evaluated (7)
+
+=== loop object
+the value describing the current iteration of a loop: `index`, `first`,
+`last`, `length` (7)
+
+== Models and documents
+
+=== model
+a vocabulary declared in LML: classes, attributes, constraints, instances and
+mappings, and optionally the document profile (4)
+
+=== document profile
+the declarations Selagraph adds to an LML model: role, content model, region,
+fn, surface, projection, config, meta, shorthand (4)
+
+=== role
+the structural position a class occupies in a document: section, block,
+inline, list, table, row, cell (4)
+
+=== content model
+the `requires`, `allows` and `title` declarations of a class (4)
+
+=== region
+a localized, titled region of a document, named by a type value (4)
+
+=== model register
+the catalogue of models, their versions and their status (4)
+
+=== schema import
+the derivation of a model from a non-LML schema: XSD, RNG, RNC, JSON Schema,
+EXPRESS, UML/XMI (4)
+
+=== template
+a typed model constructor: parameters and content produce a node of a model
+type (8)
+
+=== view
+the default projection of a type (8)
+
+=== surface
+a text form with a parse and a render operation, bound to a type (9)
+
+=== data block
+a block whose type, format and content are read into instances of its type
+(9)
+
+=== wire mapping
+the binding declared by a model from a slot to its name in a wire format (9)
+
+=== inclusion
+the inclusion of the root instance of another document at a position in the
+graph (9)
+
+=== collection
+several documents composed into one publication (14)
+
+=== collection manifest
+the declaration of a collection: its member documents, their roles and their
+order (14)
+
+=== cross-document reference
+a reference from one document of a collection to an anchor of another, written
+`docid#anchor` (14)
+
+== Values, expressions and evaluation
+
+=== value
+a datum of the graph: the content of a slot, a declaration or an expression
+result (5)
+
+=== quantity
+a number with a unit, optionally an uncertainty and significant figures (5)
+
+=== record
+an ordered set of named fields whose names and types are declared by a class
+(5)
+
+=== ordered map
+an ordered set of key-value entries whose keys are not declared by a class (5)
+
+=== reference
+a value that points to a node carrying an identifier (5)
+
+=== expression
+a computation over the model-text-graph that produces a value (6)
+
+=== axis
+a named starting point of a path: `this`, `parent`, `root`, `doc`,
+`modules`, `types` (6)
+
+=== predicate
+a boolean expression inside brackets that selects path nodes (6)
+
+=== filter
+a named operation applied after `|` to a value (6)
+
+=== pipeline
+a left-to-right chain of operations joined by `|>` (6)
+
+=== evaluation
+the pure computation from a document, its models, its inputs and its options
+to the model-text-graph (7)
+
+=== mode
+`markup` or `interpretive`: whether the document is read or computed (7)
+
+=== assertion
+a document statement `assert <expr>` that must hold (7)
+
+=== budget
+a declared limit on steps, iterations, depth or output (7)
+
+=== cache key
+the tuple `(document, modules, inputs, options)` under which an evaluation
+result is cached (7)
+
+== Projections and output
+
+=== projection
+a pure function from an instance, a target and options to an output
+representation (11)
+
+=== materialization
+a projection to an instance of a model in a wire format the model declares (11)
+
+=== target
+the name of an output form: `html`, `pdf`, `xml`, `json`, `svg`, `jsonld`,
+`rxl` (11)
+
+=== output directive
+the `output` declaration of a document that states a target and its options
+(11)
+
+=== styling hook
+a `class`, `role` or `span` value a document attaches to a node for a
+projection to style (11)
+
+=== resource
+a file or value that travels with a document and is not a content node (12)
+
+=== attachment
+a resource declared with a path, an identifier, a description and a
+relationship (12)
+
+== Semantics, validation and security
+
+=== namespace
+a named vocabulary: a prefix, a base IRI and the terms of a model (13)
+
+=== IRI
+Internationalized Resource Identifier; the name of a resource in the semantic
+graph (13)
+
+=== prefix
+the short name by which a namespace is written (13)
+
+=== same-as
+a declaration that a term of a namespace is the same as an external term (13)
+
+=== alignment
+a declaration of correspondence between a namespace and an external vocabulary
+(13)
+
+=== canonicalization
+the deterministic serialization of the semantic graph, used for hashing and
+signing (13)
+
+=== language code
+an ISO 639 code of a language (15)
+
+=== script code
+an ISO 15924 code of a script (15)
+
+=== conversion-system code
+an ISO 24229 code of a written-language conversion system, of four segments
+(15)
+
+=== localized value
+a value that carries a value per language (15)
+
+=== fallback chain
+the order in which a localized value is resolved when it has no value in the
+required language (15)
+
+=== transliteration
+the conversion of a text from one script or spelling to another by a
+conversion system (15)
+
+=== ruby
+an annotation written above or beside a run of text, typically a reading (15)
+
+=== diagnostic
+a report of a violation: a code, a path, a slot, a value, a constraint, a
+message and a suggestion (17)
+
+=== normalization
+a transformation of a graph that preserves its meaning and adopts a canonical
+form (17)
+
+=== round-trip loss
+the difference between a graph before and after a serialization and a parse
+(17)
+
+=== classification
+a level assigned to content: public, internal, confidential, secret (16)
+
+=== effective classification
+the classification a node has after the scoping rules are applied (16)
+
+=== chain anchor
+a signed record of a payload hash, its parents, its signer and its timestamp
+(16)
+
+=== capability
+a key or a right that enables an operation: viewer, reader, decryptor,
+signer, verifier (16)
+
+=== materialization view
+the form in which a protected document is projected: full, protected or
+sanitized (16)
+
+== Domain terms
+
+=== requirement
+a normative statement with an obligation and, optionally, a verification (18)
+
+=== conformance test
+a test node that verifies a requirement, identified by a URI (18)
+
+=== index term
+a term that points at a position of the document and appears in the index
+(18)
+
+=== change set
+a set of machine-readable changes to a document (18)
+
+=== concept
+a unit of knowledge: a class of objects, described by a definition and
+identified by a designation (19)
+
+=== designation
+the word or expression that names a concept (19)
+
+=== pubid
+the structured identifier of a document or a standard, of a flavour (19)
+
+=== code list
+a list of coded values with their descriptions (19)
+
+=== formula
+a semantic formula tree: a value of the math model (20)
+
+=== era
+a named period of a calendar, with a start and an end (20)
+
+=== version scheme
+a declarative scheme by which a version string is parsed, compared and ordered
+(20)
+
+=== diagram
+a value of the diagram model: nodes and the edges between them (21)
+
+=== font
+a typeface value of the font model, named by an output directive (21)
+
+=== feature
+a value of the geospatial model: a geometric object with its properties (21)
+
+=== meeting
+a scheduled gathering of a body, in person, virtual or hybrid (22)
+
+=== decision
+the formal outcome of a meeting: a resolution, a declaration, a statement or
+an action (22)
+
+=== annotation
+a node attached to a target that states something about it (23)
+
+=== registry
+the data that defines the kinds, the natures and the named entities of a
+profile (23)
+
+== Tooling
+
+=== engine
+the implementation of parsing, resolution, evaluation, validation and
+projection, written once (24)
+
+=== runtime
+a language binding of the engine: Ruby, Python, TypeScript, Rust (24)
+
+=== language server
+the server that implements the Language Server Protocol for Selagraph (24)
+
+=== formatter
+the tool that writes a document in canonical form (24)
+
+[bibliography]
+== Bibliography
+
+* [[[selagraph-1-concepts-and-design,Selagraph 1]]] Selagraph 1, Concepts and design
+* [[[selagraph-2-selagraph-syntax,Selagraph 2]]] Selagraph 2, Selagraph syntax
+* [[[selagraph-4-the-model-layer,Selagraph 4]]] Selagraph 4, The model layer
+* [[[selagraph-5-values-and-types,Selagraph 5]]] Selagraph 5, Values and types
+* [[[selagraph-6-expressions-paths-and-filter,Selagraph 6]]] Selagraph 6, Expressions, paths, and filters
+* [[[selagraph-7-evaluation-and-control,Selagraph 7]]] Selagraph 7, Evaluation and control
+* [[[selagraph-8-templates-and-views,Selagraph 8]]] Selagraph 8, Templates and views
+* [[[selagraph-9-surfaces-data-and-inclusion,Selagraph 9]]] Selagraph 9, Surfaces, data, and inclusion
+* [[[selagraph-11-projections-and-output,Selagraph 11]]] Selagraph 11, Projections and output
+* [[[selagraph-12-resources-and-attachments,Selagraph 12]]] Selagraph 12, Resources and attachments
+* [[[selagraph-13-namespaces-iris-and-the-sem,Selagraph 13]]] Selagraph 13, Namespaces, IRIs, and the semantic graph
+* [[[selagraph-14-collections-and-multi-docum,Selagraph 14]]] Selagraph 14, Collections and multi-document composition
+* [[[selagraph-15-language-script-and-transli,Selagraph 15]]] Selagraph 15, Language, script, and transliteration
+* [[[selagraph-16-security-provenance-and-tru,Selagraph 16]]] Selagraph 16, Security, provenance, and trust
+* [[[selagraph-17-validation-diagnostics-and,Selagraph 17]]] Selagraph 17, Validation, diagnostics, and limits
+* [[[selagraph-18-document-semantics,Selagraph 18]]] Selagraph 18, Document semantics
+* [[[selagraph-19-knowledge-semantics,Selagraph 19]]] Selagraph 19, Knowledge semantics
+* [[[selagraph-20-quantitative-temporal-and-v,Selagraph 20]]] Selagraph 20, Quantitative, temporal, and version semantics
+* [[[selagraph-21-visual-semantics,Selagraph 21]]] Selagraph 21, Visual semantics
+* [[[selagraph-22-governance-semantics,Selagraph 22]]] Selagraph 22, Governance semantics
+* [[[selagraph-23-annotation-semantics,Selagraph 23]]] Selagraph 23, Annotation semantics
+* [[[selagraph-24-tooling,Selagraph 24]]] Selagraph 24, Tooling

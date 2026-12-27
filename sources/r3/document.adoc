@@ -1,0 +1,211 @@
+= Selagraph R3: Diagnostics catalogue
+:docnumber: R3
+:edition: 1
+:revdate: 2026-12-26
+:copyright-year: 2026
+:language: en
+:title-main-en: Diagnostics catalogue
+:doctype: standard
+:status: working-draft
+:mn-document-class: ribose
+:mn-output-extensions: xml,html,pdf,rxl
+:local-cache-only:
+
+.Foreword
+This document is the catalogue of Selagraph diagnostics: the stable code, the
+meaning and the fix of every diagnostic Selagraph 17 defines.
+
+== Introduction
+
+A diagnostic of Selagraph has a stable code, a path, a slot, a value and a
+constraint (Selagraph 17). A code names a kind of diagnostic and is never
+reused for another kind. This catalogue lists the codes, what each means and
+what resolves it.
+
+The prefix of a code names its family: `SG-Lex` for the lexical and syntactic
+layer, `SG-Type` for the model layer, `SG-Ref` for references, `SG-Unresolved`
+for names that resolve to nothing, `SG-Eval` for evaluation, `SG-Surface` for
+surfaces and data, `SG-IO` for files and resources.
+
+== Lexical and syntactic diagnostics
+
+[cols="1,2,3",options="header"]
+|===
+| Code | Meaning | Fix
+
+| SG-Lex-001 | A line does not begin with a construct the grammar recognises.
+| Check the line for a typo in its sigil; escape a leading sigil with `\`.
+| SG-Lex-002 | A brace block is opened and not closed.
+| Close the block with a line holding `}`.
+| SG-Lex-003 | An inline construct is opened and not closed, or its `\|` is missing.
+| Close the construct; write the declaration list, `\|`, then the content.
+| SG-Lex-004 | A brace span in content is neither an inline construct nor an interpolation.
+| Give it a declaration head before `\|`, or write it as an expression.
+| SG-Lex-005 | A declaration line has no key, no colon, or an invalid key.
+| Write `key: value` with a dotted name as the key.
+| SG-Lex-006 | An annotation marker is opened and not closed.
+| Close the marker `{N}` with `{/N}`.
+| SG-Lex-007 | A triple-braced span is opened and not closed.
+| Close the span with `}}}`.
+| SG-Lex-008 | A heading has a depth outside two to six tildes.
+| Use two to six tildes before the title.
+| SG-Lex-009 | A table row has a different number of cells from its header row.
+| Make the row the same length as the header row.
+|===
+
+== Model diagnostics
+
+[cols="1,2,3",options="header"]
+|===
+| Code | Meaning | Fix
+
+| SG-Type-001 | A value is not of the type its slot requires.
+| Write a value of the required type; see the type in the message.
+| SG-Type-002 | A required slot is not filled.
+| Add the slot to the declaration head or the group.
+| SG-Type-003 | A slot has more or fewer values than its cardinality admits.
+| Adjust the number of values to the cardinality.
+| SG-Type-004 | A value is not in the permitted set of its slot.
+| Use one of the values the enum or `values` declares.
+| SG-Type-005 | A value does not match the pattern of its slot.
+| Correct the value to match the pattern in the message.
+| SG-Type-006 | A child is not admitted by the content model of its parent.
+| Move the child, or type it with a class the content model admits.
+| SG-Type-007 | A child the content model requires is missing.
+| Add the required child.
+| SG-Type-008 | A type value's class role does not fit the construct.
+| Type the construct with a class of the role the construct requires.
+| SG-Type-009 | A node declares a classification lower than its parent's.
+| Remove the declaration, or raise the parent's level.
+| SG-Type-010 | A condition is not a boolean.
+| Write an expression that yields `true` or `false`; there is no truthiness.
+| SG-Type-011 | A call has the wrong number or type of arguments.
+| Match the signature of the function or template named in the message.
+| SG-Type-012 | A template call names a slot the result type does not declare.
+| Use a slot of the result type.
+| SG-Type-013 | A deprecated class or slot is used.
+| Use the replacement named in the message; the use remains valid.
+|===
+
+== Reference diagnostics
+
+[cols="1,2,3",options="header"]
+|===
+| Code | Meaning | Fix
+
+| SG-Ref-001 | A reference names no node.
+| Correct the identifier, or add the anchor.
+| SG-Ref-002 | A reference chain is cyclic where the model forbids a cycle.
+| Break the cycle at the node named in the message.
+| SG-Ref-003 | Two nodes carry the same identifier.
+| Rename one of the identifiers; the message names both nodes.
+| SG-Ref-004 | Two resources carry the same identifier.
+| Rename one of the resource identifiers.
+| SG-Ref-005 | A reference names a node of a type the reference does not admit.
+| Point at a node of the admitted type.
+|===
+
+== Unresolved names
+
+[cols="1,2,3",options="header"]
+|===
+| Code | Meaning | Fix
+
+| SG-Unresolved-001 | A type value resolves to no class of a loaded model.
+| Import the module that declares the type, or correct the spelling.
+| SG-Unresolved-002 | A slot name resolves to no slot of the node's type.
+| Use a slot the class declares, or import the model that adds it.
+| SG-Unresolved-003 | `use` names a module that is not found.
+| Correct the module name or give its path with `from`.
+| SG-Unresolved-004 | A unit resolves to no unit of the units model.
+| Correct the unit symbol or import the units model.
+| SG-Unresolved-005 | A scheme resolves to no conversion system or version scheme.
+| Correct the scheme code; see the register in the message.
+| SG-Unresolved-006 | A target resolves to no projection or output directive.
+| Use a target the model declares.
+| SG-Unresolved-007 | A CURIE names a prefix with no binding.
+| Bind the prefix in `prefixes`, or use the full IRI.
+| SG-Unresolved-008 | A kind, nature or registry name resolves to no entry.
+| Use a value of the enum or registry named in the message.
+| SG-Unresolved-009 | A language code or script code is not in its register.
+| Use an ISO 639 language code or an ISO 15924 script code.
+| SG-Unresolved-010 | A function name resolves to no function.
+| Correct the name, or import the module that declares it.
+| SG-Unresolved-011 | A projection name resolves to no projection.
+| Use a projection the model declares.
+| SG-Unresolved-012 | A module configuration option is not declared by the module.
+| Use an option the module declares in its `config`.
+|===
+
+== Evaluation diagnostics
+
+[cols="1,2,3",options="header"]
+|===
+| Code | Meaning | Fix
+
+| SG-Eval-001 | An evaluation budget is exceeded.
+| Raise the budget in `limits`, or simplify the computation.
+| SG-Eval-002 | An assertion is false, or is not a boolean.
+| Correct the document, or the assertion.
+| SG-Eval-003 | A rule or a template recurses past the depth bound.
+| Terminate the recursion with a base case.
+| SG-Eval-004 | A path step names a slot or a field that does not exist.
+| Correct the step; use a predicate to select nothing.
+| SG-Eval-005 | A function cannot be applied to its argument values.
+| Check the argument types and the dimensions of quantities.
+| SG-Eval-006 | A data block row does not have the fields of its type.
+| Correct the header row or the row's values.
+|===
+
+== Surface diagnostics
+
+[cols="1,2,3",options="header"]
+|===
+| Code | Meaning | Fix
+
+| SG-Surface-001 | A surface cannot parse its text.
+| Correct the text at the position named in the message.
+| SG-Surface-002 | A data block names a format that is not supported.
+| Use `json`, `yaml`, `lml`, `toml` or `table`.
+| SG-Surface-003 | A wire name is not mapped to a slot of the type.
+| Correct the wire name, or add it to the mapping of the model.
+| SG-Surface-004 | Includes form a cycle.
+| Break the cycle at the include named in the message.
+| SG-Surface-005 | An included root does not fit its position.
+| Include a document whose root type fits the slot or the content.
+| SG-Surface-006 | An identifier does not parse under its flavour.
+| Correct the identifier, or use the model form.
+|===
+
+== File and resource diagnostics
+
+[cols="1,2,3",options="header"]
+|===
+| Code | Meaning | Fix
+
+| SG-IO-001 | A file named by a declaration does not exist.
+| Correct the path; paths are relative to the document.
+| SG-IO-002 | An include's file cannot be read.
+| Correct the path of the include.
+| SG-IO-003 | A resource path cannot be read.
+| Correct the path of the resource.
+| SG-IO-004 | A font family does not resolve.
+| Correct the family name; the font model names the families it resolves.
+| SG-IO-005 | An image declares no alternative text.
+| Add `alt` to the image.
+|===
+
+== Using the catalogue
+
+A code is stable: a processor reports the code of this catalogue and never
+invents a code outside its family. A diagnostic whose kind is not yet
+catalogued is reported under the code `SG-<Family>-000` and is added to the
+catalogue in the next edition.
+
+A fix names the smallest change that resolves the diagnostic. A processor
+SHALL include the `suggestion` field where a candidate exists (Selagraph 17).
+
+[bibliography]
+== Bibliography
+
+* [[[selagraph-17-validation-diagnostics-and,Selagraph 17]]] Selagraph 17, Validation, diagnostics, and limits

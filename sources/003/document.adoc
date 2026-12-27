@@ -1,566 +1,316 @@
-= Selagraph 3: Writing Metanorma semantics in Selagraph
+= Selagraph 3: Grammar reference
 :docnumber: 3
 :edition: 1
 :revdate: 2026-12-26
 :copyright-year: 2026
 :language: en
-:title: Writing Metanorma semantics in Selagraph
+:title-main-en: Grammar reference
 :doctype: standard
-:status: published
+:status: working-draft
 :mn-document-class: ribose
 :mn-output-extensions: xml,html,pdf,rxl
 :local-cache-only:
 
 .Foreword
-This document is a Selagraph specification. It is the worked case for Selagraph 1,
-*Selagraph syntax*: it states how the semantics of a Metanorma document are
-authored in Selagraph, it gives a module that declares them, and it gives a
-document typed by that module. It is issued in the Selagraph specifications
-series and builds on the Ceradoc specifications published at
-link:https://www.ceradoc.org/docs/[www.ceradoc.org/docs/].
-
-This edition is the first. It adds no construct to the syntax: every construct
-it uses is specified in Selagraph 1, and every construct it needs that Selagraph
-1 could not express is specified there as a change of that edition and named
-here, in <<changes>>, with the status of each.
+This document is part of the Selagraph specifications series. It is the
+machine-oriented companion to Selagraph 2, *Selagraph syntax*: it specifies
+the formal grammar of the native syntax, the two entry points from which the
+grammar is compiled, and the sealed artifact the grammar compiles to.
 
 == Introduction
 
-A Metanorma document is not a shape of text; it is a set of semantics. What its
-clauses are, what its terms are, what a requirement is and what it is composed
-of, what its bibliographic data are, and which of its constructs are the same
-content in another language — these are declarations, and in Selagraph a
-declaration is a module.
+A Selagraph reader must accept exactly the native syntax that Selagraph 2
+specifies, and nothing else. The reference implementation establishes that
+acceptance with a formal grammar written in PARG, the grammar DSL of the
+Parsanol parser runtime, compiled to a sealed artifact. The `.parg` source is
+the single source of truth; the artifact is derived from it.
 
-That is the whole of the method: the Metanorma semantics are a module, a document
-imports the module and is typed by it, and nothing about the semantics is a
-change to the grammar. The grammar specifies the form of `use`, of a
-configuration block, of a metadata block, of a `type:` line, of a declaration
-list, of a field line and of a function call; it specifies no clause type, no
-term field, no requirement component and no bibliographic field.
+The grammar recognises *form*. It does not decide *meaning*: whether a type
+value resolves, whether a slot exists, whether a declaration fills a slot of
+the type that encloses it. Those questions are settled by the model layer
+(Selagraph 4) and reported by validation (Selagraph 17). This division is
+deliberate: a grammar that knew the vocabulary would make the vocabulary part
+of the language, and the vocabulary is data.
 
-== Purpose and scope
+This document specifies the grammar source, its two entry points, the rule
+layer, the sealed artifact, and how a change to the grammar is made and
+verified.
 
-This document:
+=== Purpose and scope
 
-* states how each semantic construct of a Metanorma document is authored in
-  Selagraph;
-* gives a worked Metanorma module, declared in Selagraph;
-* gives the same module as an import of a schema written in the LutaML Model
-  Language, which is how a flavour whose model already exists gets its
-  vocabulary;
-* gives a document that uses the module;
-* names every construct the authoring needs that no released implementation
-  realizes, with the status of each.
+This document specifies:
 
-This document is a worked case and is normative only where it restates a
-requirement of Selagraph 1. Where the two differ, Selagraph 1 governs.
+* the PARG source: its name, version and authority as the single source of
+  truth;
+* the two entry points of the grammar, `document` and `inline`;
+* the rule layer: terminals, block rules, state captures and inline rules;
+* the sealed artifact: its fields, its entries and its hashes;
+* the procedure by which a grammar change is made and checked;
+* the limits of what the grammar decides.
+
+This document does not specify the meaning of the constructs it recognises;
+that is Selagraph 2 and, for the vocabulary, Selagraph 4.
 
 === Conformance
 
-A document that declares a Metanorma module in Selagraph SHALL declare it with
-the constructs of Selagraph 1 and SHALL NOT rely on a construct that document
-does not specify.
+A conforming Selagraph grammar SHALL be written in PARG and SHALL compile to
+a sealed artifact that records the `document` and `inline` entries and the
+hashes of the source and of its semantics.
 
-A document that types a Metanorma construct SHALL type it by a type value of a
-module it imports, and SHALL NOT type it by a keyword the parser recognizes.
+A conforming Selagraph grammar SHALL fail its staleness check when the
+committed artifact does not match the `.parg` source.
 
-A conforming spoke SHALL type, fill and validate a document written as this
-document writes one, per Selagraph 1.
+A conforming grammar SHALL recognise construct form only, and SHALL NOT encode
+any type value, slot name or vocabulary term in its rules.
 
-== The semantic set and how each part is authored
+[bibliography]
+== Normative references
 
-The semantics the Metanorma stack compiles to are published models: the standoc
-model — `basic_document`, `standard_document`, `metanorma_requirements` and
-`relaton` — and, per flavour, its own model, as the ISO flavour's
-`basic_document`, `standard_document`, `iso_document` and `relaton` are. Both are
-written in LutaML's EXPRESS notation, one class per `.lutaml` file, its
-attributes carrying cardinalities and definitions.
+* [[[selagraph-2-selagraph-syntax,Selagraph 2]]] Selagraph 2, Selagraph syntax
+* [[[selagraph-4-the-model-layer,Selagraph 4]]] Selagraph 4, The model layer
+* [[[selagraph-17-validation-diagnostics-and,Selagraph 17]]] Selagraph 17, Validation, diagnostics, and limits
 
-[cols="2,3",options="header"]
-|===
-| Semantic construct | Authored in Selagraph as
+== Terms and definitions
 
-| bibliographic data
-| the module's metadata schema and the `<module>.meta` block that fills it: a
-  title per language, the language and the script, identifiers, the copyright
-  year, contributors and editorial groups, dates, stage and the document's
-  relations to other documents
+=== PARG
+the grammar DSL of the Parsanol parser runtime
 
-| clause and section types
-| type values of the `section` kind, resolved from the `type:` line of a typed
-  section
+=== grammar source
+the `.parg` file that is the single source of truth for the native syntax
 
-| terms and definitions
-| the term forms of Selagraph 1, with the term schema the module declares
+=== entry point
+a named root rule of the grammar compiled for a named layer
 
-| requirements, recommendations and permissions
-| typed blocks, one type value per modality, with their components as nested
-  typed blocks
+=== state capture
+a grammar rule that records a state — a heading depth, a fence, a table —
+for the rule that follows it
 
-| figures, tables, source code, notes, examples, formulae
-| the prose-layer constructs of CD 3, typed by a `type:` declaration where the
-  flavour distinguishes them
+=== sealed artifact
+the compiled, hashed form of the grammar source, derived from the source and
+never edited by hand
 
-| bibliographies
-| a bibliography section, the anchored entry form of the prose layer, the value
-  constructors of Selagraph 1 for a normative reference group, and cross
-  references with their localities
+=== round-trip suite
+the corpus and checks that parse, render and re-parse a document
 
-| localization variants
-| the localized metadata groups of a metadata block, the `lang:` declaration of
-  a declaration list, and the `lang:` argument of a module function
+== The grammar source
 
-| derived content — a normative reference list, a requirement index, a table of
-  terms
-| a `rule` of Selagraph 1, whose product is spliced as if authored
-|===
-
-== A Metanorma module declared in Selagraph
-
-The module below declares the semantic set of an ISO-style standard. It is a
-Selagraph document: the same parser reads it that reads a document typed by it.
+The grammar source is `ceradoc/grammar/ceradoc-selagraph.parg`, compiled to
+`ceradoc/grammar/ceradoc-selagraph.artifact.json`. It names the grammar and
+its version in its opening declaration:
 
 [source,text]
 ----
-`preamble
-mode: interpretive
-
-module iso-standard {
-  type section.scope extends section { requires: title, allows: [paragraph, list] }
-  type section.normref extends section { requires: title, allows: [paragraph, bibliography] }
-  type section.terms_and_defs extends section { requires: title, allows: [term, paragraph] }
-  type section.clause extends section { requires: title, allows: [paragraph, list, table, note, example, requirement] }
-  type section.annex extends section { requires: title, allows: [paragraph, list, table, formula, requirement] }
-  type section.bibliography extends section { requires: title, allows: [bibliography] }
-  type section.foreword extends section { requires: title, allows: [paragraph, list] }
-  type section.introduction extends section { requires: title, allows: [paragraph, list, figure] }
-
-  type requirement extends block {
-    slot obligation: obligation[1..1]
-    slot subject: string[1..*]
-    slot specification: requirement.specification[1..1]
-    slot verification: requirement.verification[0..*]
-    slot description: string[0..1]
-  }
-  type requirement.specification extends block
-  type requirement.verification extends block
-  type recommendation extends requirement
-  type permission extends requirement
-  type obligation { values: [normative, informative] }
-
-  type figure extends block { slot key: string[0..1], slot label: string[0..1] }
-  type note extends block
-  type example extends block
-  type sourcecode extends block { slot language: string[0..1] }
-
-  meta title { lang: string, intro: string, main: string, part: string }
-  meta identifier { docnumber: string, partnumber: string, edition: integer }
-  meta contributor { technical-committee: string, subcommittee: string, workgroup: string }
-
-  fn boilerplate(only: below|above, lang: en|fr) -> block
-  fn term(term: string, alt: list, definition: string) -> term
-}
+grammar CeradocSelagraph version "0.1.0" {
 ----
 
-Four things are declared, and each is a part of the semantics.
+The `.parg` file is the single source of truth. Every other form of the
+grammar — the sealed artifact, the compiled rules the parser loads, the
+coverage report — is derived from it. A change to the native syntax is a
+change to the `.parg` source followed by a recompilation; the artifact is
+never edited by hand.
 
-The `type` declarations of the `section` kind are the clause types. They are
-resolved from the `type:` line of a typed section, and the `allows:` of each
-states what the clause may contain: a scope clause may contain paragraphs and
-lists, a normative-references clause may contain a bibliography, and a plain
-clause may contain requirements.
+The grammar is written against the native syntax of Selagraph 2. It supplies
+the constructs that document specifies: the preamble; the tilde heading with
+its depth capture; the brace block with its declaration head; the group, text
+value and expression value forms; the inline construct; the shared shorthand;
+the table; the code fence; the anchors and references.
 
-The `requirement` type is a block type, because a requirement is not a section:
-it sits inside a clause and it has components inside it. Its slots are its
-fields — the obligation, the subject, a specification, zero or more
-verifications, an optional description — and the `extends` of `recommendation`
-and `permission` gives the three modalities the same slots with different type
-values, which is what lets a processor tell them apart without reading their
-prose. `obligation` is a type with admitted values, so `obligation: normative` is
-a value the schema admits and `obligation: mandatory` is a violation.
+=== Grammar identity
 
-The `meta` declarations are the bibliographic schema, and the `fn` declarations
-are the module's boilerplate and term constructors. The `boilerplate` signature
-takes a `lang:` parameter, so the boilerplate of a bilingual document is asked
-for in a language and not duplicated by hand.
+The grammar declaration carries a name and a version. The model layer
+identifies the grammar by the pair (name, version), and a document may record
+the grammar version it was written against. A grammar whose version differs
+from the version a processor compiles is reported, not silently accepted.
 
-== The same module, imported from a schema
+The `.parg` source records, in its header comment, which source repository
+and issue each non-obvious rule originates from. A rule added to cope with a
+known parser defect names the defect in the comment, as a rule at the head of
+the file does for the flat capture of heading depth.
 
-A flavour whose model already exists does not restate it. The ISO flavour's
-`iso_document` model declares `IsoStandardDocument` with `bibdata`, `termSources`,
-`preface`, `sections`, `annex` and `bibliography`, its bibliographic item is the
-Relaton `IsoBibliographicItem`, and its sections, terms and blocks are classes of
-the same model.
+== The two entry points
 
-Those models are published in the model language's EXPRESS notation — one class
-per `.lutaml` file, an attribute per line with its cardinality in brackets and
-its definition in a block — while the import form of Selagraph 1 names a document
-in the language's LML surface, the surface RS 3001 specifies. Both are surfaces
-of one model language, so a flavour gives the import the LML rendering of its
-model and the import reads it as it reads any LML document. Where a processor
-also accepts the EXPRESS surface at the path, translating it on import, that is
-the permitted extension Selagraph 1 grants for a model language document at the
-path and not a second import form.
+The grammar declares two entry points, one for each layer of the syntax:
 
 [source,text]
 ----
-`preamble
-mode: interpretive
-
-use iso-standard from "models/iso_document.lml"
-use relaton from "models/relaton/bibliographic_item.lml"
-
-iso-standard {
-  model-version: "1.0"
-}
-
-iso-standard.meta {
-  title {
-    lang.en {
-      intro: Cereals and pulses
-      main: Specifications and test methods
-      part: Rice
-    }
-  }
-
-  bibdata {
-    docnumber: 17301
-    partnumber: 1
-    edition: 2
-    stage: 30
-    substage: 92
-  }
-}
+entry document: document
+entry inline: inline_document
 ----
 
-`use iso-standard from "models/iso_document.lml"` binds the module name
-`iso-standard` to the schema at that path. The schema's classes are the module's
-types and its attributes are their slots: the class `IsoStandardDocument`
-contributes the type `iso-standard.iso-standard-document`, whose `bibdata`
-attribute is a slot, and the class `IsoAnnexSection` contributes
-`iso-standard.iso-annex-section`, with the case boundaries of the LML name
-written as hyphens. The `bibdata` group of the metadata block fills the document
-type's `bibdata` slot, and the dotted keys inside it address the nested slots of
-the bibliographic item class.
+`document` is the block layer. It is line oriented: every construct has its
+own rule with typed captures. A heading is captured flat with a `level`
+capture, and the block layer's consumer nests the headings into a tree. The
+flat capture is deliberate: depth-unrolled heading rules re-parse the tail of
+the document once for every level, which is quadratic in the number of
+sections; the flat capture keeps the block layer linear in the size of the
+input.
 
-The configuration block sets the options the schema declares — here the model
-version of RS 3007 — and nothing else: an imported schema has a vocabulary, a
-metadata schema and options, and it declares no function, because an LML
-operation carries no executable semantics. A call naming a function of a module
-imported from LML is preserved with its name and arguments and reported as
-unresolvable.
+`inline` is the inline layer. It is run over the text the block layer
+captured, not over the document as a whole. Its root rule is
+`inline_document`.
 
-A document written against the imported module types its constructs exactly as
-a document written against the declared one does: `type: iso-standard.iso-annex-section`
-resolves against the schema's classes because the schema's classes are the
-module's types, and the validation, the materialization and the introspection
-queries of Selagraph 1 read the same resolved vocabulary in both cases.
+The two entries are compiled into the one artifact. Each has its own root
+rule and its own compiled rule set; a rule of the inline layer is not
+reachable from the block layer and need not be.
 
-== A document that uses the module
+== The rule layer
+
+=== Terminals
+
+The terminals are the alphabet the block rules are written over: end of
+line, blank line, horizontal whitespace, the name segment, the dotted name,
+the quoted string, and the escape. A terminal recognises form only. No
+terminal matches a word of any vocabulary.
 
 [source,text]
 ----
-#!/usr/bin/env selagraph
-
-`preamble
-mode: interpretive
-
-use iso-standard
-use stem
-
-iso-standard {
-  section.refsig: Clause
-  table.caption: Table
-}
-
-iso-standard.meta {
-  title {
-    lang.en {
-      intro: Cereals and pulses
-      main: Specifications and test methods
-      part: Rice
-    }
-    lang.fr {
-      intro: Céréales et légumineuses
-      main: Spécification et méthodes d'essai
-      part: Riz
-    }
-  }
-
-  identifier {
-    docnumber: 17301
-    partnumber: 1
-    edition: 2
-  }
-
-  copyright-year: 2016
-  docstage: 30
-  draft: true
-}
-
-meta {
-  language: en
-  script: latn
-  revdate: 2016-05-01
-}
-
-~~ Foreword
-  type: iso-standard.section.foreword
-
-<iso-standard.foreword.boilerplate(lang: en)>
-
-~~ Introduction
-  type: iso-standard.section.introduction
-
-Rice is a permanent host to a considerable microflora.
-
-~~ Scope
-  type: iso-standard.section.scope
-
-This document specifies minimum requirements and test methods for rice
-(_Oryza sativa L._).
-
-~~ Terms and Definitions
-  type: iso-standard.section.terms_and_defs
-
-iso-standard.terms_and_defs.boilerplate(only: below, lang: en)
-
-~~~ paddy
-def: rice retaining its husk after threshing
-alt: paddy rice, rough rice
-source: <<iso7301,section 3.1>>
-
-~~~ husked rice yield
-symbol: Y
-unit: '%'
-def: amount of husked rice obtained from paddy
-source: <<iso6646,section 3.1>>
-
-~~ Specifications
-  type: iso-standard.section.clause
-
-[type: iso-standard.requirement]
-~~~~
-obligation: normative
-subject: milled rice
-
-[type: iso-standard.requirement.specification]
-~~~~~
-The mass fraction of moisture, determined in accordance with <<iso712>>, shall
-not be greater than 15 %.
-~~~~~
-
-[type: iso-standard.requirement.verification]
-~~~~~
-Determine the mass fraction of moisture in accordance with <<iso712>>.
-~~~~~
-
-[type: iso-standard.note]
-~~~~~
-The mass fraction of moisture is expressed on the product as received.
-~~~~~
-~~~~
-
-[type: iso-standard.requirement, lang: fr, tag: moisture]
-~~~~
-obligation: normative
-subject: riz usiné
-
-[type: iso-standard.requirement.specification]
-~~~~~
-La fraction massique d'humidité, déterminée conformément à <<iso712>>, ne doit
-pas dépasser 15 %.
-~~~~~
-~~~~
-
-[[AnnexA]]
-[appendix,obligation=normative]
-~~ Determination of defects
-  type: iso-standard.section.annex
-
-[type: iso-standard.figure]
-~~~~
-.Split-it-right sample divider
-image::rice_images/rice_image1.png[]
-~~~~
-
-rule normative-refs {
-  for e in bibliography.entries where group == "normative" { entry(e.anchor, e.text) }
-}
-
-assert count(sections[type ~= "*.section.clause"]) > 0
+name_segment  = [A-Za-z0-9_-]+
+dotted_name   = name_segment ("." name_segment)*
+escape        = "\\" .
 ----
 
-Five things in that document are the Metanorma semantics, and each is a
-construct of Selagraph 1.
+=== Block rules
 
-The bibliographic data are the `iso-standard.meta` block, with a localized title
-per language as the `lang.<code>` groups of the metadata clause.
+The block rules recognise, in order of precedence at the start of a line:
 
-The clause types are the `type:` lines of the typed sections, and the terms are
-in the field form with the term schema the module declares — `symbol:` and
-`unit:` are field lines of the term, and a field the module does not declare is
-retained rather than discarded.
+* the shebang line and the comment line, both discarded;
+* the preamble marker — a line holding only the word `preamble` after a
+  backtick; the bullet is a literal of the grammar, not a vocabulary word;
+* the document title — `=` and a space;
+* the heading — a run of two to six tildes followed by a space; the count of
+  tildes is captured as `level`;
+* a list marker — `* `, `- `, or `1. `;
+* a code fence — three backticks;
+* a table row — a line beginning with `|`, recognised only inside a brace
+  block whose declaration head declares a table type;
+* the brace block delimiters — a line holding only `{` or only `}`;
+* the declaration line — a dotted name, a colon, and a phrase;
+* a paragraph line.
 
-The requirement is a typed block: its declaration list names the type, its field
-lines fill the `obligation` and `subject` slots, and its components are the
-nested typed blocks, one `specification` and one or more `verification`, each
-delimited by a tilde run longer than the run of the requirement that encloses
-it. A note inside the requirement is a typed block of the `note` type in the
-same body.
+=== State captures
 
-The French requirement is a localization variant: it carries `lang: fr`, the tag
-that names the construct it restates, and the same type value as the English
-requirement, so a processor aligns the two without guessing from adjacency.
+A construct that opens a state records it in a capture so that the rule after
+it can read it. Three states are captured explicitly:
 
-The bibliography, the table and the figure are the prose-layer constructs of
-CD 3 — the anchored bibliography entry, a table with its column specifications,
-an image with a caption — typed by a declaration list only where the flavour
-distinguishes them.
+* `level` — the depth of a heading, taken from the count of tildes. The
+  consumer nests the flat sequence of sections by `level`; the grammar does
+  not nest them recursively.
+* the tilde fence — the state of being inside a `~`-delimited span, so that
+  the terminator of an inline span is recognised before a new span opens.
+* table state — the state of being inside a table row run, in which a line
+  beginning with `|` is a row and not a paragraph.
 
-The rule and the assertion are the interpretive constructs of Selagraph 1: the
-rule derives the normative reference list from the bibliography entries of the
-document, and the assertion states a property the processor checks.
+A capture that is not consumed by the construct it describes is a grammar
+defect; the state captures are part of the contract of the rule layer.
 
-== Materializing the document
+=== Inline rules
 
-A document that imports a schema may be returned as a filled instance of it: the
-document is the data and the schema is the shape. The document above, written
-against the imported module, is an instance of the schema's document type — its
-`bibdata` group fills the document type's `bibdata` slot, its typed sections fill
-the section classes, its requirements fill the requirement class and their
-components fill the component slots — and the instance is serialized by the
-schema's own mappings: to XML with the element, attribute, content, namespace and
-prefix bindings the schema declares, and to a key-value form with the key names
-the schema's key-value mapping declares. No wire form is invented for a class
-whose schema declares a mapping.
+The inline layer is ordered: a delimited construct is recognised before the
+shorthand that shares its delimiter, and the macro-like constructs — the
+interpolation `{ expr }`, the inline construct `{ declarations | content }`,
+the reference `#id`, the cross-reference `xref(...)` — are recognised before
+emphasis. An emphasis rule that ran first would consume the braces and the
+hash of a construct that opens the same way.
 
-A slot the document does not fill takes the schema's default at materialization,
-and the default is not written back into the document. A violation — a missing
-`specification` component, an obligation value the schema does not admit, an
-over-full collection slot — is reported naming the construct, the slot and the
-constraint, and the construct is preserved with its content.
+The inline layer recognises the shared shorthand of Selagraph 2 (`**strong**`,
+`_emphasis_`, `` `code` ``, `^sup^`, `~sub~`, `~~strike~~`, `==highlight==`),
+the inline construct, the interpolation, the escape and the plain text run.
+It does not recognise shorthands declared by a model; a declared shorthand is
+read by the vocabulary-driven reader from the shorthand declaration of the
+loaded module, not by a rule of the grammar.
 
-== Validation
+== The sealed artifact
 
-The document is validated against the module it declares or imports, and the
-validation is driven by the module's own declarations: a required slot is
-occupied, a collection slot holds no more and no fewer components than its
-cardinality admits, a value fills a slot whose type admits it, a value of a slot
-with admitted values is one of them, a pattern matches, a reference resolves and
-its chain is acyclic, and every type value of the document resolves to a type of
-a loaded module.
+The compiled artifact is a JSON document with a fixed set of fields: the
+grammar name and version, the two entries with their root rules, the compiled
+rule table, and two hashes.
 
-Nothing of the Metanorma semantics is written into that check. The requirement
-that a requirement has exactly one specification is a `slot` declaration of the
-module, and changing it is an edit to the module and not to the processor.
+=== Fields
 
-[[changes]]
-== Specification changes the authoring needs
+`name`, `version`:: the grammar identity from the grammar declaration.
 
-Every construct below is specified in Selagraph 1, edition 4, and is normative
-there. None is realized by a released implementation. Each is named so that the
-engine and the Ruby lane can be updated against it, and so that a reader of a
-document written as this document writes one is not surprised by what the
-processor does with it.
+`entries`:: an object mapping each entry name (`document`, `inline`) to its
+root rule and the index of its compiled rule set.
 
-[cols="1,3,2",options="header"]
-|===
-| Change | What it adds | Status
+`rules`:: the compiled rule table.
 
-| typed block
-| a `type:` declaration in a block's attribute line, carried on any block and
-  resolved by vocabulary; field lines fill the type's slots; a typed block inside
-  a typed block is a component of it. This is what makes a requirement, a
-  recommendation, a permission, a typed note, a typed figure and a typed
-  bibliography entry authorable. Without it a type value can be carried by a
-  section and by nothing else. (Selagraph 1, `Typed blocks`)
+`source_hash`:: the hash of the `.parg` source text from which the artifact
+was compiled.
 
-| declaration list as the decider
-| a tilde run that carries a declaration list opens a typed block and is not a
-  bare heading, so a typed block may begin with its field lines. Without it every
-  such block is read as a heading with an attribute block. (Selagraph 1,
-  `Typed blocks`)
+`semantics_hash`:: the hash of the grammar's semantics: the rule names and
+the capture names the source declares, taken independently of whitespace and
+comments.
 
-| localization variant
-| the `lang:`, `script:` and `tag:` declarations, on a block's declaration list
-  and on a section's attribute line, with the alignment rule of adjacency or tag.
-  This is what makes a bilingual standard, and a flavour whose boilerplate is
-  localized per language, authorable. (Selagraph 1, `Localization variants`)
+=== Staleness
 
-| slot declaration
-| `slot <name>: <type>[<min>..<max>]`, with `values:` and `default:`, inside a
-  `type` declaration of a module declared in Selagraph. Without it a declared
-  module cannot state a component's cardinality, and a requirement cannot be
-  declared to have exactly one specification. (Selagraph 1, `Slots and
-  cardinality`)
+The artifact records the hashes of the source and of the semantics it was
+compiled from. A check recomputes both hashes from the committed `.parg`
+source and compares them with the artifact. A mismatch means the artifact is
+stale: it was compiled from a different source than the one committed. A
+stale artifact SHALL fail the check, and the check SHALL run in the test suite
+and in continuous integration.
 
-| model schema import
-| `use <module> from "<path>.lml"`, whose classes become the module's types and
-  whose attributes become their slots. This is how a flavour whose model already
-  exists gets its vocabulary without restating it. (Selagraph 1, `Model schema
-  import and filling`)
+[source,text]
+----
+bundle exec rake grammar:check
+----
 
-| validation against the resolved vocabulary
-| required slots, cardinality, slot types, admitted values, patterns, reference
-  validity and known types, each violation reported with the construct's path,
-  the slot and the constraint. (Selagraph 1, `Validation against the schema`)
+The check compares the two hashes, not the whole artifact, so that a change
+that alters rule names or captures is distinguished from one that alters only
+the source text.
 
-| materialization
-| a document returned as a filled instance of its imported schema, serialized by
-  the schema's own mappings, namespaces and prefixes, with defaults applied and
-  derived slots bound. (Selagraph 1, `Materialization`)
+== How a grammar change is made
 
-| typed bibliography entry
-| the anchored bibliography entry of the prose layer carrying a declaration list,
-  so an entry fills an imported bibliographic item class instead of remaining a
-  list item of the prose layer. It follows from the typed block and is named here
-  because a Metanorma bibliography is a list of Relaton items and not a list of
-  strings.
+A grammar change is made in four steps, in order.
 
-| interpretive execution
-| the `mode:` directive, evaluation, contexts, introspection, rules and
-  derivation, and `assert` — the constructs the derived bibliography, the
-  requirement index and the self-check of the document above use.
-  (Selagraph 1, `Modes` to `Purity and determinism`)
-|===
+. Edit `ceradoc-selagraph.parg`. The change is a rule, a terminal or a state
+  capture; it is never an edit of the artifact.
+. Recompile the artifact from the source.
+. Re-seal: the compiler writes the source and semantics hashes.
+. Run the round-trip suite: parse the corpus, render it back, and parse the
+  rendered form. The suite fails if a document parses to a graph, renders,
+  and re-parses to a different graph.
 
-The first eight are changes of edition 4. The ninth is the model-authoring and
-interpretive work edition 3 specified: it is named here because a document
-written as this document writes one depends on it, and because the derived
-content of the Metanorma case — a normative reference list, an index of
-requirements — is what that work is for.
-
-Two of the nine are realized in the engine and not in any runtime's own lane: the
-model schema import and, with it, validation against the resolved vocabulary and
-materialization. LML is read once, by the engine, and every runtime CD 8
-specifies reaches that one implementation through its binding, so a schema
-imported from Ruby, from Python, from TypeScript and from Rust resolves to the
-same vocabulary and materializes to the same bytes.
+A grammar change that alters a construct Selagraph 2 specifies also changes
+Selagraph 2. The spec is the authority; the grammar follows it.
 
 == Limits
 
-The limits are those of Selagraph 1, and they are restated here because this
-document is a worked case and a reader will try it.
+The grammar captures form, not meaning. Inside the grammar:
 
-The released spoke reads a `use … from "<path>.lml"` line as a paragraph, so the
-schema is not read and no vocabulary is drawn from it.
+* no type value is matched by a word — a type value is a dotted name, and any
+  dotted name is accepted;
+* no slot name is matched;
+* no declaration is checked against a model;
+* no reference is resolved;
+* no constraint from a model is evaluated.
 
-The released spoke reads a tilde run followed by a field line as a bare heading,
-so a typed block that begins with its field lines is a heading with an attribute
-block. A declaration list survives the round-trip of the format model, but the
-canonical transform carries a block attribute only where a consumer of the
-canonical model reads one, so a `[type: …]` or a `[lang: …]` declaration on a
-block is dropped on the way through the hub rather than resolved.
+These are the work of the model layer (Selagraph 4) and of validation
+(Selagraph 17). A grammar that attempted them would make every vocabulary
+change a grammar change, contradicting the axiom that the vocabulary is data.
 
-The released spoke reads a `module` declaration as a configuration block of the
-module's name and does not resolve the types it declares, and it does not
-evaluate: no rule fires and no assertion is checked.
+== Conformance
 
-A document written as this document writes one therefore round-trips, with its
-declarations carried and its content intact, while nothing in it is typed by the
-module, validated against it or materialized. That is the distance this document
-and Selagraph 1 name, and it is tracked in ceradoc-rs#33 for the schema import,
-in ceradoc-ruby#630 for the interpretive constructs and in ceradoc-ruby#635 for
-the typed block, the localization variant and the slot declaration.
+A conforming grammar SHALL be a PARG source that compiles to a sealed
+artifact.
+
+A conforming grammar SHALL declare both entry points, `document` and `inline`,
+and SHALL expose them in its artifact.
+
+A conforming grammar SHALL capture heading depth flat with a `level` capture,
+and SHALL record the tilde-fence and table states.
+
+A conforming grammar SHALL order inline rules so that the inline construct
+and the interpolation are recognised before the shared shorthand.
+
+A conforming grammar SHALL fail its check when the artifact is stale against
+the source.
+
+A conforming grammar SHALL recognise form only and SHALL NOT encode vocabulary
+terms.
+
+[bibliography]
+== Bibliography
+
+* [[[parsanol-the-parser-runtime-of-the-selag,Parsanol]]] Parsanol, the parser runtime of the Selagraph reference implementation
+* [[[ceradoc-the-selagraph-reference-implemen,Ceradoc]]] Ceradoc, the Selagraph reference implementation: grammar source and tests

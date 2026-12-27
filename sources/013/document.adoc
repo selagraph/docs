@@ -1,0 +1,389 @@
+= Selagraph 13: Namespaces, IRIs, and the semantic graph
+:docnumber: 13
+:edition: 1
+:revdate: 2026-12-26
+:copyright-year: 2026
+:language: en
+:title-main-en: Namespaces, IRIs, and the semantic graph
+:doctype: standard
+:status: working-draft
+:mn-document-class: ribose
+:mn-output-extensions: xml,html,pdf,rxl
+:local-cache-only:
+
+.Foreword
+This document is part of the Selagraph specifications series. It specifies
+the semantic face of the model-text-graph: namespaces, prefix bindings, IRI
+assignment, and the projection of the graph to JSON-LD and RDF.
+
+== Introduction
+
+Every model is a vocabulary. A namespace names that vocabulary with a prefix
+and a base IRI. The classes, slots and values of a model are terms of its
+namespace, and a node of the graph is an instance of a class of that
+namespace.
+
+A Selagraph document can therefore be read as a semantic graph: a set of
+resources, each typed by an IRI, each carrying properties keyed by IRIs, each
+linked by references. This document specifies how the model-text-graph
+becomes that semantic graph: the namespace and prefix declarations, the IRI
+assigned to each class and slot, the alignment of a namespace to an external
+vocabulary, and the projection of the graph to JSON-LD and RDF.
+
+The semantic graph is a projection. The model-text-graph is the authority;
+JSON-LD and RDF are views of it (Selagraph 1, Selagraph 11).
+
+=== Purpose and scope
+
+This document specifies:
+
+* namespaces and their declarations;
+* prefix bindings and their conflicts;
+* IRI assignment: the default IRI, explicit IRIs, `same-as` and class and
+  value alignment;
+* the projection of the graph to JSON-LD and RDF, and the generated context;
+* the import of an external vocabulary — a JSON-LD context or an ontology;
+* canonicalization of the semantic graph for hashing and signing;
+* alignment: why glossarist is the namespace of terminology and SKOS is a
+  projection of it.
+
+This document does not specify the diagnostic of a conflict (Selagraph 17),
+signing (Selagraph 16) or the terminology model itself (Selagraph 19).
+
+=== Conformance
+
+A conforming processor SHALL assign every class and slot of an imported model
+an IRI by the rules of this document.
+
+A conforming processor SHALL read a prefix binding and SHALL report a conflict
+between two bindings of the same alias as a diagnostic.
+
+A conforming JSON-LD projection SHALL generate a context from the namespace
+and prefix declarations, and SHALL type every node by the IRI of its class.
+
+[bibliography]
+== Normative references
+
+* [[[selagraph-4-the-model-layer,Selagraph 4]]] Selagraph 4, The model layer
+* [[[selagraph-11-projections-and-output,Selagraph 11]]] Selagraph 11, Projections and output
+* [[[selagraph-16-security-provenance-and-tru,Selagraph 16]]] Selagraph 16, Security, provenance, and trust
+* [[[json-ld-1-1-w3c-recommendation,JSON-LD 1.1]]] JSON-LD 1.1, W3C Recommendation
+* [[[rdf-1-1-concepts-and-abstract-syntax-w3c,RDF 1.1 Concepts and Abstract Syntax]]] RDF 1.1 Concepts and Abstract Syntax, W3C Recommendation
+* [[[rdf-dataset-canonicalization-rdfc-1-0-w3,RDF Dataset Canonicalization (RDFC-1.0)]]] RDF Dataset Canonicalization (RDFC-1.0), W3C Recommendation
+* [[[owl-2-web-ontology-language,OWL 2 Web Ontology Language]]] OWL 2 Web Ontology Language
+* [[[skos-simple-knowledge-organization-syste,SKOS Simple Knowledge Organization System]]] SKOS Simple Knowledge Organization System
+
+== Terms and definitions
+
+=== namespace
+a named vocabulary: a prefix, a base IRI and the terms of a model
+
+=== prefix
+the short name by which a namespace is written
+
+=== base IRI
+the IRI from which the IRIs of the terms of a namespace are formed
+
+=== IRI
+Internationalized Resource Identifier; the name of a resource in the
+semantic graph
+
+=== CURIE
+a compact IRI: a prefix, a colon and a local name
+
+=== same-as
+a declaration that a term of a namespace is the same as an external term
+
+=== alignment
+a declaration of correspondence between a namespace and an external
+vocabulary
+
+=== context
+the JSON-LD `@context` generated from the prefix bindings of the document
+
+=== canonicalization
+the deterministic serialization of the semantic graph, used for hashing and
+signing
+
+== Namespaces
+
+A namespace is a named vocabulary: a prefix, a base IRI and the terms the
+model declares. Every module is a namespace. A model declares its namespace:
+
+[source,lml]
+----
+namespace iso-standard prefix iso iri "https://selagraph.org/ns/iso-standard#"
+----
+
+`namespace <name>`:: the name of the namespace, which is the name of the model.
+`prefix <prefix>`:: the prefix by which the namespace is written in CURIEs.
+`iri "<base>"`:: the base IRI from which the IRIs of the terms are formed.
+
+A namespace is the identity of a vocabulary across documents. Two documents
+that import the same model term refer to the same IRI; a document may declare
+a local alias for a namespace without changing the IRIs the namespace assigns.
+
+An external vocabulary is a namespace too: a model whose classes and slots
+correspond to external terms, and which is importable by a document. A
+namespace is imported like a model (Selagraph 4).
+
+== Prefixes
+
+A document binds prefixes in its preamble:
+
+[source,text]
+----
+prefixes {
+  iso: "https://selagraph.org/ns/iso-standard#"
+  skos: "http://www.w3.org/2004/02/skos/core#"
+  dcterms: "http://purl.org/dc/terms/"
+}
+----
+
+A prefix binding maps a prefix alias to either a base IRI string or a
+namespace name:
+
+[source,text]
+----
+prefixes {
+  std: iso-standard
+  math: math
+}
+----
+
+`prefixes { alias: "<iri>" }` binds an alias to a base IRI.
+`prefixes { alias: namespace }` binds an alias to a namespace declared by a
+model, and takes the base IRI from the namespace declaration of the model.
+
+A prefix binding is visible to a CURIE written in any declaration of the
+document: `skos:prefLabel`, `dcterms:title`. A prefix whose alias is bound
+twice in a document is a diagnostic naming both bindings; the first binding
+is used and the second is preserved as written.
+
+Two namespaces that declare the same prefix are resolved by the document's
+own binding; a document that binds neither and imports both reports the
+conflict as a diagnostic.
+
+== IRI assignment
+
+=== The default IRI
+
+Every class, slot and declared value of a namespace has an IRI. The default
+IRI of a term is the base IRI of its namespace followed by the term name:
+
+[source,text]
+----
+https://selagraph.org/ns/iso-standard#Clause
+https://selagraph.org/ns/iso-standard#obligation
+----
+
+The local name is the name as declared by the model. A model that spells a
+term in a case or a form particular to its vocabulary states a `iri` for the
+term instead of relying on the default.
+
+=== Explicit IRIs and same-as
+
+A class or slot may state its IRI explicitly:
+
+[source,lml]
+----
+class Clause {
+  iri: "https://selagraph.org/ns/iso-standard#Clause"
+  obligation: enum(normative, informative) {
+    iri: "https://selagraph.org/ns/iso-standard#obligation"
+  }
+}
+----
+
+A class or slot may declare itself the same as an external term:
+
+[source,lml]
+----
+class Concept {
+  same-as: "skos:Concept"
+}
+
+class Designation {
+  same-as: "skos:prefLabel"
+}
+----
+
+`same-as <CURIE>` states that the local term and the external term are the
+same resource. The CURIE's prefix is resolved by the prefix bindings of the
+document (or of the model), and an unresolved prefix is a diagnostic.
+
+=== Class and value alignment
+
+A subclass declaration aligns to RDF: `class X < Y` yields the statement that
+X is an `rdfs:subClassOf` Y. A `values` enumeration yields a set of named
+individuals; an `enum` yields a closed set of values. The alignment names the
+vocabulary the value terms belong to:
+
+[source,lml]
+----
+class Obligation {
+  same-as: "iso-standard:Obligation"
+}
+class Normative < Obligation {
+  instance: normative
+}
+----
+
+The alignment of values to SKOS concepts — `skos:Concept`, `skos:prefLabel`,
+`skos:broader` — is a projection of the glossarist concept model and not its
+definition: glossarist is the namespace of terminology and the superset of
+SKOS, and SKOS is one projection of it (Selagraph 19).
+
+== Projection to JSON-LD and RDF
+
+The semantic graph is the projection of the model-text-graph to JSON-LD and
+RDF. The rules of the projection are:
+
+`@id`:: the identifier of the node, an IRI: the node's `id` where it has one,
+or a generated IRI from the document base and the path of the node.
+
+`@type`:: the IRI of the class of the node, derived from its type value: the
+namespace of the model named by the first segment of the type value, the
+class named by the rest.
+
+`properties`:: the slots of the node, each keyed by the IRI of the slot or by
+its CURIE.
+
+`@language`:: the language of a localized value (Selagraph 15), written as
+`@language` on a language-tagged string.
+
+typed literals:: a number, a boolean, a date and a quantity are written as the
+literal of their value type; a quantity carries its unit (Selagraph 5).
+
+references:: a reference `#id` is written as an object `{"@id": "<iri>"}`.
+
+`@list`:: an ordered list is written as a JSON-LD `@list`, preserving order.
+
+`@graph`:: the whole document is written as an `@graph` of its nodes.
+
+[source,text]
+----
+{
+  "@context": { … },
+  "@graph": [
+    {
+      "@id": "https://selagraph.org/doc/rice#clause7",
+      "@type": "https://selagraph.org/ns/iso-standard#Clause",
+      "https://selagraph.org/ns/iso-standard#obligation": "normative",
+      "https://selagraph.org/ns/iso-standard#title": "Test report"
+    }
+  ]
+}
+----
+
+=== The generated context
+
+A JSON-LD projection generates its `@context` from the prefix bindings and the
+namespaces of the loaded models. Each namespace contributes its prefix and
+base IRI; each class and slot contributes its term. The context is data: it
+is derived from the vocabulary and not written by the document.
+
+[source,text]
+----
+{
+  "@context": {
+    "iso": "https://selagraph.org/ns/iso-standard#",
+    "skos": "http://www.w3.org/2004/02/skos/core#",
+    "Clause": "iso:Clause",
+    "obligation": "iso:obligation"
+  }
+}
+----
+
+The same vocabulary produces the same context in every document. A document
+may add a local term to the context; a term that conflicts with a term
+generated from the vocabulary is a diagnostic.
+
+== Importing external namespaces
+
+An external vocabulary is imported in two ways.
+
+A JSON-LD context:: a document or model imports a JSON-LD context file. The
+context's terms become prefix bindings and its definitions become term
+declarations of an imported namespace.
+
+An ontology:: an ontology in RDF or OWL is imported as a model: its classes
+become classes, its properties become slots, its terms become individuals. A
+property declared `@type: @id` becomes a reference slot; a property declared
+`@container: @language` becomes a localized string slot (Selagraph 15).
+
+[source,text]
+----
+use skos from "https://www.w3.org/2004/02/skos/core.jsonld"
+----
+
+An imported term is available in type values and CURIEs like a term of a
+native model. Its `same-as` alignment is recorded; its terms are not renamed.
+
+== Canonicalization
+
+Two semantic graphs that say the same thing have one canonical form. The
+canonical form is produced by RDF Dataset Canonicalization (RDFC-1.0), which
+assigns deterministic identifiers and orders the statements of the graph.
+
+Canonicalization is the basis of hashing and signing (Selagraph 16): a digest
+over the canonical form is a digest of the meaning of the graph, independent
+of the order of its statements and of the serialization syntax.
+
+[source,text]
+----
+canonicalize(graph) -> canonical graph
+digest(graph) -> hash of the canonical form
+----
+
+A semantic graph projected from a document and the same graph read back from
+its JSON-LD serialization canonicalize to the same form.
+
+== Alignment
+
+Alignment relates a namespace to an external vocabulary. An aligned term is
+the same resource as the external term; the alignment is a set of `same-as`
+declarations, each from a local term to a CURIE or IRI.
+
+The terminology model of Selagraph is the glossarist concept model. Glossarist
+is the canonical namespace of terminology: its concepts, designations,
+definitions and relations are the terms of the terminology semantic graph.
+SKOS is an alignment of glossarist, and an RDF projection can express a
+glossarist concept in SKOS — `skos:Concept`, `skos:prefLabel`,
+`skos:broader`, `skos:altLabel`. SKOS is not the definition of the model; it
+is one projection of it (Selagraph 19).
+
+An alignment is a projection: it changes the semantic graph by adding
+statements, and it does not change the model-text-graph.
+
+== Conformance
+
+A conforming processor SHALL read a namespace declaration and its prefix and
+base IRI, and SHALL assign every class and slot of an imported model an IRI by
+the default rule or an explicit declaration.
+
+A conforming processor SHALL read the prefix bindings of the preamble, SHALL
+resolve a CURIE through them, and SHALL report a prefix bound twice or a
+conflict between two imported namespaces as a diagnostic.
+
+A conforming processor SHALL read `same-as` and record the alignment.
+
+A conforming JSON-LD projection SHALL produce `@id`, `@type`, properties,
+`@language`, typed literals, `@list` and `@graph` as this document specifies,
+and SHALL generate the `@context` from the vocabulary.
+
+A conforming processor SHALL import an external namespace from a JSON-LD
+context or an ontology as a model.
+
+A conforming processor SHALL canonicalize a semantic graph with RDFC-1.0
+before hashing or signing it.
+
+[bibliography]
+== Bibliography
+
+* [[[json-ld-1-1-w3c-recommendation-2020,JSON-LD 1.1]]] JSON-LD 1.1, W3C Recommendation, 2020
+* [[[rdf-1-1-concepts-and-abstract-syntax-w3c-2,RDF 1.1 Concepts and Abstract Syntax]]] RDF 1.1 Concepts and Abstract Syntax, W3C Recommendation, 2014
+* [[[rdf-dataset-canonicalization-rdfc-1-0-w3-2,RDF Dataset Canonicalization (RDFC-1.0)]]] RDF Dataset Canonicalization (RDFC-1.0), W3C Recommendation, 2024
+* [[[owl-2-web-ontology-language-w3c-recommen,OWL 2 Web Ontology Language]]] OWL 2 Web Ontology Language, W3C Recommendation, 2012
+* [[[skos-simple-knowledge-organization-syste-2,SKOS Simple Knowledge Organization System]]] SKOS Simple Knowledge Organization System, W3C Recommendation, 2009
+* [[[glossarist-concept-model-the-terminology,glossarist concept-model]]] glossarist concept-model, the terminology model of Selagraph

@@ -1,0 +1,340 @@
+= Selagraph 17: Validation, diagnostics, and limits
+:docnumber: 17
+:edition: 1
+:revdate: 2026-12-26
+:copyright-year: 2026
+:language: en
+:title-main-en: Validation, diagnostics, and limits
+:doctype: standard
+:status: working-draft
+:mn-document-class: ribose
+:mn-output-extensions: xml,html,pdf,rxl
+:local-cache-only:
+
+.Foreword
+This document is part of the Selagraph specifications series. It specifies
+how a document is checked: the validation constraints of the model layer, the
+diagnostics a violation produces, the normalizations a processor may apply,
+the limits it states, and the round trip by which a document is compared with
+itself.
+
+== Introduction
+
+A Selagraph processor validates a document against the vocabulary the document
+imports. Validation checks every constraint a model declares: a required slot,
+a cardinality, a type, a permitted value, a pattern, a reference. Each failure
+is a diagnostic — a code, the path of the node, the slot, the value and the
+constraint — with no silent loss: a value that fails validation is preserved
+as authored, not dropped.
+
+Validation is separate from parsing (Selagraph 3) and from evaluation
+(Selagraph 7). The parser reads the form; the evaluator computes the graph;
+the validator checks the graph against the vocabulary and reports.
+
+This document also specifies the normalizations a processor may apply to a
+graph, the limits every implementation shall state, and the round trip by
+which a graph is compared with the graph its own serialization produces.
+
+=== Purpose and scope
+
+This document specifies:
+
+* validation: the constraints checked and the point at which they are
+  checked;
+* diagnostics: their fields, their stable codes, their messages and their
+  suggestions;
+* normalizations of a graph;
+* implementation limits and evaluation budgets;
+* round-trip and round-trip loss reports.
+
+This document does not specify the model language (Selagraph 4), the
+evaluation budgets' enforcement (Selagraph 7), or the full catalogue of
+diagnostic codes (reference R3).
+
+=== Conformance
+
+A conforming validator SHALL check every constraint of the model layer that
+applies to a node, and SHALL report each violation as a diagnostic with the
+fields of this document.
+
+A conforming validator SHALL use a stable code and a path for every diagnostic,
+and SHALL preserve every value that fails validation.
+
+A conforming validator SHALL state the limits of its implementation, and SHALL
+report exceeding an evaluation budget as a diagnostic.
+
+[bibliography]
+== Normative references
+
+* [[[selagraph-4-the-model-layer,Selagraph 4]]] Selagraph 4, The model layer
+* [[[selagraph-5-values-and-types,Selagraph 5]]] Selagraph 5, Values and types
+* [[[selagraph-6-expressions-paths-and-filter,Selagraph 6]]] Selagraph 6, Expressions, paths, and filters
+* [[[selagraph-7-evaluation-and-control,Selagraph 7]]] Selagraph 7, Evaluation and control
+* [[[selagraph-9-surfaces-data-and-inclusion,Selagraph 9]]] Selagraph 9, Surfaces, data, and inclusion
+
+== Terms and definitions
+
+=== validation
+the checking of a node, its slots and its references against the model that
+types it
+
+=== diagnostic
+a report of a violation: a code, a path, a slot, a value, a constraint, a
+message and a suggestion
+
+=== code
+a stable identifier of the kind of a diagnostic
+
+=== path
+the position of the node in the graph, as `this.path` reports it
+
+=== normalization
+a transformation of a graph that preserves its meaning and adopts a canonical
+form
+
+=== limit
+a bound the implementation places on an operation, stated as a limit
+
+=== round-trip loss
+the difference between a graph before and after a serialization and a parse
+
+== Validation
+
+=== What is checked
+
+Validation checks a node against the model that types it.
+
+`required slot`:: a slot the model declares required and the node does not
+fill.
+
+`cardinality`:: a slot filled by more values than the model admits, or fewer
+than it requires.
+
+`type`:: a value of a type the slot does not admit (Selagraph 5).
+
+`permitted values`:: a value outside the closed set a slot declares `values`
+or an `enum` to admit.
+
+`pattern`:: a string that does not match the `pattern` the slot declares.
+
+`known type`:: a type value that resolves to no class of a loaded model.
+
+`reference validity`:: a reference that resolves to no node; a reference whose
+target is not of the type the reference requires; and a reference chain that is
+cyclic where the model forbids a cycle.
+
+`content model`:: a child whose class the content model of the parent does not
+allow or whose class a required child is not (Selagraph 4).
+
+`assertion`:: a document assertion that does not hold (Selagraph 7).
+
+=== When it is checked
+
+Validation happens after evaluation and before any projection. A node
+produced by a rule or a template (Selagraph 7, Selagraph 8) is validated as an
+authored node: the place of its production does not exempt it from the
+constraints of its type.
+
+A markup document (Selagraph 7) that declares no assertions is validated
+without evaluation; an interpretive document is validated after evaluation.
+
+=== Unresolved values
+
+A value whose type, unit, reference or name does not resolve is preserved with
+its authored text and reported (Selagraph 5). Validation does not replace it
+with nil, an empty string or an empty list, and does not fail the parse of the
+document.
+
+== Diagnostics
+
+=== Fields
+
+A diagnostic has the following fields:
+
+`code`:: the stable code of the kind of the diagnostic, for example
+`SG-Type-001`.
+`path`:: the path of the node, as `this.path` reports it.
+`slot`:: the slot or declaration the diagnostic concerns.
+`value`:: the value that violates the constraint, as authored.
+`constraint`:: the constraint the value violates: the model, class and
+slot name, or the assertion as written.
+`message`:: the message a person reads.
+`suggestion`:: the suggestion that may resolve the diagnostic.
+
+[source,text]
+----
+{
+  code:       "SG-Type-001",
+  path:       "document.clause[7].requirement[2].obligation",
+  slot:       "obligation",
+  value:      "shall",
+  constraint: "iso-standard.requirement.obligation: enum(normative, informative)",
+  message:    "The value \"shall\" is not an obligation of iso-standard.requirement.",
+  suggestion: "Use \"normative\" or \"informative\"."
+}
+----
+
+=== Stable codes
+
+A code is stable: it names a kind of diagnostic across releases and across
+documents. A code is not reused for another kind. The full catalogue of codes
+is the reference R3 of the series. The codes are grouped by their prefix:
+
+`SG-Lex-*`:: a lexical or syntactic error.
+`SG-Type-*`:: a type or constraint error.
+`SG-Ref-*`:: an unresolved reference.
+`SG-Unresolved-*`:: an unresolved name, unit, module or scheme.
+`SG-Eval-*`:: an evaluation error, including a budget exceeded.
+`SG-Surface-*`:: a surface or data error.
+`SG-IO-*`:: a missing file or resource.
+
+=== Messages that teach
+
+A message states what failed and what would resolve it. The `suggestion`
+field carries the first candidate that would satisfy the constraint. A
+diagnostic is not a failure only of the machine: its reader is a person
+correcting a document.
+
+=== No silent loss
+
+No diagnostic removes content. A value, a node, a type value or a block that
+fails validation is preserved as authored, and the diagnostics that concern it
+are reported together. A processor does not stop at the first diagnostic: it
+reports every diagnostic of the document in one validation pass.
+
+=== Unresolved expression
+
+An expression that resolves to no value — a step that names no slot, a call to
+no function, a condition that is not a boolean — is a diagnostic naming the
+expression and the step (Selagraph 6). It is not evaluated to nil.
+
+== Normalizations
+
+A normalization transforms a graph into a canonical form without changing its
+meaning. A processor MAY apply the normalizations of this document; where it
+does, the normalized graph is semantically equivalent to the authored graph.
+
+The normalizations are:
+
+paragraph reflow:: adjacent lines of a paragraph are joined into one text run;
+a hard line break is preserved where it is authored as one.
+
+metadata nesting:: a dotted key is nested into the group it addresses; the
+nested and the dotted forms produce the same group (Selagraph 2).
+
+constructor form to field form:: a term written as a constructor is written as
+a group whose fields are the same term's slots; the two are the same node.
+
+derived content to authored content:: content produced by a rule or a template
+is recorded as authored content at the place of its splice; after
+normalization, the graph contains the derived node and not the rule that
+produced it (Selagraph 7).
+
+The normalizations are recorded in a report: which normalization was applied at
+which path. A normalization is never lossy: a run that cannot be normalized
+without losing content is left as authored and reported.
+
+== Limits
+
+=== Implementation limits
+
+Every implementation states its limits as limits: the maximum depth of a
+document, the maximum length of a declaration, the maximum number of anchors
+in a document, the maximum size of a data block. A limit is a property of the
+implementation, not of the language: it is reported, configurable, and not a
+constraint of the model.
+
+[source,text]
+----
+limits {
+  implementation {
+    depth: 64
+    declaration-length: 4096
+    anchors: 100000
+  }
+}
+----
+
+=== Evaluation budgets
+
+Evaluation budgets are declared by the document (Selagraph 7):
+
+[source,text]
+----
+limits {
+  steps: 100000
+  iterations: 10000
+  depth: 100
+  output: 100000
+}
+----
+
+A budget that is exceeded is a diagnostic naming the budget and the value
+reached (`SG-Eval-001`). An evaluation over budget does not return a partial
+result silently.
+
+=== Reporting
+
+A processor reports the limits it applies and whether a limit was reached. A
+document that reaches an implementation limit is reported; its content up to
+the limit is preserved and the point at which the limit was reached is named.
+
+== Round trip
+
+A round trip is the comparison of a graph with the graph produced by writing
+the first graph in a surface and parsing the result.
+
+=== Graph equality
+
+A round trip succeeds when the second graph is equal to the first. Graph
+equality compares nodes, their types, their slots and values, their content
+and their edges. Two graphs are equal when they have the same nodes with the
+same types and the same slots, in the same order for ordered values.
+
+A round trip is the test of a surface (Selagraph 9): the parse, render and
+parse again of a document succeeds when the two graphs are equal.
+
+=== Semantic equivalence
+
+Two graphs are semantically equivalent when they have the same semantic
+projection (Selagraph 13), or when they differ only by a normalization of this
+document. Semantic equivalence is not graph equality: a normalized graph is
+semantically equivalent to its authored graph and is not equal to it.
+
+=== Loss reports
+
+A round trip that is not equal produces a loss report: the paths of the nodes
+that differ, what the first graph has, and what the second has. A loss report
+names every difference; it does not stop at the first.
+
+== Conformance
+
+A conforming validator SHALL check the constraints of the model layer and
+SHALL report each violation as a diagnostic with the fields of this document.
+
+A conforming validator SHALL assign a stable code to each diagnostic and SHALL
+include the path, the slot, the value and the constraint.
+
+A conforming validator SHALL preserve every value that fails validation and
+SHALL report every diagnostic of the document in one pass.
+
+A conforming validator SHALL report an unresolved expression as a diagnostic
+naming the expression and the step.
+
+A conforming processor SHALL state its implementation limits as limits, SHALL
+report an exceeded evaluation budget as a diagnostic, and SHALL report the
+point at which a limit was reached.
+
+A conforming processor SHALL compare a round trip by graph equality, SHALL
+distinguish graph equality from semantic equivalence, and SHALL produce a loss
+report naming every difference.
+
+[bibliography]
+== Bibliography
+
+* [[[selagraph-4-the-model-layer-2,Selagraph 4]]] Selagraph 4, The model layer
+* [[[selagraph-5-values-and-types-2,Selagraph 5]]] Selagraph 5, Values and types
+* [[[selagraph-6-expressions-paths-and-filter-2,Selagraph 6]]] Selagraph 6, Expressions, paths, and filters
+* [[[selagraph-7-evaluation-and-control-2,Selagraph 7]]] Selagraph 7, Evaluation and control
+* [[[selagraph-9-surfaces-data-and-inclusion-2,Selagraph 9]]] Selagraph 9, Surfaces, data, and inclusion
+* [[[reference-r3-diagnostics-catalogue,Reference R3]]] Reference R3, Diagnostics catalogue

@@ -1,0 +1,333 @@
+= Selagraph R2: Rosetta — AsciiDoc, Markdown, RST and Selagraph
+:docnumber: R2
+:edition: 1
+:revdate: 2026-12-26
+:copyright-year: 2026
+:language: en
+:title-main-en: Rosetta — AsciiDoc, Markdown, RST and Selagraph
+:doctype: standard
+:status: working-draft
+:mn-document-class: ribose
+:mn-output-extensions: xml,html,pdf,rxl
+:local-cache-only:
+
+.Foreword
+This document is the Rosetta of the Selagraph syntax: one row per construct,
+with its form in AsciiDoc, Markdown and reStructuredText, its native Selagraph
+form, and the reason for the choice.
+
+== Introduction
+
+Selagraph adopts, in its native syntax, only the constructs that AsciiDoc and
+Markdown share. Every other construct is native Selagraph syntax, written in a
+model-first way and mapped from the syntax a reader already knows. A document
+written in AsciiDoc, Markdown or reStructuredText is read through its surface
+(Selagraph 9) into the same model a native Selagraph document reads into.
+
+The tables below are a learning aid. The normative statement of each Selagraph
+construct is Selagraph 2; the model behind a construct is in the document
+models of Selagraph 18 and Selagraph 19.
+
+== Blocks
+
+[cols="2,3,3,3,3,3",options="header"]
+|===
+| Construct | AsciiDoc | Markdown | RST | Selagraph | Why
+
+| Section
+| `== Title`
+| `## Title`
+| `Title` + underline
+| `~~ Title`
+| the number of tildes is the depth
+
+| Block
+| `[role]` + delimited block
+| —
+| `.. directive::` + indented block
+| `{` … `}`
+| a brace block; its declaration head states its type
+
+| Type of a block
+| `[NOTE]`, a block macro
+| —
+| `.. note::`
+| `type: note`
+| type by value from the vocabulary, never a keyword
+
+| Paragraph
+| a line
+| a line
+| a line
+| a line
+| shared
+
+| Fenced code
+| ```` ---- ````, ```` [source,ruby] ````
+| ```` ```ruby ````
+| `.. code-block:: ruby`
+| ```` ```ruby ````
+| shared with Markdown; the type form `{ type: code, lang: ruby }`
+
+| Quote
+| `[quote]` block
+| `> text`
+| `.. epigraph::`
+| `{ type: quote \| text }`
+| a block of the model; the attribution is a slot
+
+| Admonition
+| `NOTE:` paragraph
+| —
+| `.. note::`
+| `{ type: admonition, kind: note \| text }`
+| the kind is an enum value of the model
+
+| Table
+| `\|===` table
+| `\| a \| b \|` + separator
+| `.. list-table::`
+| `{ type: table \| a \| b \| }`
+| table rows are `\|` lines inside a typed token
+
+| Figure
+| `image::path[]`
+| `![alt](path)`
+| `.. figure::`
+| `{ type: figure \| path: …, alt: … }`
+| a figure is a model node with its image and its caption
+
+| List (unordered)
+| `* item`
+| `- item`
+| `* item`
+| `* item` or `- item`
+| shared
+
+| List (ordered)
+| `. item`
+| `1. item`
+| `#. item`
+| `1. item`
+| shared with Markdown
+
+| List (definition)
+| `term:: definition`
+| —
+| `term` + definition list
+| `{ type: definition \| term: …, definition: … }`
+| a model node, not a syntax
+
+| Include
+| `include::file[]`
+| —
+| `.. include::`
+| `include "file"`
+| the root instance is included at the position
+
+| Anchor
+| `[[id]]`
+| `<a name="id"></a>`
+| `.. _id:`
+| `id: myid` or `[[myid]]`
+| an identifier is a declaration
+
+| Comment
+| `//`
+| `<!-- -->`
+| `.. comment`
+| `//`
+| shared
+
+| Line break
+| ` +` at end of line
+| two spaces or `\`
+| —
+| `\` at end of line
+| explicit, never invisible whitespace
+|===
+
+== Inline markup
+
+[cols="2,3,3,3,3,3",options="header"]
+|===
+| Construct | AsciiDoc | Markdown | RST | Selagraph | Why
+
+| Strong
+| `*text*`
+| `**text**`
+| `**text**`
+| `**text**`
+| shared by AsciiDoc and Markdown
+
+| Emphasis
+| `_text_`
+| `*text*`
+| `*text*`
+| `_text_`
+| shared
+
+| Code
+| `` `text` ``
+| `` `text` ``
+| ``` ``text`` ```
+| `` `text` ``
+| shared
+
+| Superscript
+| `^text^`
+| —
+| `:sup:`text``
+| `^text^`
+| shared with AsciiDoc
+
+| Subscript
+| `~text~`
+| —
+| `:sub:`text``
+| `~text~`
+| shared with AsciiDoc
+
+| Strikethrough
+| `[.line-through]#text#`
+| `~~text~~`
+| —
+| `~~text~~`
+| the Markdown spelling
+
+| Highlight
+| `#text#`
+| `==text==`
+| —
+| `==text==`
+| the Markdown spelling
+
+| Cross-reference
+| `\<<id>>`
+| `[text](#id)`
+| `` :ref:`id` ``
+| `xref(#id)`
+| a function call on a reference
+
+| External link
+| `link:url[text]`
+| `[text](url)`
+| `\`text <url>\`_`
+| `{ type: link, target: "url" \| text }`
+| a typed inline, not punctuation
+
+| Footnote
+| `footnote:[text]`
+| `[^1]`
+| `[1]_`
+| `{ type: footnote \| text }`
+| a typed inline node
+
+| Index term
+| `((term))`, `(((term)))`
+| —
+| —
+| `{ type: index-term, term: "term" \| }`
+| a typed inline with levels and see-also
+
+| Ruby
+| `[ruby]text`
+| `[^text]`
+| —
+| `{ type: ruby, annotation: …, \| text }`
+| a typed inline with its annotation
+
+| Formula
+| `latexmath:[…]`
+| `$…$`
+| `:math:`…``
+| `{ type: math.formula, surface: asciimath \| … }`
+| the formula is a model value, not a string
+
+| Inline construct
+| `[role]#text#`
+| —
+| `:role:`text``
+| `{ type: role \| text }`
+| declaration head and content in braces
+|===
+
+== Document structure
+
+[cols="2,3,3,3,3,3",options="header"]
+|===
+| Construct | AsciiDoc | Markdown | RST | Selagraph | Why
+
+| Document title
+| `= Title`
+| `# Title`
+| `Title`
+| `= Title`
+| shared
+
+| Metadata
+| attribute entries
+| YAML front matter
+| field list
+| `meta { … }`
+| declarations in the document's metadata schema
+
+| Preamble
+| —
+| —
+| —
+| `` `preamble ``
+| the preamble is explicit
+
+| Table of contents
+| `:toc:`
+| —
+| `.. contents::`
+| `document { toc: }`
+| a document setting
+
+| Requirement
+| `[requirement]` block
+| —
+| —
+| `{ type: requirement, obligation: normative \| text }`
+| the requirements model
+
+| Term and definition
+| `=== term` block
+| —
+| `.. glossary::`
+| concept of the terminology model
+| a concept is a model node (Selagraph 19)
+
+| Citation
+| `cite:[item]`, `\<<item>>`
+| `[@item]`
+| `[cite]_`
+| `{ type: citation, target: #item \| }`
+| the bibliographic model (Selagraph 19)
+|===
+
+== The reasons
+
+The Selagraph column follows three rules:
+
+* *shared*: where AsciiDoc and Markdown agree, Selagraph uses the same
+  spelling, so that a reader who knows either knows it already;
+* *model-first*: where they disagree, or one has a construct the other lacks,
+  the construct is a typed model node written in the native syntax;
+* *no presentation*: no Selagraph construct names a page, a font, a colour or
+  a layout; presentation is an output directive or a projection
+  (Selagraph 11).
+
+A construct of AsciiDoc or Markdown that is not in the tables is read through
+its surface (Selagraph 9) into the closest model class; where no class fits,
+the construct is preserved with a diagnostic naming it.
+
+[bibliography]
+== Bibliography
+
+* [[[selagraph-2-selagraph-syntax,Selagraph 2]]] Selagraph 2, Selagraph syntax
+* [[[selagraph-9-surfaces-data-and-inclusion,Selagraph 9]]] Selagraph 9, Surfaces, data, and inclusion
+* [[[selagraph-18-document-semantics,Selagraph 18]]] Selagraph 18, Document semantics
+* [[[selagraph-19-knowledge-semantics,Selagraph 19]]] Selagraph 19, Knowledge semantics

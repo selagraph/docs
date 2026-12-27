@@ -1,0 +1,267 @@
+= Selagraph G2: A document in ten minutes
+:docnumber: G2
+:edition: 1
+:revdate: 2026-12-26
+:copyright-year: 2026
+:language: en
+:title-main-en: A document in ten minutes
+:doctype: standard
+:status: working-draft
+:mn-document-class: ribose
+:mn-output-extensions: xml,html,pdf,rxl
+:local-cache-only:
+
+.Foreword
+This guide is a walk through a small Selagraph document. In ten minutes it
+covers a preamble, a typed section, a requirement, an inline construct, an
+expression, a reference, a template and a projection.
+
+== Introduction
+
+We write a one-page document about rice and grow it one construct at a time.
+Each step introduces a feature of Selagraph and names the document of the
+series that specifies it in full.
+
+== Step 1 — A document, a heading, a paragraph
+
+Every Selagraph document begins with its title, and its sections begin with a
+heading:
+
+[source,text]
+----
+= Rice quality
+
+~~ Scope
+
+Rice is the seed of the grass species Oryza sativa.
+----
+
+That is already a valid document. The heading `~~ Scope` is a section of depth
+2; the line under it is a paragraph. Save it as `rice.sel` and check it:
+
+[source,sh]
+----
+selagraph check rice.sel
+----
+
+== Step 2 — The preamble
+
+A document that uses models and evaluates declares a preamble. The backtick
+line opens it:
+
+[source,text]
+----
+`preamble
+mode: interpretive
+use iso-standard
+use stem
+
+iso-standard.meta {
+  language: en
+  revdate: 2026-12-26
+}
+----
+
+`use iso-standard` imports the document model; `use stem` imports the model
+of mathematical notation. `meta` declares the document's metadata against the
+metadata schema of its module. The preamble is specified in Selagraph 2.
+
+== Step 3 — Type a section
+
+A heading takes its type from a `type:` declaration in its declaration head:
+the lines right after the heading, up to the first blank line.
+
+[source,text]
+----
+~~ Scope
+type: iso-standard.section.scope
+
+Rice is the seed of the grass species Oryza sativa.
+----
+
+The type value `iso-standard.section.scope` names a class of the vocabulary:
+the module `iso-standard`, the section class `scope`. The parser knew no word
+of this; it resolved the value against the loaded model (Selagraph 4).
+
+A class may delegate its title to a region. Then the heading is written with
+the region's type value as its title:
+
+[source,text]
+----
+~~ { iso-standard.sec.foreword }
+----
+
+The title is resolved in the language of the document (Selagraph 15).
+
+== Step 4 — A typed block with fields
+
+A requirement is a block with a type and the slots of its class:
+
+[source,text]
+----
+{
+type: requirement
+obligation: normative
+id: req-moisture
+
+The mass fraction of moisture in milled rice shall not exceed 15 %.
+}
+----
+
+The braces delimit the block; the declarations at the top of its body are its
+declaration head; the text is its content. `obligation` and `id` are slots of
+the requirement class. The value `normative` is a value of the class's
+enumeration.
+
+== Step 5 — An inline construct
+
+Inline spans are typed constructs too:
+
+[source,text]
+----
+The mass fraction of moisture{ type: footnote | determined as in ISO 712 }
+in milled rice shall not exceed 15 %.
+----
+
+The declarations before `|` state the type and the slots; the content after
+`|` is the inline content. The shared shorthand — `**strong**`, `_emphasis_`,
+`` `code` ``, `^sup^`, `~sub~` — is the same construct in its short form
+(Selagraph 2).
+
+A reference to a node is `#id`, and a cross-reference is `xref(#id)`:
+
+[source,text]
+----
+As stated in { xref(#req-moisture) }, the limit applies to milled rice.
+----
+
+== Step 6 — An expression
+
+A declaration may take an expression as its value, written `key: { expr }`,
+and content may interpolate one:
+
+[source,text]
+----
+subject: { sections[type ~= "*.section.scope"] | count }
+----
+
+In content:
+
+[source,text]
+----
+This document has { count(sections[type ~= "*.clause"]) } clauses.
+----
+
+An expression walks the graph: `sections` is the sections of the current node;
+the predicate `[type ~= "*.clause"]` keeps the clauses; `count` counts them.
+The expression language is specified in Selagraph 6 and evaluated by Selagraph
+7.
+
+== Step 7 — Let, rule and assert
+
+A binding is immutable and block-scoped:
+
+[source,text]
+----
+let limit = 15 %
+----
+
+A rule derives content from a selection:
+
+[source,text]
+----
+rule clauses {
+  for s in sections[type ~= "*.clause"] {
+    ~~ { s.title }
+    type: iso-standard.section.clause
+  }
+}
+----
+
+An assertion states a property of the document:
+
+[source,text]
+----
+assert count(sections[type ~= "*.section.scope"]) == 1
+----
+
+The assertion is evaluated after the rules; a failed assertion is a diagnostic
+naming the assertion (Selagraph 7).
+
+== Step 8 — A template
+
+A template is a typed model constructor:
+
+[source,text]
+----
+template term-entry(c: glossarist.concept) -> iso-standard.term {
+  term: c.designation
+  definition: c.definition
+}
+----
+
+Call it in content:
+
+[source,text]
+----
+{ term-entry(#paddy) }
+----
+
+The template returns a node of its declared type; the result is spliced into
+the graph as authored content (Selagraph 8).
+
+== Step 9 — A view and a projection
+
+A view binds a type to its default projection:
+
+[source,text]
+----
+view math.formula {
+  show: mathml
+}
+----
+
+A projection is a pure function from an instance, a target and options to an
+output (Selagraph 11). Project the document to JSON-LD:
+
+[source,sh]
+----
+selagraph materialize rice.sel --to jsonld
+----
+
+The JSON-LD projection generates the `@context` from the loaded namespaces
+(Selagraph 13): the document is a semantic graph — a set of typed resources.
+
+== Step 10 — Validate and render
+
+Validation checks the document against its models: a required slot, a type, a
+constraint, a reference (Selagraph 17).
+
+[source,sh]
+----
+selagraph check rice.sel
+selagraph render rice.sel --target html --out out/
+selagraph render rice.sel --target pdf --out out/
+----
+
+Each diagnostic has a stable code, the path of the node and a suggestion.
+
+== Where to go next
+
+* Selagraph 2, Selagraph syntax — the syntax in full.
+* Selagraph 4, The model layer — where the types come from.
+* Selagraph 5, Values and types — the values a slot may take.
+* Selagraph R1, Syntax reference card — the cheat sheet.
+* Selagraph G3, Authoring a model in LML — write a model.
+
+[bibliography]
+== Bibliography
+
+* [[[selagraph-2-selagraph-syntax,Selagraph 2]]] Selagraph 2, Selagraph syntax
+* [[[selagraph-4-the-model-layer,Selagraph 4]]] Selagraph 4, The model layer
+* [[[selagraph-6-expressions-paths-and-filter,Selagraph 6]]] Selagraph 6, Expressions, paths, and filters
+* [[[selagraph-7-evaluation-and-control,Selagraph 7]]] Selagraph 7, Evaluation and control
+* [[[selagraph-8-templates-and-views,Selagraph 8]]] Selagraph 8, Templates and views
+* [[[selagraph-11-projections-and-output,Selagraph 11]]] Selagraph 11, Projections and output
+* [[[selagraph-13-namespaces-iris-and-the-sem,Selagraph 13]]] Selagraph 13, Namespaces, IRIs, and the semantic graph
+* [[[selagraph-17-validation-diagnostics-and,Selagraph 17]]] Selagraph 17, Validation, diagnostics, and limits

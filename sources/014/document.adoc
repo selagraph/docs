@@ -1,0 +1,346 @@
+= Selagraph 14: Collections and multi-document composition
+:docnumber: 14
+:edition: 1
+:revdate: 2026-12-26
+:copyright-year: 2026
+:language: en
+:title-main-en: Collections and multi-document composition
+:doctype: standard
+:status: working-draft
+:mn-document-class: ribose
+:mn-output-extensions: xml,html,pdf,rxl
+:local-cache-only:
+
+.Foreword
+This document is part of the Selagraph specifications series. It specifies
+the collection: several Selagraph documents published as one publication,
+their manifest, their cross-document references and their composition.
+
+== Introduction
+
+A *collection* is several documents composed into one publication: a set of
+documents, a manifest that lists them, and outputs that present them together.
+The documents remain distinct documents — each has its own identity, its own
+metadata and its own model-text-graph — and the collection is the publication
+that composes them.
+
+A collection is itself declared as a Selagraph document of the collection
+model. Its nodes name the member documents, their roles and their order; its
+projections produce the collection outputs.
+
+=== Purpose and scope
+
+This document specifies:
+
+* the collection manifest;
+* the collection outputs;
+* cross-document references and their addresses;
+* embedded documents and their inheritance;
+* collection metadata.
+
+This document does not specify the inclusion of a document in the content of
+another (Selagraph 9), the projections themselves (Selagraph 11), or the
+metadata vocabulary of a document (Selagraph 18).
+
+=== Conformance
+
+A conforming processor SHALL read a collection manifest and resolve each
+member document.
+
+A conforming processor SHALL resolve a cross-document reference to the anchor
+of the named member document and SHALL report an unresolved reference as a
+diagnostic.
+
+[bibliography]
+== Normative references
+
+* [[[selagraph-9-surfaces-data-and-inclusion,Selagraph 9]]] Selagraph 9, Surfaces, data, and inclusion
+* [[[selagraph-11-projections-and-output,Selagraph 11]]] Selagraph 11, Projections and output
+* [[[selagraph-18-document-semantics,Selagraph 18]]] Selagraph 18, Document semantics
+* [[[selagraph-19-knowledge-semantics,Selagraph 19]]] Selagraph 19, Knowledge semantics
+
+== Terms and definitions
+
+=== collection
+several documents composed into one publication
+
+=== collection manifest
+the declaration of a collection: its member documents, their roles and their
+order
+
+=== collection output
+an output form of the collection: a site, a merged document, a portfolio
+
+=== cross-document reference
+a reference from one document of a collection to an anchor of another, written
+`docid#anchor`
+
+=== embedded document
+a document included in another as a component, with metadata inheritance
+
+== The collection manifest
+
+A collection manifest is a Selagraph document of the collection model:
+
+[source,text]
+----
+`preamble
+mode: markup
+use collection
+
+~~ Selagraph specifications
+type: collection.collection
+id: selagraph-specs
+
+collection.id: selagraph-specs
+
+member {
+  id: 1
+  file: "sources/001/document.adoc"
+  title: Concepts and design
+  role: main
+  level: 0
+}
+member {
+  id: 2
+  file: "sources/002/document.adoc"
+  title: Selagraph syntax
+  role: main
+  level: 0
+}
+----
+
+A collection declares:
+
+`id`:: the identifier of the collection.
+`title`:: the title of the collection, in the language of the document.
+`member`:: one member document per entry.
+`attachment`:: a file of the collection that is not a member document.
+
+A `member` declares:
+
+`id`:: the identifier of the member within the collection, used in
+cross-document references.
+`file`:: the path of the member document, relative to the collection manifest.
+`title`:: the title of the member when the collection states one; where
+absent, the title of the document is used.
+`role`:: the role of the member in the collection: `main`, `annex`, `appendix`,
+`preface`.
+`level`:: the depth at which the member appears in the collection outline.
+`attachment`:: whether the member is attached rather than merged (below).
+
+A member whose file does not resolve is a diagnostic naming the member; the
+member is preserved in the manifest. A member whose identifier is declared
+twice is a diagnostic.
+
+=== Member as attachment
+
+A member declared as an attachment is part of the collection but is not merged
+into the collection's merged output: it is carried alongside as an attachment
+(Selagraph 12), with its description and its relationship.
+
+[source,text]
+----
+member {
+  id: poster
+  file: "annex/poster.pdf"
+  attachment: true
+  description: "Summary poster"
+}
+----
+
+== Collection outputs
+
+A collection projects into several outputs:
+
+a site:: the collection as a set of linked documents, one per member, in the
+order of the manifest.
+
+a merged document:: the members merged into one document in the order of the
+manifest, each member's sections nested at its `level`. The merged document is
+a model-text-graph in its own right, and its projections are the projections
+of the document model.
+
+a portfolio:: the collection as a package: the merged document and its
+attachments as a set of files.
+
+A collection output is a projection (Selagraph 11). The projection is a
+function of the collection manifest and its member documents. A member whose
+own document is a collection is flattened into the enclosing collection.
+
+== Cross-document references
+
+A document of a collection refers to another by its document identifier and
+its anchor:
+
+[source,text]
+----
+See { xref(#2#clause7) }.
+See { xref(#2#clause7, locality: "Table 3") }.
+----
+
+`docid#anchor`:: the node of member document `docid` carrying the identifier
+`anchor`. The `docid` is the `id` of the member in the manifest.
+
+`locality`:: the part of the target the reference points at (Selagraph 18).
+
+An indirect reference names the container of the target and the locality:
+
+[source,text]
+----
+{ xref(#iso17301#clause7) }
+{ xref(#iso17301:clause7) }
+----
+
+`ns:container:locality`:: the namespaced indirect form: the namespace of the
+reference, the container document, and the locality within it. Where a
+container names a member of the collection, the reference resolves through
+the manifest; where it names an external document, the reference resolves to
+its bibliography entry (Selagraph 19).
+
+=== Bibliography suppression
+
+A reference to a member document of the same collection does not create a
+bibliography entry by default: the member is part of the same publication and
+its entry would cite the publication to itself. A reference to a document
+outside the collection creates a bibliography entry, or names an existing one.
+
+A member may declare that references to it do create an entry; a document may
+declare that its references suppress entries. The declaration is a slot of the
+reference, not of the global configuration.
+
+== Embedded documents
+
+An embedded document is a document included in another as a component. Where
+the inclusion of Selagraph 9 places a root instance at a position in the
+graph, an embedded document is a document node that the containing document
+declares and whose metadata is inherited from its container.
+
+[source,text]
+----
+{
+type: document.embedded
+include "clause6.sel"
+inherit: { language, script }
+}
+----
+
+`inherit`:: the metadata fields the embedded document takes from its container
+when it does not declare them itself: language, script, copyright year,
+classification (Selagraph 16).
+
+A field the embedded document declares is its own; only an undeclared field
+is inherited. An inherited field records its origin.
+
+=== Duplicate clauses
+
+A merged collection may contain the same clause in more than one member: a
+clause that one member reproduces from another. A member declares the clauses
+it is to skip:
+
+[source,text]
+----
+member {
+  id: 2
+  file: "sources/002/document.adoc"
+  skip: [clause7, clause8]
+}
+----
+
+A clause named in `skip` is omitted from the merged document and is resolved
+to the occurrence in the member that declares it. A skipped clause that is
+referenced by another clause resolves to the occurrence that is not skipped.
+
+=== Section split
+
+A member may be split into sections across a merged document:
+
+[source,text]
+----
+member {
+  id: 2
+  file: "sources/002/document.adoc"
+  sectionsplit: true
+}
+----
+
+A member with `sectionsplit: true` contributes its sections as members of the
+merged outline, each at its own level, rather than as a single nested block.
+
+=== Multilingual members
+
+A member may be declared for several languages. Each language is a variant of
+the same member document; the collection output chooses the variant by its
+language:
+
+[source,text]
+----
+member {
+  id: 1
+  file: "sources/001/document.adoc"
+  lang: en
+}
+member {
+  id: 1
+  file: "sources/001/document.fr.adoc"
+  lang: fr
+}
+----
+
+A collection output in a language uses the variant of that language, falling
+back through the fallback chain (Selagraph 15). Two members of the same
+identifier and the same language are a diagnostic.
+
+== Collection metadata
+
+The collection declares metadata that applies to the collection as a whole and
+is inherited by outputs that do not state their own:
+
+[source,text]
+----
+collection {
+  id: selagraph-specs
+  title {
+    lang.en { Selagraph specifications }
+    lang.fr { Spécifications Selagraph }
+  }
+  copyright-year: 2026
+  publisher: Selagraph
+  language: en
+  identifier {
+    docnumber: selagraph-specs
+  }
+}
+----
+
+The collection metadata is the metadata of the collection document. A member
+keeps its own metadata; an output may take the collection's fields where the
+member does not state a conflicting value (Selagraph 18).
+
+== Conformance
+
+A conforming processor SHALL read a collection manifest with its members,
+their ids, files, roles and levels, and SHALL report a missing file or a
+duplicate member identifier as a diagnostic.
+
+A conforming processor SHALL produce the collection outputs — site, merged
+document and portfolio — as projections of the manifest and its members.
+
+A conforming processor SHALL resolve a cross-document reference of the form
+`docid#anchor` and the namespaced indirect form, and SHALL report an
+unresolved reference as a diagnostic.
+
+A conforming processor SHALL suppress the bibliography entry of a member of
+the same collection by default.
+
+A conforming processor SHALL apply metadata inheritance, duplicate-clause
+skipping, section split and multilingual member selection as this document
+specifies.
+
+[bibliography]
+== Bibliography
+
+* [[[selagraph-9-surfaces-data-and-inclusion-2,Selagraph 9]]] Selagraph 9, Surfaces, data, and inclusion
+* [[[selagraph-11-projections-and-output-2,Selagraph 11]]] Selagraph 11, Projections and output
+* [[[selagraph-18-document-semantics-2,Selagraph 18]]] Selagraph 18, Document semantics
+* [[[metanorma-collection-documentation,Metanorma collection documentation]]] Metanorma collection documentation

@@ -1,0 +1,525 @@
+= Selagraph 7: Evaluation and control
+:docnumber: 7
+:edition: 1
+:revdate: 2026-12-26
+:copyright-year: 2026
+:language: en
+:title-main-en: Evaluation and control
+:doctype: standard
+:status: working-draft
+:mn-document-class: ribose
+:mn-output-extensions: xml,html,pdf,rxl
+:local-cache-only:
+
+.Foreword
+This document is part of the Selagraph specifications series. It specifies
+how a document is evaluated: its modes, its context stack, its control and
+binding constructs, its rules and assertions, its introspection, its purity
+and budgets, and its caching.
+
+== Introduction
+
+A Selagraph document is evaluated: the evaluator reads the document, its
+imported models and its options, and produces the model-text-graph as a model.
+Evaluation is a pure function of that triple. It has no effects, reads no
+clock, opens no file and makes no random choice.
+
+A document is evaluated in one of two modes. In *markup* mode the document is
+read and returned: declarations fill slots, type values resolve, nothing is
+computed beyond what a projection asks. In *interpretive* mode the document
+is computed: expressions, bindings, control blocks, rules and assertions run,
+and what they produce is spliced into the graph as content.
+
+=== Purpose and scope
+
+This document specifies:
+
+* the modes of evaluation;
+* the evaluator as a pure function;
+* the context stack, scoping and name resolution;
+* control and bindings: `let`, `fn`, `template`, `view`, `for`, `repeat`,
+  `when`;
+* rules, derivation and their ordering;
+* assertions;
+* introspection;
+* purity, determinism and budgets;
+* caching and the dependency graph.
+
+This document does not specify the expression language itself (Selagraph 6),
+the template semantics in full (Selagraph 8), the validation diagnostics
+(Selagraph 17) or the function library of the domain models (Selagraphs 18
+to 23).
+
+=== Conformance
+
+A conforming evaluator SHALL be a pure function of the document, the loaded
+models, the declared inputs and the options.
+
+A conforming evaluator SHALL implement both modes and SHALL read the same
+resolved vocabulary in either mode.
+
+A conforming evaluator SHALL enforce the declared budgets and SHALL report a
+budget exceeded as a diagnostic.
+
+A conforming evaluator SHALL NOT mutate the document, the models or the
+options, and SHALL NOT read the clock, the file system, the network or a
+random source during evaluation.
+
+[bibliography]
+== Normative references
+
+* [[[selagraph-4-the-model-layer,Selagraph 4]]] Selagraph 4, The model layer
+* [[[selagraph-5-values-and-types,Selagraph 5]]] Selagraph 5, Values and types
+* [[[selagraph-6-expressions-paths-and-filter,Selagraph 6]]] Selagraph 6, Expressions, paths, and filters
+* [[[selagraph-8-templates-and-views,Selagraph 8]]] Selagraph 8, Templates and views
+* [[[selagraph-17-validation-diagnostics-and,Selagraph 17]]] Selagraph 17, Validation, diagnostics, and limits
+
+== Terms and definitions
+
+=== evaluation
+the pure computation from a document, its models, its inputs and its options
+to the model-text-graph
+
+=== mode
+`markup` or `interpretive`: whether the document is read or computed
+
+=== context stack
+the immutable stack of frames in which an expression is evaluated
+
+=== frame
+one level of the context stack, naming the node and the bindings in scope
+
+=== binding
+an immutable name-to-value association introduced by `let` or by a loop
+
+=== loop object
+the value that describes the current iteration of a loop
+
+=== rule
+a derivation declared in the document that produces content from a selection
+of nodes
+
+=== derivation
+the product of a rule, spliced into the graph as authored content
+
+=== assertion
+a document statement `assert <expr>` that must hold for the document to be
+valid
+
+=== budget
+a declared limit on steps, iterations, depth or output
+
+=== cache key
+the tuple `(document, modules, inputs, options)` under which an evaluation
+result is cached
+
+== Modes
+
+A document declares its mode in the preamble:
+
+[source,text]
+----
+`preamble
+mode: interpretive
+----
+
+The modes are:
+
+`markup`:: the document is read into the graph. Declarations fill slots and
+type values resolve against the vocabulary. Expressions that occur in values
+are evaluated as far as the graph requires; nothing is derived that is not
+asked for.
+
+`interpretive`:: the document is computed before it is read. Bindings are
+introduced, control blocks expand, rules derive content, assertions are
+checked and the produced content is spliced into the graph.
+
+The default mode is `markup`. A document that declares no mode is a markup
+document.
+
+Both modes read the one resolved vocabulary (Selagraph 4). A type value that
+resolves in markup mode resolves identically in interpretive mode; the
+vocabulary is not re-read and no type value is known only to one mode.
+
+[source,text]
+----
+`preamble
+mode: interpretive
+
+~~ Scope
+type: iso-standard.section.scope
+
+There are { sections[type ~= "*.clause"] | count } clauses in this document.
+----
+
+== The evaluator
+
+The evaluator is a pure function:
+
+[source,text]
+----
+evaluate(document, modules, inputs, options) -> model
+----
+
+`document`:: the parsed document: its preamble, its nodes and its expressions.
+
+`modules`:: the resolved vocabulary: the models the document imports and the
+models they import.
+
+`inputs`:: the declared inputs of the document: the values a document names
+in its inputs declaration and the caller supplies.
+
+`options`:: the configuration, the output directives and the budgets of the
+evaluation.
+
+The evaluator produces a model — the model-text-graph after evaluation. The
+same four arguments produce the same model, in any order and any number of
+times. Evaluation is order-independent: the same document, modules, inputs and
+options yield the same result regardless of the order in which the evaluator
+visits its nodes.
+
+== Contexts
+
+=== The context stack
+
+An expression is evaluated in a context stack. A frame of the stack names the
+node in which the expression is evaluated and the bindings in scope there.
+The frames of the stack are, from the outermost:
+
+[source,text]
+----
+document → module → section → block → annotation
+----
+
+`document`:: the document itself. `this` at this frame is the root node.
+
+`module`:: the frame contributed by a loaded module, when a module function
+or a model expression is evaluated.
+
+`section`:: a section, at any depth. A nested section pushes a frame.
+
+`block`:: a block inside a section: a paragraph, a requirement, a table, a
+list item.
+
+`annotation`:: an annotation on a node: a comment, a reviewer annotation, a
+CHAM annotation.
+
+The stack is immutable. Evaluating an expression does not change the frame it
+was evaluated in; a construct that introduces a binding pushes a frame and
+the frame is gone when the construct ends.
+
+=== Scoping and name resolution
+
+A name is resolved in the innermost frame in which it is bound; a binding in
+an outer frame is visible in an inner frame. A name that is bound nowhere is
+resolved, in order, as a slot of the current node, as a function of a loaded
+module, and as a value of the vocabulary. A name that resolves to nothing is
+a diagnostic (Selagraph 6).
+
+A binding shadows an outer binding of the same name for the scope of the
+construct that introduces it. A binding introduced inside a control block is
+visible until the end of that block and not after it.
+
+[source,text]
+----
+let total = count(sections[type ~= "*.clause"])
+
+~~ Summary
+There are { total } clauses.
+----
+
+A binding introduced by `let` is evaluated once, in the frame of its
+introduction. It is not re-evaluated for each use.
+
+== Control and bindings
+
+=== let
+
+`let <name> = <expr>` binds a name to the value of an expression. The binding
+is immutable and block-scoped: it is visible from its declaration to the end
+of the enclosing block and not outside it. There is no assignment to a
+binding, no increment and no mutation of an outer scope.
+
+=== fn
+
+`fn <name>(<parameters>) -> <type> { <body> }` declares a document-local
+function. Its body is an expression or a block that produces a value of the
+declared type. A function is pure: it reads its parameters and the document
+and produces a value; it has no effect. A function may be recursive; recursion
+is bounded by the evaluation depth budget.
+
+[source,text]
+----
+fn clause-count(s: iso-standard.section) -> number {
+  count(s.sections[type ~= "*.clause"])
+}
+----
+
+=== template and view
+
+`template` and `view` are typed constructs: a template is a typed model
+constructor and a view is the default rendering of a type. They are specified
+in Selagraph 8.
+
+=== for
+
+`for <name> in <expr> [where <predicate>] { <body> }` evaluates its body once
+for each element of the list the expression produces, with `<name>` bound to
+the element. An optional `where` clause keeps only the elements for which the
+predicate is true. The body produces content, which is spliced in the order of
+the elements.
+
+[source,text]
+----
+for s in sections[type ~= "*.clause"] where s.obligation == "normative" {
+  ~~ { s.title }
+  type: iso-standard.section.clause
+}
+----
+
+A `for` over a list that is not a list is a diagnostic. A `for` over an empty
+list produces nothing and is not an error.
+
+=== repeat
+
+`repeat <n> [as <name>] { <body> }` evaluates its body `<n>` times. The
+optional `as <name>` binds the loop object to `<name>`.
+
+[source,text]
+----
+repeat 3 as i {
+  Item { i.index }
+}
+----
+
+=== when
+
+`when <condition> { <body> }` evaluates its body when the condition is true
+and produces nothing when it is false. The condition is a boolean; a
+non-boolean is a diagnostic (Selagraph 5).
+
+=== The loop object
+
+Every iteration of `for` and `repeat` has a loop object with the fields:
+
+[cols="1,3",options="header"]
+|===
+| Field | Meaning
+
+| `index` | the position of the iteration, from 0
+| `first` | true on the first iteration
+| `last` | true on the last iteration
+| `length` | the number of iterations
+|===
+
+The loop object is addressable by the name given with `as`, or by the
+implicit name of the loop when the iteration is in a `for`.
+
+=== Loop modifiers
+
+A loop may be limited, offset or reversed:
+
+[source,text]
+----
+for s in sections[type ~= "*.clause"] limit: 3 { … }
+for s in sections offset: 1 { … }
+for s in sections reversed { … }
+----
+
+`limit` bounds the number of iterations; `offset` skips that many elements
+from the start; `reversed` reverses the order of the elements before the loop
+body runs. The modifiers apply to the list before iteration, in the order
+written.
+
+== Rules and derivation
+
+A rule derives content from a selection of nodes:
+
+[source,text]
+----
+rule abbreviations {
+  for s in sections[type ~= "*.abbreviation"] {
+    term: s.term
+    definition: s.definition
+  }
+}
+----
+
+A rule names itself, walks a selection with `for`, and produces content. The
+product of the rule is a *derivation*: it is spliced into the graph in the
+document order of the rule's declaration.
+
+Rules are evaluated in the declaration order of the document. A derivation is
+spliced *as authored*: it is parsed and typed as if it had been written at the
+place of its splice, and its content is subject to the same validation as
+authored content. The place of a splice is the position of the rule in the
+document; a rule cannot splice into a node that precedes it.
+
+A rule that derives from its own product is bounded by the evaluation depth
+budget and rejected at the depth bound. A rule may not derive content in
+another document.
+
+== Assertions
+
+An assertion states a property the document must have:
+
+[source,text]
+----
+assert count(sections[type ~= "*.section.scope"]) == 1
+assert count(terms) > 0
+----
+
+Assertions are evaluated after the rules, against the evaluated graph. An
+assertion whose condition is true passes silently. An assertion whose
+condition is false, or whose condition is not a boolean, is a diagnostic that
+names the assertion as written and its location.
+
+An assertion is not a diagnostic mechanism in place of validation: a model
+constraint (Selagraph 4) is enforced by validation whether or not the document
+asserts it. An assertion states a property of this document.
+
+== Introspection
+
+The document can inspect itself and its vocabulary. The introspection values
+are:
+
+[cols="1,3",options="header"]
+|===
+| Value | Meaning
+
+| `types.available` | the type values of the resolved vocabulary
+| `modules.loaded` | the loaded modules
+| `this.path` | the path of the current node from the root
+| `this.type` | the type value of the current node
+| `model.describe(t)` | the class, slots, constraints and role of type `t`
+| `model.slots(t)` | the slots of type `t`
+| `model.subtypes(t)` | the subtypes of type `t`
+| `model.functions(t)` | the functions of the module of `t`
+| `model.regions(t)` | the regions of the module of `t`
+| `refs` | the references of the current node
+| `backrefs(x)` | the nodes that reference `x`
+| `resolve(#id)` | the node a reference names
+| `type_of(x)` | the type value of a value
+| `x <: T` | whether the type of `x` is `T` or a subtype of `T`
+|===
+
+[source,text]
+----
+~~ Appendix
+type: iso-standard.section.annex
+
+This clause is at { this.path } and is of type { this.type }.
+It offers { model.describe(this.type).slots | join(", ") }.
+----
+
+Introspection is read-only. It is a function of the vocabulary and the graph,
+and it is available in both modes.
+
+== Purity, determinism and budgets
+
+=== Purity
+
+Evaluation is pure. It SHALL NOT read or write a file, read the clock, read
+the network, read a random source, or mutate its arguments. A value that
+depends on the time is supplied as an input by the caller; a value that
+depends on a file is supplied as a declared input or a resource (Selagraph
+12); a value that depends on randomness is a diagnostic.
+
+=== Determinism
+
+The evaluator is deterministic: the same document, modules, inputs and
+options produce the same model. An iteration over a map is in insertion
+order; an iteration over a list is in list order. There is no hash order in
+any result.
+
+=== Budgets
+
+A document declares its evaluation limits:
+
+[source,text]
+----
+limits {
+  steps: 100000
+  iterations: 10000
+  depth: 100
+  output: 100000
+}
+----
+
+`steps`:: the number of expression steps.
+`iterations`:: the total number of loop iterations.
+`depth`:: the maximum depth of the context stack and of recursion.
+`output`:: the number of nodes the evaluation may produce.
+
+A budget that is exceeded is a diagnostic naming the budget and the value
+reached. It is not a truncation: an evaluation over budget does not return a
+partial result silently. A document that declares no budget uses the
+implementation's stated default; the default is reported by the implementation
+and is not a cap of the language.
+
+== Caching and the dependency graph
+
+=== The cache key
+
+An evaluation result is cached under the tuple:
+
+[source,text]
+----
+(document, modules, inputs, options)
+----
+
+A cached result is reused only when all four are equal. A change to any
+element — the document text, a model version, an input value, a configuration
+option — invalidates the cache entry. The cache is an optimisation and has no
+observable effect on the result.
+
+=== The dependency graph
+
+Evaluation is order-independent and the dependencies it reads are visible: the
+document may ask what a result depends on, and the evaluator records the
+inputs, modules and options an expression or a rule read. A dependency graph
+is a function of the document and its modules and is available before any
+evaluation, so that a change to one determined element of a document may
+invalidate only the results that depend on it.
+
+[source,text]
+----
+depends-on(this) → [modules, inputs, …]
+----
+
+== Conformance
+
+A conforming evaluator SHALL be a pure function of the document, the loaded
+models, the declared inputs and the options, and SHALL be order-independent.
+
+A conforming evaluator SHALL implement both modes and SHALL read the same
+resolved vocabulary in both.
+
+A conforming evaluator SHALL implement the context stack, lexical scoping,
+shadowing and name resolution of this document.
+
+A conforming evaluator SHALL implement `let`, `fn`, `for`, `repeat`, `when`,
+the loop object and the loop modifiers, with immutable block-scoped bindings.
+
+A conforming evaluator SHALL evaluate rules in declaration order and splice
+their derivations as authored content.
+
+A conforming evaluator SHALL evaluate assertions after rules and SHALL report
+a failed assertion naming the assertion.
+
+A conforming evaluator SHALL expose the introspection values of this document.
+
+A conforming evaluator SHALL enforce the declared budgets and SHALL report an
+exceeded budget as a diagnostic.
+
+A conforming evaluator SHALL cache under the cache key of this document and
+SHALL NOT read the clock, the file system, the network or a random source.
+
+[bibliography]
+== Bibliography
+
+* [[[selagraph-4-the-model-layer-2,Selagraph 4]]] Selagraph 4, The model layer
+* [[[selagraph-5-values-and-types-2,Selagraph 5]]] Selagraph 5, Values and types
+* [[[selagraph-6-expressions-paths-and-filter-2,Selagraph 6]]] Selagraph 6, Expressions, paths, and filters
+* [[[selagraph-8-templates-and-views-2,Selagraph 8]]] Selagraph 8, Templates and views
+* [[[selagraph-17-validation-diagnostics-and-2,Selagraph 17]]] Selagraph 17, Validation, diagnostics, and limits

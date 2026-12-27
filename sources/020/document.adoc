@@ -1,0 +1,428 @@
+= Selagraph 20: Quantitative, temporal, and version semantics
+:docnumber: 20
+:edition: 1
+:revdate: 2026-12-26
+:copyright-year: 2026
+:language: en
+:title-main-en: Quantitative, temporal, and version semantics
+:doctype: standard
+:status: working-draft
+:mn-document-class: ribose
+:mn-output-extensions: xml,html,pdf,rxl
+:local-cache-only:
+
+.Foreword
+This document is part of the Selagraph specifications series. It specifies
+the quantitative domains of Selagraph: mathematics, units and quantities,
+chemistry, dates and calendars, and versions.
+
+== Introduction
+
+A quantitative document states formulas, measurements, chemical substances,
+dates and versions. Each is a model of this series:
+
+* mathematics — the plurimath model: a semantic formula, its surfaces and
+  its renderings;
+* units — the units model: unitsdb for the data of units, unitsml for the
+  quantity model, asciiunits for their ASCII surface;
+* chemistry — the asciichem and chemicalml models, and chemomer for InChI;
+* dates and calendars — the ISO 8601 model, the era model and the h-CN date
+  encoding;
+* versions — the versionian model: declarative version schemes.
+
+A value of these models is a value of the expression language (Selagraph 5,
+Selagraph 6); the model declares its surfaces (Selagraph 9), its projections
+(Selagraph 11) and its functions.
+
+=== Purpose and scope
+
+This document specifies:
+
+* the math model: its surfaces, its semantic formula, its evaluation and its
+  renderings;
+* units and quantities: the units model, dimension checking, conversion,
+  uncertainty;
+* chemistry: the chemical model, its surfaces and its identities;
+* dates and calendars, the era model and the h-CN date encoding;
+* version schemes;
+* the date and number conversion profiles.
+
+This document does not specify the value algebra (Selagraph 5), the operators
+(Selagraph 6) or the projections matrix in full (Selagraph 11).
+
+=== Conformance
+
+A conforming processor SHALL resolve a formula, a quantity, a chemical
+substance, a date and a version by the model class of this document.
+
+A conforming processor SHALL check the dimension of a quantity and SHALL
+report an operation on incompatible dimensions as a diagnostic.
+
+[bibliography]
+== Normative references
+
+* [[[selagraph-5-values-and-types,Selagraph 5]]] Selagraph 5, Values and types
+* [[[selagraph-6-expressions-paths-and-filter,Selagraph 6]]] Selagraph 6, Expressions, paths, and filters
+* [[[selagraph-9-surfaces-data-and-inclusion,Selagraph 9]]] Selagraph 9, Surfaces, data, and inclusion
+* [[[selagraph-11-projections-and-output,Selagraph 11]]] Selagraph 11, Projections and output
+* [[[iso-8601-1-iso-8601-2-date-and-time-repr,ISO 8601-1]]] ISO 8601-1, ISO 8601-2, Date and time representations
+* [[[iso-80000-quantities-and-units,ISO 80000]]] ISO 80000, Quantities and units
+* [[[bipm-si-brochure,BIPM SI Brochure]]] BIPM SI Brochure
+* [[[unitsml-and-unitsdb-the-units-models,UnitsML and UnitsDB]]] UnitsML and UnitsDB, the units models
+* [[[plurimath-the-formula-model,Plurimath]]] Plurimath, the formula model
+* [[[mathml-4-w3c-recommendation,MathML 4]]] MathML 4, W3C Recommendation
+* [[[chemical-markup-language-cml-inchi,Chemical Markup Language (CML)]]] Chemical Markup Language (CML), InChI
+
+== Terms and definitions
+
+=== formula
+a semantic formula tree: a value of the math model
+
+=== surface of a formula
+a text form of the formula: asciimath, latexmath, umath
+
+=== quantity
+a number with a unit (Selagraph 5)
+
+=== dimension
+the dimension of a unit, derived from its unit expression
+
+=== conversion
+an explicit change from one unit to another of the same dimension
+
+=== chemical substance
+a substance of the chemistry model: its formula, its structure and its
+identity (InChI)
+
+=== era
+a named period of a calendar, with a start and an end
+
+=== version scheme
+a declarative scheme by which a version string is parsed, compared and
+ordered
+
+=== date profile
+the profile by which a date is rendered: ISO 8601 or a format pattern
+
+=== number profile
+the profile by which a number is rendered: decimal separator, significant
+figures, notation
+
+== Mathematics
+
+The math model is the plurimath model: a hub that reads a formula from its
+surfaces and renders it into its targets.
+
+=== Surfaces
+
+The surfaces of a formula are:
+
+[cols="1,2",options="header"]
+|===
+| Surface | Read by
+
+| asciimath | amath
+| latexmath | the LaTeX math reader
+| umath | the Unicode math reader
+| mathml | mml
+| omml | the Office Math reader
+| openmath | the OpenMath reader
+|===
+
+A formula is written in a surface inside a typed construct:
+
+[source,text]
+----
+{
+type: math.formula
+surface: asciimath
+
+t_90 = (0.5 (x - μ)^2) / σ
+}
+----
+
+The surface text is parsed into the semantic formula; the semantic formula is
+the value of the construct. A surface parse that fails is a diagnostic naming
+the surface and the position of the failure; the text is preserved.
+
+=== The semantic formula
+
+The semantic formula is the model's tree: nodes for the operators, the
+identifiers, the numbers, the functions and the structures of mathematics. It
+is the one representation from which every rendering is produced and against
+which every surface is compared. Two formulas written in two surfaces are the
+same formula when their semantic trees are equal (Selagraph 5).
+
+=== MathML 4 intent
+
+A formula carries its MathML intent: the semantic meaning of its elements, so
+that a rendering or a reader can resolve what an element means. The intent is a
+slot of the formula model and is preserved through a surface.
+
+=== Evaluation
+
+A formula is a value; where it is evaluated, it is evaluated by the math
+model's functions: substitution, simplification, numerical evaluation. An
+evaluation that is not defined — a division by a symbol that is zero, a
+function without a value — is a diagnostic, not a wrong number. No evaluation
+reads the clock or a random source (Selagraph 7).
+
+=== Rendering
+
+A formula renders to its targets: MathML, SVG through logifos, and a plain
+text form. The rendering is a projection (Selagraph 11); the view of the
+formula type (Selagraph 8) selects the default target.
+
+== Units and quantities
+
+=== The units model
+
+The units model is the unitsdb data and the unitsml model:
+
+* unitsdb is the data of units: their symbols, their names, their
+  dimensions, their conversions;
+* unitsml is the model of a quantity: a value, a unit and an uncertainty.
+
+The asciiunits surface reads a quantity from its ASCII text:
+
+[source,text]
+----
+{
+type: units.quantity
+surface: asciiunits
+
+2.5 ± 0.1 µg
+}
+----
+
+=== Dimension checking
+
+A quantity has a dimension derived from its unit: length, mass, time, amount
+of substance, temperature and their products. An operation that combines two
+quantities requires compatible dimensions:
+
+[source,text]
+----
+2.5 µg + 1.4 µg        // mass + mass — defined
+2.5 µg + 1.4 mm        // mass + length — a diagnostic
+----
+
+A combination of incompatible dimensions is a diagnostic naming the two
+dimensions.
+
+=== Conversion
+
+A conversion is explicit and names its target unit:
+
+[source,text]
+----
+convert(2.5 µg, to: "g")
+----
+
+A conversion between units of the same dimension yields a quantity of the
+target unit; a conversion between units of different dimensions is a
+diagnostic. Significant figures are preserved as Selagraph 5 states.
+
+=== Uncertainty
+
+Uncertainty is carried with the quantity through arithmetic that preserves it
+(Selagraph 5). A quantity whose uncertainty is omitted has no uncertainty; a
+quantity whose uncertainty is zero has an uncertainty of zero, which is not
+the same thing.
+
+== Chemistry
+
+The chemistry model is the asciichem and chemicalml models, with chemomer for
+identity.
+
+=== Substances and surfaces
+
+A chemical substance is a value of the chemistry model:
+
+[source,text]
+----
+{
+type: chem.substance
+surface: asciichem
+
+H2O
+}
+----
+
+The asciichem surface reads a formula or a reaction from an ASCII text into
+the chemical model; the model renders to MathML, SVG, HTML, LaTeX and CML
+(Selagraph 11).
+
+=== CML and InChI
+
+The chemical model materializes to CML (Chemical Markup Language) and to
+InChI through chemomer. An InChI is an identity (Selagraph 9): a substance
+that carries one is citable by it.
+
+[source,text]
+----
+{
+type: chem.substance
+identity: "InChI=1S/H2O/h1H2"
+}
+----
+
+An identity InChI that does not parse is a diagnostic; the substance is
+preserved with its text.
+
+== Dates and calendars
+
+=== ISO 8601
+
+Dates, times, durations and intervals are ISO 8601 values (Selagraph 5). A
+date literal states its precision; a calendar date is read by the calendar
+rules of ISO 8601-1 and its extensions (ISO 8601-2).
+
+=== The era model
+
+An era is a named period of a calendar with a start and an end:
+
+[source,text]
+----
+{
+type: era.era
+id: heisei
+name: Heisei
+start: 1989-01-08
+end: 2019-04-30
+}
+----
+
+A date may be expressed in an era: the era and the date within it resolve to
+the calendar date through the era model. The era data (the GB/T era data, the
+h-CN era data) are the registers of the eras of a calendar (Selagraph 15).
+
+=== The h-CN date encoding
+
+A date in the Han calendar encoding is written in the h-CN form: a date
+expressed with its era, its year, its month and its day, in four fields
+(`h-CN.1` to `h-CN.4`).
+
+[source,text]
+----
+{ type: date.han, era: "Heisei", year: 1, month: 1, day: 8 | }
+----
+
+The h-CN date is a value of the date model; it resolves to its ISO 8601 date
+through the era data. A date whose era or month does not resolve in the era
+data is a diagnostic naming the field.
+
+=== Calendar arithmetic
+
+A date plus a duration, a date minus a date, and the comparison of two dates
+are defined on the intervals the dates denote (Selagraph 5). A calendar
+arithmetic operation that leaves a calendar unit at its end of month resolves
+by the calendar rule the date model declares.
+
+== Versions
+
+A version is a value of the versionian model: a version string parsed by a
+declarative version scheme.
+
+[source,text]
+----
+{
+type: version
+scheme: semver
+value: "1.2.3"
+}
+----
+
+A version scheme declares how a version string is parsed into its components
+and how two versions are compared and ordered:
+
+[source,text]
+----
+{
+type: version.scheme
+id: semver
+pattern: "major.minor.patch"
+order: [major, minor, patch]
+}
+----
+
+`pattern`:: the form of the version string, whose fields are the components
+of the version.
+`order`:: the order in which the components compare.
+
+Two versions of the same scheme compare by the order of their components; two
+versions of different schemes are not ordered, and a comparison is a
+diagnostic. A version string that does not parse under its scheme is a
+diagnostic naming the scheme and the string.
+
+== Date and number conversion profiles
+
+A value is rendered into a text form by a profile.
+
+=== Date profile
+
+A date is rendered either in ISO 8601 or by a format pattern:
+
+[source,text]
+----
+date: 2016-05-01
+date: { value: 2016-05-01, format: "d MMMM yyyy" }
+----
+
+The ISO form is `yyyy-MM-dd`; the format pattern is the pattern of the locale
+profile (Selagraph 15). A date profile that names an unknown pattern is a
+diagnostic.
+
+=== Number profile
+
+A number is rendered with a decimal separator, a number of significant
+figures and a notation:
+
+[source,text]
+----
+number: 1.4
+number: { value: 1.4, decimal: ",", digits: 2 }
+number: { value: 1500000, notation: engineering }
+----
+
+`decimal`:: the decimal separator of the profile.
+`digits`:: the number of significant figures of the rendering.
+`notation`:: `plain`, `scientific` or `engineering`.
+
+The number profile of a locale (Selagraph 15) supplies the defaults; a profile
+written on the value overrides a default for that value.
+
+== Conformance
+
+A conforming processor SHALL read a formula from each surface of the math
+model, produce the semantic formula, and render it to its targets.
+
+A conforming processor SHALL read a quantity from the units model, check the
+dimensions of its operations, convert on an explicit conversion only, and
+carry its uncertainty and significant figures.
+
+A conforming processor SHALL read a chemical substance from the asciichem
+surface and materialize it to CML and InChI.
+
+A conforming processor SHALL read ISO 8601 dates, eras and the h-CN date
+encoding, and resolve an era date through the era data.
+
+A conforming processor SHALL parse a version under its version scheme and SHALL
+order two versions of the same scheme only.
+
+A conforming processor SHALL render a date and a number by the profile given on
+the value or by the locale profile.
+
+[bibliography]
+== Bibliography
+
+* [[[plurimath-the-formula-model-and-its-surf,Plurimath]]] Plurimath, the formula model and its surfaces
+* [[[logifos-the-formula-rendering-projection,Logifos]]] Logifos, the formula rendering projection
+* [[[unitsdb-and-unitsml-the-units-models,UnitsDB and UnitsML]]] UnitsDB and UnitsML, the units models
+* [[[asciichem-chemicalml-and-chemomer-the-ch,AsciiChem]]] AsciiChem, ChemicalML and Chemomer, the chemistry models
+* [[[iso-8601-1-iso-8601-2-date-and-time-repr-2,ISO 8601-1]]] ISO 8601-1, ISO 8601-2, Date and time representations
+* [[[iso-80000-quantities-and-units-2,ISO 80000]]] ISO 80000, Quantities and units
+* [[[bipm-si-brochure-9th-edition,BIPM SI Brochure]]] BIPM SI Brochure, 9th edition
+* [[[mathml-4-w3c-recommendation-2,MathML 4]]] MathML 4, W3C Recommendation
+* [[[inchi-iupac-international-chemical-ident,InChI]]] InChI, IUPAC International Chemical Identifier
+* [[[versionian-declarative-version-schemes,Versionian]]] Versionian, declarative version schemes

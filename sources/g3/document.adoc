@@ -1,0 +1,265 @@
+= Selagraph G3: Authoring a model in LML
+:docnumber: G3
+:edition: 1
+:revdate: 2026-12-26
+:copyright-year: 2026
+:language: en
+:title-main-en: Authoring a model in LML
+:doctype: standard
+:status: working-draft
+:mn-document-class: ribose
+:mn-output-extensions: xml,html,pdf,rxl
+:local-cache-only:
+
+.Foreword
+This guide shows how to author a model in LML and how to add the document
+profile so that a document can type its nodes with the model.
+
+== Introduction
+
+A model is a vocabulary. It is written in the LutaML Model Language (LML) and
+imported by a document (Selagraph 4). This guide writes a small model for a
+rice-quality domain, adds the document profile to it, imports it in a
+document and checks a document against it.
+
+== Step 1 — Declare the model
+
+A model file has the suffix `.selm` and opens with the LML declaration, its
+model name and its namespace:
+
+[source,lml]
+----
+lml "1.0"
+
+namespace rice prefix rice iri "https://example.org/ns/rice#"
+
+model rice
+----
+
+The namespace gives the model its base IRI; every class and slot gets an IRI
+under it unless it declares its own (Selagraph 13).
+
+== Step 2 — Declare classes and attributes
+
+A class declares its slots with their types and cardinalities:
+
+[source,lml]
+----
+class Sample {
+  id: string
+  mass: quantity
+  moisture: quantity
+}
+
+class Grain {
+  variety: string
+  length: quantity
+  width: quantity
+}
+----
+
+A cardinality is written on the slot: `?` for optional, `[T]` for zero or
+more, `[T]+` for one or more. A slot with no cardinality holds one value.
+
+A class may inherit from another:
+
+[source,lml]
+----
+class MilledGrain < Grain {
+  degree-of-milling: quantity
+}
+----
+
+== Step 3 — Constrain the values
+
+A slot may constrain its values with an enum, a closed set of values, a
+pattern, or a default:
+
+[source,lml]
+----
+enum Obligation { normative, informative }
+
+class Requirement {
+  obligation: Obligation
+  statement: string
+  reference: string? pattern: "^ISO [0-9]+$"
+  kind: string default: "general"
+}
+----
+
+`values` declares a closed set of values; `pattern` declares a regular
+expression the value must match; `default` declares the value the slot takes
+when it is not declared.
+
+== Step 4 — Declare a derived slot and an instance
+
+A derived slot computes its value from the other slots of the instance:
+
+[source,lml]
+----
+class Grain {
+  length: quantity
+  width: quantity
+  aspect: number derive: "length / width"
+}
+----
+
+An instance is a named value the model declares:
+
+[source,lml]
+----
+class Grain {
+  instance paddy: { variety: "indica" }
+  instance milled: { variety: "japonica" }
+}
+----
+
+== Step 5 — Declare the wire mapping
+
+A mapping binds a slot to the name it takes in a wire format (Selagraph 4):
+
+[source,lml]
+----
+mapping Sample json {
+  mass: "mass"
+  moisture: "moistureContent"
+}
+----
+
+A document reads a data block in JSON through the mapping (Selagraph 9); a
+slot with no mapping takes its name as written.
+
+== Step 6 — Add the document profile
+
+The document profile declares the concepts a document has and a data model
+does not. A class that is the type of a section declares its role, its
+content model and its title region:
+
+[source,lml]
+----
+region rice.limit.title {
+  lang.en { Limit }
+  lang.fr { Limite }
+}
+
+profile rice {
+  class Limit < Requirement {
+    role: section
+    content: {
+      requires: [title, statement]
+      allows: [note, table, formula]
+      title: region(rice.limit.title)
+    }
+  }
+}
+----
+
+`role` says the class types a section; `content` says what its content
+requires and admits; `title` delegates its title to the region `rice.limit.title`
+(Selagraph 15).
+
+== Step 7 — Declare a function, a projection and a shorthand
+
+[source,lml]
+----
+profile rice {
+  fn rice.fn.percent(m: quantity) -> quantity {
+    convert(m * 100, to: "%")
+  }
+
+  projection mathml { target: "mathml" }
+  projection svg    { target: "svg" }
+
+  config {
+    section.refsig: { default: "Clause" }
+  }
+
+  meta {
+    language: string
+    revdate: date
+  }
+
+  shorthand strong: "**"
+}
+----
+
+A function is pure (Selagraph 4); a projection names a target (Selagraph 11);
+a configuration option is read from a module block of a document (Selagraph
+2); metadata declares the module's metadata schema; a shorthand adds a
+spelling to the inline syntax.
+
+== Step 8 — Version and deprecate
+
+A model declares its version and marks what changes:
+
+[source,lml]
+----
+version: "1.0"
+
+@since: "1.0"
+class Limit { … }
+
+@deprecated: "1.1", replacement: rice.limit
+class LegacyLimit { … }
+----
+
+A deprecated declaration is reported when used, with its replacement; it is
+not removed while a document uses it (Selagraph 4).
+
+== Step 9 — Import the model in a document
+
+A document imports the model and types its nodes by value:
+
+[source,text]
+----
+`preamble
+use rice from "models/rice.selm"
+
+~~ Limit
+type: rice.limit
+
+The mass fraction of moisture shall not exceed 15 %.
+----
+
+`use rice from "models/rice.selm"` imports the model declared at the path
+(Selagraph 2). The section's type value `rice.limit` resolves to the class
+`Limit` of the `rice` namespace.
+
+== Step 10 — Check the document
+
+[source,sh]
+----
+selagraph check document.sel
+----
+
+The validator checks the document against the model: a required slot, a
+cardinality, a type, a value outside its enum or its pattern, and a
+reference (Selagraph 17). A diagnostic names the model, the class, the slot
+and a suggestion.
+
+== Step 11 — Project the model
+
+The model's projections are the targets of its instances:
+
+[source,sh]
+----
+selagraph materialize document.sel --to jsonld
+----
+
+The JSON-LD projection types every node by the IRI of its class under the
+namespace, and generates its `@context` from the namespaces (Selagraph 13).
+
+== Where to go next
+
+* Selagraph 4, The model layer — the normative statement of the model layer.
+* Selagraph 13, Namespaces, IRIs, and the semantic graph — namespaces and
+  alignment.
+* Selagraph R5, Model library catalogue — the models already written.
+
+[bibliography]
+== Bibliography
+
+* [[[selagraph-4-the-model-layer,Selagraph 4]]] Selagraph 4, The model layer
+* [[[selagraph-13-namespaces-iris-and-the-sem,Selagraph 13]]] Selagraph 13, Namespaces, IRIs, and the semantic graph
+* [[[selagraph-17-validation-diagnostics-and,Selagraph 17]]] Selagraph 17, Validation, diagnostics, and limits
+* [[[lutaml-model-language-lml-rs-3001-rs-301,LutaML Model Language (LML)]]] LutaML Model Language (LML), RS 3001, RS 3010
