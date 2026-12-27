@@ -1121,6 +1121,45 @@ the model is not loaded.
 2. A conforming processor SHALL verify the checksum of a locked model before
    loading it.
 
+== Namespace alignment
+
+=== Alignment
+
+==== Purpose
+
+A model may declare that a term of its namespace corresponds to an external
+term: the declaration is an *alignment*, and `same-as` states the strongest
+correspondence, identity of meaning.
+
+==== Syntax
+
+.An alignment
+[example]
+====
+The term is aligned to an external term by its IRI.
+
+[source,text]
+----
+align rice.moisture same-as "http://qudt.org/vocab/quantitykind/MassFraction" <1>
+align rice.mass close-match "http://qudt.org/vocab/quantitykind/Mass"
+----
+<1> An external term by its IRI
+====
+
+==== Notes
+
+An alignment is data: it projects to the semantic graph (Core 0, *projection*)
+and to JSON-LD (Extension 3). The kinds of correspondence are `same-as` for
+identity of meaning, `close-match` for a near correspondence and `related` for
+an association.
+
+==== Implementation notes
+
+1. A conforming processor SHALL read an alignment declaration and its
+   correspondence kind.
+2. A conforming processor SHALL report an unknown correspondence kind as a
+   diagnostic.
+
 == A worked model
 
 === The model

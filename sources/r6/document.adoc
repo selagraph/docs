@@ -19,8 +19,7 @@ terms defined across the series, with the document that defines each.
 
 A term of this glossary names, in parentheses, the document of the series
 that defines it; the definition here is a summary. Where a definition and its
-source differ, the source governs. A term with no document named is a term of
-the tooling only.
+source differ, the source governs.
 
 == Syntax and the model graph
 
@@ -107,7 +106,7 @@ a text form with a parse and a render operation, bound to a type (Extension 2)
 
 === data block
 a block whose type, format and content are read into instances of its type
-(9)
+(Extension 2)
 
 === wire mapping
 the binding declared by a model from a slot to its name in a wire format (Extension 2)
@@ -117,15 +116,15 @@ the inclusion of the root instance of another document at a position in the
 graph (Extension 2)
 
 === collection
-several documents composed into one publication (Extension 2)
+several documents composed into one publication (Extension 11)
 
 === collection manifest
 the declaration of a collection: its member documents, their roles and their
-order (Extension 2)
+order (Extension 11)
 
 === cross-document reference
 a reference from one document of a collection to an anchor of another, written
-`docid#anchor` (Extension 2)
+`docid#anchor` (Extension 11)
 
 == Values, expressions and evaluation
 
@@ -138,7 +137,7 @@ a number with a unit, optionally an uncertainty and significant figures (Extensi
 
 === record
 an ordered set of named fields whose names and types are declared by a class
-(5)
+(Extension 6)
 
 === ordered map
 an ordered set of key-value entries whose keys are not declared by a class (Extension 6)
@@ -195,7 +194,7 @@ the name of an output form: `html`, `pdf`, `xml`, `json`, `svg`, `jsonld`,
 
 === output directive
 the `output` declaration of a document that states a target and its options
-(11)
+(Extension 3)
 
 === styling hook
 a `class`, `role` or `span` value a document attaches to a node for a
@@ -225,11 +224,11 @@ a declaration that a term of a namespace is the same as an external term (Extens
 
 === alignment
 a declaration of correspondence between a namespace and an external vocabulary
-(13)
+(Extension 1)
 
 === canonicalization
 the deterministic serialization of the semantic graph, used for hashing and
-signing (Extension 1)
+signing (Core II)
 
 === language code
 an ISO 639 code of a language (Core I)
@@ -239,7 +238,7 @@ an ISO 15924 code of a script (Core I)
 
 === conversion-system code
 an ISO 24229 code of a written-language conversion system, of four segments
-(15)
+(Core I)
 
 === localized value
 a value that carries a value per language (Core I)
@@ -250,7 +249,7 @@ required language (Core I)
 
 === transliteration
 the conversion of a text from one script or spelling to another by a
-conversion system (Core I)
+conversion system (Extension 6)
 
 === ruby
 an annotation written above or beside a run of text, typically a reading (Core I)
@@ -265,7 +264,7 @@ form (Extension 5)
 
 === round-trip loss
 the difference between a graph before and after a serialization and a parse
-(17)
+(Extension 5)
 
 === classification
 a level assigned to content: public, internal, confidential, secret (Extension 7)
@@ -275,7 +274,7 @@ the classification a node has after the scoping rules are applied (Extension 7)
 
 === chain anchor
 a signed record of a payload hash, its parents, its signer and its timestamp
-(16)
+(Extension 7)
 
 === capability
 a key or a right that enables an operation: viewer, reader, decryptor,
@@ -295,7 +294,7 @@ a test node that verifies a requirement, identified by a URI (Extension 9)
 
 === index term
 a term that points at a position of the document and appears in the index
-(18)
+(Extension 9)
 
 === change set
 a set of machine-readable changes to a document (Extension 9)
@@ -321,7 +320,7 @@ a named period of a calendar, with a start and an end (Extension 9)
 
 === version scheme
 a declarative scheme by which a version string is parsed, compared and ordered
-(20)
+(Extension 9)
 
 === diagram
 a value of the diagram model: nodes and the edges between them (Extension 9)
@@ -350,16 +349,16 @@ profile (Extension 8)
 
 === engine
 the implementation of parsing, resolution, evaluation, validation and
-projection, written once
+projection, written once (G5)
 
 === runtime
-a language binding of the engine: Ruby, Python, TypeScript, Rust
+a language binding of the engine: Ruby, Python, TypeScript, Rust (G5)
 
 === language server
-the server that implements the Language Server Protocol for Selagraph
+the server that implements the Language Server Protocol for Selagraph (G5)
 
 === formatter
-the tool that writes a document in canonical form
+the tool that writes a document in canonical form (G5)
 
 [bibliography]
 == Bibliography
@@ -376,3 +375,6 @@ the tool that writes a document in canonical form
 * [[[ext-7-security,Extension 7]]] Selagraph Extension 7, Security, provenance and trust
 * [[[ext-8-annotation,Extension 8]]] Selagraph Extension 8, Annotation profiles
 * [[[ext-9-domains,Extension 9]]] Selagraph Extension 9, Domain models
+* [[[ext-10-change,Extension 10]]] Selagraph Extension 10, Change, diff and review
+* [[[ext-11-collection,Extension 11]]] Selagraph Extension 11, Collections and multi-document composition
+* [[[g5-toolchain,G5]]] Selagraph G5, The toolchain

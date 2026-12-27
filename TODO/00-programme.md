@@ -20,6 +20,7 @@ reference and guide apparatus.
 | Extension 8: Annotation profiles | `sources/ext-annotation/document.adoc` | **drafted** |
 | Extension 9: Domain models | `sources/ext-domains/document.adoc` | **drafted** |
 | Extension 10: Change, diff and review | `sources/ext-change/document.adoc` | **drafted** |
+| Extension 11: Collections and multi-document composition | `sources/ext-collection/document.adoc` | **drafted** |
 | References R1–R8 | `sources/r1`–`sources/r8` | drafted |
 | Guides G1–G5 | `sources/g1`–`sources/g5` | drafted |
 
