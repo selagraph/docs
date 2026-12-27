@@ -1,4 +1,3 @@
-`preamble
 use rice
 
 data limits from "limits.yaml" as limit-set

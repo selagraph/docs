@@ -1,4 +1,3 @@
-`preamble
 use glossarist
 use iso-standard
 
@@ -20,7 +19,7 @@ type: iso-standard.section.terms
 {
 type: glossarist.concept
 id: paddy
-designation { text: paddy, lang: en, status: preferred }
+designation { text: paddy, locale: "en", status: preferred }
 definition {
   text: rice in the husk
   source: #iso7301
@@ -30,7 +29,7 @@ definition {
 {
 type: glossarist.concept
 id: husked-rice
-designation { text: husked rice, lang: en, status: preferred }
+designation { text: husked rice, locale: "en", status: preferred }
 definition {
   text: rice after removal of the husk
   source: #iso7301

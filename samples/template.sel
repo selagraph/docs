@@ -1,4 +1,3 @@
-`preamble
 use glossarist
 use iso-standard
 
@@ -12,4 +11,4 @@ type: iso-standard.section.terms
 
 { term-entry(#paddy) }
 
-assert count(sections[type ~= "*.section.terms"]) == 1
+assert count(sections[? type ~= "*.section.terms"]) == 1

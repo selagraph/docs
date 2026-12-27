@@ -1,4 +1,3 @@
-`preamble
 use rice from "models/rice.selm"
 use relaton
 

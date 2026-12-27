@@ -2,6 +2,7 @@
 metanorma:
   source:
     files:
+      - sources/core-0/document.adoc
       - sources/core-1/document.adoc
       - sources/core-2/document.adoc
       - sources/ext-model/document.adoc

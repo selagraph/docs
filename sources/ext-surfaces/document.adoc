@@ -279,7 +279,6 @@ A document in the native syntax.
 
 [source,text]
 ----
-`preamble
 use iso-standard
 
 = Rice
@@ -889,10 +888,10 @@ An embedding document may inherit a declared field from its container.
 {
 type: iso-standard.embedded-document
 include "test-report.sel"
-inherit: { language, script } <1>
+inherit: [locale] <1>
 }
 ----
-<1> The embedded document takes the language and script of its container
+<1> The embedded document takes the locale of its container
 ====
 
 ==== Implementation notes
@@ -900,7 +899,7 @@ inherit: { language, script } <1>
 1. A conforming processor SHALL read an embedded document as a document
    instance filling a slot.
 2. A conforming processor SHALL apply the inherited fields of an embedded
-   document.
+   document, `locale` among them.
 
 === Resolution and diagnostics
 
@@ -1040,7 +1039,6 @@ The document uses three surfaces of this extension.
 
 [source,text]
 ----
-`preamble
 use math
 use rice
 use units

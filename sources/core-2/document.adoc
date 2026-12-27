@@ -236,7 +236,6 @@ The document imports the model and types a block by its class.
 
 [source,text]
 ----
-`preamble
 use rice from "models/rice.selm" <1>
 
 ~~ Sample
@@ -636,8 +635,10 @@ region.
 [source,lml]
 ----
 region rice.scope.title {
-  lang.en { Scope }
-  lang.fr { Domaine d'application }
+  title: {
+    en: "Scope"
+    fr: "Domaine d'application"
+  }
 }
 
 profile rice {
@@ -744,7 +745,6 @@ at a path.
 
 [source,text]
 ----
-`preamble
 use iso-standard
 use rice from "models/rice.selm"
 ----
@@ -772,7 +772,6 @@ Two models that declare the same name differently conflict.
 
 [source,text]
 ----
-`preamble
 use rice
 use grain
 ----
@@ -830,7 +829,6 @@ A document may state the version of a model it requires.
 
 [source,text]
 ----
-`preamble
 use rice from "models/rice.selm" version: "1.0"
 ----
 ====
@@ -864,7 +862,6 @@ elements and attributes become slots.
 
 [source,text]
 ----
-`preamble
 use iso-standard from "schemas/iso-standard.xsd"
 ----
 ====
@@ -913,15 +910,14 @@ over the document's own model.
 
 [source,text]
 ----
-`preamble
 use iso-standard
 
 ~~ Summary
 type: iso-standard.section.clause
 
-There are { count(sections[type ~= "*.clause"]) } clauses in this document.
+There are { count(sections[? type ~= "*.clause"]) } clauses in this document.
 
-assert count(sections[type ~= "*.section.scope"]) == 1
+assert count(sections[? type ~= "*.section.scope"]) == 1
 ----
 ====
 
@@ -933,7 +929,7 @@ not change the result.
 
 [source,text]
 ----
-let total = count(sections[type ~= "*.clause"])
+let total = count(sections[? type ~= "*.clause"])
 
 ~~ Summary
 type: iso-standard.section.clause
@@ -1066,7 +1062,7 @@ A function declares its parameters and its result type.
 [source,text]
 ----
 fn clause-count(s: iso-standard.section) -> number { <1>
-  count(s.sections[type ~= "*.clause"])
+  count(s.sections[? type ~= "*.clause"])
 }
 
 ~~ Summary
@@ -1109,7 +1105,7 @@ scope. A binding is evaluated once, in the frame of its introduction.
 ==== Purpose
 
 `for` evaluates its body for each element of a list; `repeat` evaluates its body
-a number of times; `when` evaluates its body when a condition is true.
+a number of times; `if` evaluates its body when a condition is true.
 
 ==== Syntax
 
@@ -1121,7 +1117,7 @@ elements.
 
 [source,text]
 ----
-for s in sections[type ~= "*.clause"] where s.obligation == "normative" {
+for s in sections[? type ~= "*.clause"] where s.obligation == "normative" {
   ~~ { s.title }
   type: iso-standard.section.clause
 }
@@ -1145,14 +1141,14 @@ repeat 3 as i {
 ----
 ====
 
-.A when block
+.An if block
 [example]
 ====
-A `when` block runs when its condition is true.
+An `if` block runs when its condition is true.
 
 [source,text]
 ----
-when count(sections) > 0 {
+if count(sections) > 0 {
   {
   type: note
 
@@ -1210,7 +1206,7 @@ A `for` over an empty list produces nothing and is not an error.
 
 ==== Implementation notes
 
-1. A conforming evaluator SHALL evaluate `for`, `repeat` and `when` as this
+1. A conforming evaluator SHALL evaluate `for`, `repeat` and `if` as this
    section specifies.
 2. A conforming evaluator SHALL bind the loop object with `index`, `first`,
    `last` and `length`.
@@ -1235,7 +1231,7 @@ A rule names itself, walks a selection and produces content.
 [source,text]
 ----
 rule abbreviations {
-  for s in sections[type ~= "*.abbreviation"] { <1>
+  for s in sections[? type ~= "*.abbreviation"] { <1>
     term: s.term
     definition: s.definition
   }
@@ -1252,7 +1248,7 @@ A rule may derive whole sections.
 [source,text]
 ----
 rule table-of-contents {
-  for s in sections[type ~= "*.clause"] {
+  for s in sections[? type ~= "*.clause"] {
     ~~ { s.title }
     type: iso-standard.section.clause
   }
@@ -1312,7 +1308,7 @@ An assertion names a property of the document.
 
 [source,text]
 ----
-assert count(sections[type ~= "*.section.scope"]) == 1 <1>
+assert count(sections[? type ~= "*.section.scope"]) == 1 <1>
 assert count(terms) > 0
 ----
 <1> The scope is unique
@@ -1370,8 +1366,8 @@ types and its modules.
 [source,text]
 ----
 This clause is at { this.path } and is of type { this.type }. <1>
-The loaded modules are { modules.loaded | join(", ") }.
-The available types are { types.available | join(", ") }.
+The loaded modules are { modules.loaded |> join(", ") }.
+The available types are { types.available |> join(", ") }.
 ----
 <1> `this` and `self` are the current node
 ====
@@ -1383,8 +1379,8 @@ A type may be described: its class, slots, subtypes and functions.
 
 [source,text]
 ----
-The slots of this type are { model.describe(this.type).slots | join(", ") }.
-Its subtypes are { model.describe(this.type).subtypes | join(", ") }.
+The slots of this type are { model.describe(this.type).slots |> join(", ") }.
+Its subtypes are { model.describe(this.type).subtypes |> join(", ") }.
 ----
 ====
 
@@ -1395,7 +1391,7 @@ The references of a node and the nodes that reference it are available.
 
 [source,text]
 ----
-This node is referenced by { backrefs(this) | count } nodes.
+This node is referenced by { backrefs(this) |> count } nodes.
 ----
 ====
 
@@ -1630,7 +1626,7 @@ A call may stand wherever an expression stands.
 
 [source,text]
 ----
-term: { term-entry(#paddy) }
+term: = term-entry(#paddy)
 ----
 ====
 

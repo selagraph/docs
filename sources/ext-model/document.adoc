@@ -151,7 +151,7 @@ profile rice {
   }
 
   region rice.scope.title {
-    lang.en { Scope }
+    title: { en: "Scope" }
   }
 }
 ----
@@ -164,7 +164,6 @@ A document may declare a local shorthand, a local prefix and a local view.
 
 [source,text]
 ----
-`preamble
 use rice
 
 prefixes {
@@ -650,29 +649,47 @@ which a title is delegated to the model.
 .A region
 [example]
 ====
-A region declares a title per language.
+A region declares its title as a localized value: a map from locale tags to
+strings.
 
 [source,lml]
 ----
 region rice.scope.title {
-  lang.en { Scope } <1>
-  lang.fr { Domaine d'application } <2>
+  title: { <1>
+    en: "Scope"
+    fr: "Domaine d'application"
+  }
 }
 ----
-<1> The title in English
-<2> The title in French
+<1> The title per locale
 ====
 
 .A heading that delegates its title
 [example]
 ====
-A heading may take its title from the region.
+The class binds its title slot to the region, so a heading of the class with
+no literal title takes the title of the region in the locale of the document.
 
 [source,text]
 ----
-~~ { rice.scope } <1>
+~~ <1>
+type: rice.scope
 ----
-<1> The title is the title of the region in the language of the document
+<1> A heading with no literal title
+====
+
+.An explicit delegation
+[example]
+====
+A heading may name the region itself with `title-from`.
+
+[source,text]
+----
+~~
+type: rice.scope
+title-from: rice.scope.title <1>
+----
+<1> The region that supplies the title in the locale of the document
 ====
 
 .A literal override
@@ -682,20 +699,20 @@ A literal title overrides the region.
 
 [source,text]
 ----
-~~ Domaine d'application
+~~ Domaine d'application <1>
 type: rice.scope
 ----
+<1> The literal title is an override
 ====
 
 ==== Notes
 
-A region with no title in the language of the document falls back through the
+A region with no title in the locale of the document falls back through the
 fallback chain (Selagraph Extension 6).
 
 ==== Implementation notes
 
-1. A conforming processor SHALL resolve a region in the language of the
-   document.
+1. A conforming processor SHALL resolve a region in the locale of the document.
 2. A conforming processor SHALL record a literal title as an override.
 
 === Function declarations
@@ -880,7 +897,6 @@ The implementation knows the model by name.
 
 [source,text]
 ----
-`preamble
 use iso-standard <1>
 ----
 <1> Imports the vocabulary of the model
@@ -893,7 +909,6 @@ The model is declared by the document at the path.
 
 [source,text]
 ----
-`preamble
 use rice from "models/rice.selm" <1>
 ----
 <1> The path is relative to the document
@@ -947,7 +962,6 @@ Two models that declare the same name differently are reported.
 
 [source,text]
 ----
-`preamble
 use rice
 use grain <1>
 ----
@@ -1021,7 +1035,6 @@ A document may state the version of a model it requires.
 
 [source,text]
 ----
-`preamble
 use rice from "models/rice.selm" version: "1.0"
 ----
 ====
@@ -1077,8 +1090,10 @@ class Limit {
 }
 
 region rice.limit.title {
-  lang.en { Limit }
-  lang.fr { Limite }
+  title: {
+    en: "Limit"
+    fr: "Limite"
+  }
 }
 
 profile rice {
@@ -1105,7 +1120,6 @@ The document imports the model, configures it and fills it.
 
 [source,text]
 ----
-`preamble
 use rice from "models/rice.selm"
 
 rice {
@@ -1117,7 +1131,8 @@ meta {
   revdate: 2026-12-27
 }
 
-~~ { rice.limit }
+~~
+type: rice.limit
 
 The mass fraction of moisture shall not exceed
 { rice.fn.percent(15 %) }.
@@ -1157,10 +1172,10 @@ A document that fills every class and every constraint of the model.
 
 [source,text]
 ----
-`preamble
 use rice from "models/rice.selm"
 
-~~ { rice.limit }
+~~
+type: rice.limit
 
 The mass fraction of moisture shall not exceed 15 %.
 
@@ -1171,7 +1186,7 @@ mass: 2.5 µg
 moisture: 15 %
 }
 
-assert count(sections[type ~= "rice.limit"]) == 1
+assert count(sections[? type ~= "rice.limit"]) == 1
 ----
 ====
 

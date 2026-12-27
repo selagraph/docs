@@ -228,7 +228,6 @@ A document uses the classes of the document model.
 
 [source,text]
 ----
-`preamble
 use iso-standard
 
 = Rice
@@ -812,7 +811,7 @@ The concept has a designation, a definition and a relation.
 {
 type: glossarist.concept
 id: paddy
-designation { text: paddy, lang: en, status: preferred } <1>
+designation { text: paddy, locale: "en", status: preferred } <1>
 definition {
   text: rice in the husk
   source: #iso7301
@@ -837,7 +836,7 @@ type: iso-standard.section.terms
 {
 type: glossarist.concept
 id: paddy
-designation { text: paddy, lang: en, status: preferred }
+designation { text: paddy, locale: "en", status: preferred }
 definition { text: rice in the husk, source: #iso7301 }
 }
 ----
@@ -991,22 +990,23 @@ description: "Extraneous matter: organic"
 .A sorted collection
 [example]
 ====
-The collection declares its sort and its language.
+The collection declares its sort and its locale.
 
 [source,text]
 ----
 {
 type: glossarist.concept-collection
 sort: collation
-lang: en
+locale: "en" <1>
 }
 ----
+<1> The locale whose collation sorts the collection
 ====
 
 ==== Implementation notes
 
 1. A conforming processor SHALL read a code list and its entries.
-2. A conforming processor SHALL sort a collection by the sort of the language.
+2. A conforming processor SHALL sort a collection by the sort of the locale.
 
 == Quantitative, temporal and version semantics
 
@@ -1577,7 +1577,7 @@ class Entry {
 
 profile demo {
   region demo.entry.title {
-    lang.en { Entry }
+    title: { en: "Entry" }
   }
 
   projection demo-html { target: "html" }
@@ -1592,7 +1592,6 @@ The document imports the model and fills its class.
 
 [source,text]
 ----
-`preamble
 use demo from "models/demo.selm"
 
 {
@@ -1624,7 +1623,6 @@ The document fills every class of the domain model.
 
 [source,text]
 ----
-`preamble
 use demo from "models/demo.selm"
 
 {
@@ -1660,7 +1658,6 @@ A requirement, a formula and a decision in one graph.
 
 [source,text]
 ----
-`preamble
 use iso-standard
 use math
 use edoxen

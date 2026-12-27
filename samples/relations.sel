@@ -1,4 +1,3 @@
-`preamble
 use relaton
 use glossarist
 
@@ -8,7 +7,7 @@ type: demo.section
 {
 type: glossarist.concept
 id: paddy
-designation { text: paddy, lang: en, status: preferred }
+designation { text: paddy, locale: "en", status: preferred }
 related { type: broader, concept: #rice }
 related { type: part-of, concept: #grain }
 }
@@ -16,7 +15,7 @@ related { type: part-of, concept: #grain }
 {
 type: glossarist.concept
 id: rice
-designation { text: rice, lang: en, status: preferred }
+designation { text: rice, locale: "en", status: preferred }
 }
 
 {

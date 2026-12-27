@@ -520,7 +520,7 @@ A call may fill a slot.
 
 [source,text]
 ----
-term: { term-entry(#paddy) }
+term: = term-entry(#paddy)
 ----
 ====
 
@@ -550,7 +550,7 @@ The call fills a slot value.
 
 [source,text]
 ----
-subject: { term-entry(#paddy) }
+subject: = term-entry(#paddy)
 ----
 ====
 
@@ -893,7 +893,6 @@ The document calls the template and fills the classes.
 
 [source,text]
 ----
-`preamble
 use rice
 
 ~~ Terms

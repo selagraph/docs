@@ -811,7 +811,6 @@ The text exercises the constructs of the profile.
 
 [source,text]
 ----
-`preamble
 use annotation
 use cham
 

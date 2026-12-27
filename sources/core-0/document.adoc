@@ -1,0 +1,422 @@
+= Selagraph Core 0: The model graph
+:docnumber: Core 0
+:edition: 1
+:revdate: 2026-12-27
+:copyright-year: 2026
+:language: en
+:title-main-en: Selagraph Core 0 — The model graph
+:doctype: standard
+:status: working-draft
+:mn-document-class: ribose
+:mn-output-extensions: xml,html,pdf,rxl
+:local-cache-only:
+
+.Foreword
+This document is the architectural preface of the Selagraph Core. It states
+what Selagraph is: a model graph authoring language whose graph contains text,
+LML models and imported models, and whose graph is programmable and is
+projected and flattened into configurable formats.
+
+== Introduction
+
+Selagraph is a model graph authoring language. A Selagraph document is not
+text with markup and not a template over data: it is a *model graph* — a typed
+graph of model nodes and text — authored in a textual surface, computed by a
+pure evaluator, and projected into every output form.
+
+The model graph is not a single model. It contains:
+
+* the *text model*: text runs, paragraphs, sections, inline spans;
+* the *LML models*: the vocabularies that type the graph, written in the
+  LutaML Model Language;
+* the *imported models*: Relaton bibliographic items, glossarist concepts,
+  pubid identifiers, edoxen decisions, CHAM annotations, and any model a
+  document imports.
+
+A node of the graph may be an instance of any of these models. Text is a model
+too: a paragraph is a node whose content is a sequence of text nodes, and a
+text node is a model instance like any other.
+
+The graph is *programmable*. Expressions walk it, rules derive content from it,
+templates construct model nodes, views select projections, and assertions check
+properties of it. Evaluation is a pure function of the document, its models,
+its inputs and its options.
+
+The graph is *projected and flattened*. A projection carries the graph to an
+output representation; a flattening carries it to a flat, configurable format —
+JSON, YAML, XML, CSV, a text report — according to a declared mapping. The same
+graph projects to HTML, PDF, SVG, JSON-LD and a flattened table without change
+to the document.
+
+This is model-to-text programming: the model is the source, the text is a
+projection, and the program that produces the text is written in the same
+language that fills the model.
+
+=== Purpose and scope
+
+This specification:
+
+* defines the model graph and the models it contains;
+* states that text is a model and that LML models and imported models are
+  nodes of the same graph;
+* defines the programmable model graph: expressions, rules, templates, views
+  and assertions over the graph;
+* defines projection and flattening into configurable formats;
+* states the position of Selagraph among model, markup and programming
+  languages.
+
+=== Conformance
+
+A conforming Selagraph processor SHALL represent a document as one model graph
+whose nodes may be instances of the text model, of LML models and of imported
+models.
+
+A conforming Selagraph processor SHALL evaluate the graph as a pure function of
+the document, the loaded models, the declared inputs and the options.
+
+A conforming Selagraph projection SHALL be a pure function of the graph, its
+target and its options, and a conforming flattening SHALL be a projection to a
+flat format according to a declared mapping.
+
+== Normative references
+
+[bibliography]
+== Normative references
+
+* [[[nr-core-1,Core I]]] Selagraph Core I, The language
+* [[[nr-core-2,Core II]]] Selagraph Core II, Models and evaluation
+* [[[nr-ext-1,Extension 1]]] Selagraph Extension 1, Model import and vocabulary
+* [[[nr-ext-2,Extension 2]]] Selagraph Extension 2, Surfaces and data
+* [[[nr-ext-3,Extension 3]]] Selagraph Extension 3, Projections and output
+* [[[nr-ext-4,Extension 4]]] Selagraph Extension 4, Templates and views
+* [[[nr-ext-5,Extension 5]]] Selagraph Extension 5, Rules, derivation and validation
+* [[[nr-ext-6,Extension 6]]] Selagraph Extension 6, Types and values
+* [[[nr-ext-9,Extension 9]]] Selagraph Extension 9, Domain models
+
+== Terms and definitions
+
+=== model graph
+
+The typed graph of a Selagraph document: nodes that are instances of the text
+model, of LML models or of imported models, joined by containment, slot,
+reference and relation edges.
+
+=== text model
+
+The model of text: text runs, paragraphs, sections, inline spans and their
+content.
+
+=== imported model
+
+A model a document imports: a domain model such as Relaton, glossarist, pubid,
+edoxen or CHAM, or a model authored for the document.
+
+=== programmable model graph
+
+A model graph over which expressions, rules, templates, views and assertions
+compute, and whose evaluation is pure.
+
+=== projection
+
+A pure function from the graph, a target and options to an output
+representation.
+
+=== flattening
+
+A projection of the graph to a flat format — JSON, YAML, XML, CSV or a text
+report — according to a declared mapping.
+
+=== model-to-text programming
+
+The use of the model graph as the source of text: the model is authored and
+computed, and every text is a projection of it.
+
+== The model graph
+
+=== One graph, many models
+
+The model graph is one graph. Its nodes may be instances of different models:
+a section of the text model, a bibliographic item of Relaton, a concept of
+glossarist, an identifier of pubid, a decision of edoxen.
+
+[example]
+====
+A document may mix the text model and imported models in one graph.
+
+[source,text]
+----
+use iso-standard
+use relaton
+use glossarist
+
+~~ Scope
+type: iso-standard.section.scope
+
+{
+type: relaton.bibliographic-item
+id: iso712
+title: Cereals and cereal products — Determination of moisture content
+}
+
+{
+type: glossarist.concept
+id: paddy
+designation { text: paddy, locale: "en", status: preferred }
+}
+----
+====
+
+The models do not merge into one schema. Each model keeps its classes and its
+constraints; the graph holds instances of each, and an edge may join a node of
+one model to a node of another.
+
+=== Text is a model
+
+Text is not a string attached to a node. A paragraph is a node whose content is
+a sequence of text nodes, references and typed inline spans. A text run is a
+node, addressable by path and queryable by type.
+
+[example]
+====
+A paragraph with an inline span and a reference is a sequence of nodes.
+
+[source,text]
+----
+The *mass fraction* of moisture is measured; see { xref(#clause-1) }.
+----
+====
+
+=== LML is the model language
+
+The vocabularies that type the graph are written in the LutaML Model Language.
+A model declares classes, slots, constraints, instances and mappings; the
+document profile adds the concepts a document has and a data model does not
+(Selagraph Extension 1).
+
+=== Imported models
+
+A document imports a model with `use`. The imported model's classes become
+type values; its instances become nodes of the same graph.
+
+[example]
+====
+A document imports a domain model and fills one of its classes.
+
+[source,text]
+----
+use rice from "models/rice.selm"
+
+{
+type: rice.sample
+id: sample-1
+mass: 2.5 µg
+}
+----
+====
+
+=== Edges and identity
+
+The graph has four kinds of edge: containment, slot, reference and relation.
+An edge may join nodes of different models: a concept to its bibliographic
+source, a requirement to the decision that mandates it, a term to the concept
+it designates.
+
+== The programmable model graph
+
+=== Expressions over the graph
+
+An expression walks the graph from an axis and produces a value.
+
+[example]
+====
+An expression selects the clauses and counts them.
+
+[source,text]
+----
+There are { sections where type ~= "*.clause" |> count } clauses.
+----
+====
+
+=== Rules and derivation
+
+A rule derives content from a selection of nodes. The derivation is spliced
+into the graph as authored content.
+
+[example]
+====
+A rule derives a table of contents from the sections.
+
+[source,text]
+----
+rule table-of-contents {
+  for s in sections where type ~= "*.clause" {
+    ~~ { s.title }
+    type: iso-standard.section.clause
+  }
+}
+----
+====
+
+=== Templates and views
+
+A template is a typed model constructor; a view binds a type to its default
+projection.
+
+[example]
+====
+A template constructs a term from a concept; a view projects the formula.
+
+[source,text]
+----
+template term-entry(c: glossarist.concept) -> iso-standard.term {
+  term: c.designation
+  definition: c.definition
+}
+
+view math.formula {
+  show: mathml
+}
+----
+====
+
+=== Assertions and validation
+
+An assertion states a property of the graph; validation checks the graph
+against its models. A programmable model graph can state and check properties
+of itself.
+
+[example]
+====
+An assertion checks the structure of the document.
+
+[source,text]
+----
+assert count(sections where type ~= "*.section.scope") == 1
+----
+====
+
+=== Purity
+
+Evaluation is pure: it reads the document, the loaded models, the declared
+inputs and the options, and produces the graph. It reads no clock, no file, no
+network and no random source.
+
+== Projection and flattening
+
+=== Projection
+
+A projection carries the graph to an output representation: HTML, PDF, SVG,
+JSON-LD, a formula rendering, an attachment set. A projection is a pure
+function of the graph, its target and its options.
+
+[example]
+====
+A document is projected to HTML and to PDF.
+
+[source,text]
+----
+project(document, target: "html")
+project(document, target: "pdf")
+----
+====
+
+=== Flattening into configurable formats
+
+A flattening carries the graph to a flat format according to a declared
+mapping: JSON, YAML, XML, CSV, or a text report. The mapping names the slots
+of the flattened records and the order of the fields.
+
+[example]
+====
+A set of samples is flattened to CSV.
+
+[source,text]
+----
+flatten(samples, to: "csv", fields: [id, mass, moisture])
+----
+====
+
+[example]
+====
+A bibliography is flattened to JSON through the Relaton mapping.
+
+[source,text]
+----
+flatten(bibliography, to: "json", mapping: relaton.json)
+----
+====
+
+=== The projection matrix
+
+The projection matrix names, for each type, the projections its model declares
+and the targets they serve. The matrix is data: it is generated from the
+projection declarations of the loaded models.
+
+=== Escaping and presentation
+
+The projection escapes for its own syntax; the language has no presentation
+semantics. A flattening chooses the flat format's quoting and delimiter rules;
+the document does not.
+
+== Model-to-text programming
+
+=== The document as program
+
+A Selagraph document is a program over its own model graph. Its expressions
+read the graph; its rules derive content; its templates construct nodes; its
+assertions check properties; its views select projections. The program is
+declarative and pure.
+
+=== Text as output, model as source
+
+The model is the source; the text is a projection. A document is authored as a
+model fill, computed as a graph, and written as text by a projection. There is
+no text that is not a projection of the model.
+
+=== Round trip
+
+A projection that writes the native syntax round-trips: parse, render and parse
+again produce the same graph. A flattening is not required to round-trip; it is
+a view of the graph for a flat format.
+
+== The position of Selagraph
+
+[cols="1,3",options="header"]
+|===
+| Family | What Selagraph adds
+
+| Markdown, Djot, AsciiDoc | A typed model graph behind the text; vocabulary as data; validation and evaluation.
+| Typst, LaTeX | No presentation in the language; one graph projects to every output.
+| Quarto, Observable | The program is declarative and pure over the model graph, not a host-language script.
+| SysML v2, KerML | Any LML model is a vocabulary; adding a domain imports a model, not a grammar.
+| JSON, YAML, JSON-LD | Text is node content; slots and content models; projections and evaluation.
+| MPS, Xtext | Plain text, readable in any editor, deterministic formatter.
+|===
+
+Selagraph is the only language in this field that is simultaneously a model
+graph, a text, a program and a projection source — with the vocabulary as data
+and no presentation semantics in the language.
+
+== Conformance
+
+A conforming Selagraph processor SHALL represent a document as one model graph
+containing the text model, LML models and imported models, and SHALL evaluate
+it as a pure function of the document, the loaded models, the declared inputs
+and the options.
+
+A conforming projection SHALL be a pure function of the graph, its target and
+its options; a conforming flattening SHALL project the graph to a flat format
+according to a declared mapping.
+
+[bibliography]
+== Bibliography
+
+* [[[core-1-language,Core I]]] Selagraph Core I, The language
+* [[[core-2-evaluation,Core II]]] Selagraph Core II, Models and evaluation
+* [[[ext-1-vocabulary,Extension 1]]] Selagraph Extension 1, Model import and vocabulary
+* [[[ext-2-surfaces,Extension 2]]] Selagraph Extension 2, Surfaces and data
+* [[[ext-3-projections,Extension 3]]] Selagraph Extension 3, Projections and output
+* [[[ext-4-templates,Extension 4]]] Selagraph Extension 4, Templates and views
+* [[[ext-5-rules,Extension 5]]] Selagraph Extension 5, Rules, derivation and validation
+* [[[ext-6-values,Extension 6]]] Selagraph Extension 6, Types and values
+* [[[ext-9-domains,Extension 9]]] Selagraph Extension 9, Domain models
