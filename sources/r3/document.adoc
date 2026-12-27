@@ -25,7 +25,10 @@ what resolves it.
 The prefix of a code names its family: `SG-Lex` for the lexical and syntactic
 layer, `SG-Type` for the model layer, `SG-Ref` for references, `SG-Unresolved`
 for names that resolve to nothing, `SG-Eval` for evaluation, `SG-Surface` for
-surfaces and data, `SG-IO` for files and resources.
+surfaces and data, `SG-IO` for files and resources, `SG-Model` for the registry
+and the lockfile, `SG-Schema` for data validated against a schema,
+`SG-Collection` for collections, `SG-Diff` for diff, merge and review, and
+`SG-Security` for protection, keys and anchors.
 
 == Lexical and syntactic diagnostics
 
@@ -84,6 +87,8 @@ surfaces and data, `SG-IO` for files and resources.
 | SG-Type-012 | A template call names a slot the result type does not declare.
 | Use a slot of the result type.
 | SG-Type-013 | A deprecated class or slot is used.
+| SG-Type-014 | A `match` over a closed type is not exhaustive.
+| Bring a pattern for every member of the type, or an `else`.
 | Use the replacement named in the message; the use remains valid.
 |===
 
@@ -193,6 +198,48 @@ surfaces and data, `SG-IO` for files and resources.
 | Correct the family name; the font model names the families it resolves.
 | SG-IO-005 | An image declares no alternative text.
 | Add `alt` to the image.
+|===
+
+== Registry, schema, collection, diff and security diagnostics
+
+[cols="1,2,3",options="header"]
+|===
+| Code | Meaning | Fix
+
+| SG-Model-001 | A model name does not resolve in the registry.
+| Check the name and the registry; pin the model with a version and a location.
+| SG-Model-002 | A locked model's checksum does not match the resolved model.
+| Re-resolve the model; a changed checksum is a different model.
+| SG-Model-003 | A registry model's version does not satisfy the constraint.
+| Name a version the constraint admits.
+| SG-Schema-001 | A data block's value violates its schema.
+| Give the value the form the schema requires.
+| SG-Schema-002 | A schema cannot be imported.
+| Check the schema file; the error names the construct it could not read.
+| SG-Schema-003 | A data block names a schema it does not declare and its type declares none.
+| Add the `schema:` slot, or use a type whose class carries the schema.
+| SG-Collection-001 | A member's file does not exist, or does not read to a document.
+| Correct the member's `file`.
+| SG-Collection-002 | Two members carry the same identifier.
+| Give each member its own identifier.
+| SG-Collection-003 | A cross-document reference names a member the collection does not declare.
+| Add the member to the manifest, or correct the reference.
+| SG-Collection-004 | A cross-document reference names an anchor its member does not carry.
+| Add the anchor to the member, or correct the reference.
+| SG-Diff-001 | A change set cannot be applied as a unit.
+| Split the change set, or resolve the change that fails.
+| SG-Diff-002 | A merge conflict is unresolved.
+| Resolve the conflict with a stated policy, or record the resolution.
+| SG-Diff-003 | A review annotation's state is not one of open, accepted, rejected, resolved.
+| Use one of the four states.
+| SG-Security-001 | A key is used before it is declared.
+| Declare the key before the node that uses it.
+| SG-Security-002 | A deterministic protection names an algorithm that is not synthetic-IV.
+| Use a synthetic-IV algorithm, or drop `deterministic`.
+| SG-Security-003 | A content address does not match the content it retrieves.
+| Verify the store; the content at the address is not the content the address names.
+| SG-Security-004 | A timed declassification is applied before its time.
+| Apply the declassification at or after the declared time.
 |===
 
 == Using the catalogue

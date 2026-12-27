@@ -1,0 +1,37 @@
+# Selagraph Extension 2 — A data block with a schema.
+cases:
+  - id: ext-surfaces/data/001
+    clause: ext-surfaces#data-with-a-schema
+    kind: read
+    modules: [rice]
+    schemas:
+      - schemas/sample.xsd
+    input: |
+      {
+      type: rice.sample
+      format: json
+      schema: "schemas/sample.xsd"
+
+      { "mass": "2.5 µg", "moisture": "15 %" }
+      }
+    expect:
+      node: rice.sample
+      slots:
+        mass: 2.5 µg
+        moisture: 15 %
+  - id: ext-surfaces/data/002
+    clause: ext-surfaces#data-with-a-schema
+    kind: diagnose
+    modules: [rice]
+    schemas:
+      - schemas/sample.xsd
+    input: |
+      {
+      type: rice.sample
+      format: json
+      schema: "schemas/sample.xsd"
+
+      { "mass": "2.5 µg", "moisture": 15 }
+      }
+    expect:
+      codes: [SG-Schema-001]

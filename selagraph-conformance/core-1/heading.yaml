@@ -1,0 +1,33 @@
+# Selagraph Core I — Headings; Title delegation to a region; Headings with no title.
+cases:
+  - id: core-1/heading/001
+    clause: core-1#heading
+    kind: read
+    input: |
+      ~~ Scope
+      type: iso-standard.section.scope
+
+      This document specifies minimum requirements for rice.
+    expect:
+      node: iso-standard.section.scope
+      title: Scope
+      depth: 2
+  - id: core-1/heading/002
+    clause: core-1#title-delegation
+    kind: read
+    modules: [iso-standard]
+    input: |
+      ~~
+      type: iso-standard.section.foreword
+      title-from: iso-standard.foreword
+    expect:
+      node: iso-standard.section.foreword
+      title: Foreword
+  - id: core-1/heading/003
+    clause: core-1#heading
+    kind: diagnose
+    input: |
+      ~~~~~~~ Seven tildes
+      type: iso-standard.section.clause
+    expect:
+      codes: [SG-Lex-008]

@@ -1,0 +1,32 @@
+# Selagraph R7 — Error recovery.
+cases:
+  - id: r7/recovery/001
+    clause: r7#recovery-boundaries
+    kind: diagnose
+    input: |
+      {
+      type: rice.sample
+
+      The block never closes.
+    expect:
+      codes: [SG-Lex-002]
+      preserved: The block never closes.
+  - id: r7/recovery/002
+    clause: r7#recovery-boundaries
+    kind: diagnose
+    input: |
+      ~~ Scope
+      type: iso-standard.section.scope
+
+      This line is fine.
+
+      ~~~~~~~ Too deep
+      type: iso-standard.section.clause
+
+      ~~~~ Fine again
+      type: iso-standard.section.clause
+    expect:
+      codes: [SG-Lex-008]
+      nodes:
+        - iso-standard.section.scope
+        - iso-standard.section.clause

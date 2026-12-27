@@ -1,0 +1,36 @@
+# Selagraph Core I — Predicates; Pipelines; Indexes; match.
+cases:
+  - id: core-1/expression/001
+    clause: core-1#predicates
+    kind: evaluate
+    input: |
+      ~~ Normative references
+      type: iso-standard.section.normref
+      obligation: normative
+
+      ~~ Terms
+      type: iso-standard.section.terms
+      obligation: informative
+    expr: sections[? obligation == "normative"] |> count
+    expect:
+      value: 1
+  - id: core-1/expression/002
+    clause: core-1#indexes
+    kind: evaluate
+    input: |
+      ~~ Scope
+      type: iso-standard.section.scope
+
+      ~~ Normative references
+      type: iso-standard.section.normref
+    expr: sections[0].title
+    expect:
+      value: Scope
+  - id: core-1/expression/003
+    clause: core-1#match
+    kind: evaluate
+    input: |
+      let kind: "annex"
+    expr: match kind { "clause" -> 1, "annex" -> 2, else -> 3 }
+    expect:
+      value: 2

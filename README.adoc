@@ -87,6 +87,9 @@ the toolchain
 
 `samples/`::: the sample corpus, with `rice.sel` as the reference document
 
+`selagraph-conformance/`:: the conformance suite of R8 — the executable
+specification: test cases for the identified examples of the series
+
 `archive/edition-4/`:: the superseded edition-4 sources: Selagraph 1 syntax,
 Selagraph 2 grammar reference, Selagraph 3 Metanorma semantics.
 
