@@ -1,7 +1,7 @@
 use rice from "models/rice.selm"
 
 document {
-  nesting: indentation <1>
+  nesting: indentation
 }
 
 identifier:
@@ -9,7 +9,7 @@ identifier:
   edition: 2
 
 ~~ Scope
-  type: rice.limit <2>
+  type: rice.limit
 
   This is the scope.
 
@@ -21,7 +21,7 @@ requirement:
     Determine the mass fraction of moisture in accordance with ISO 712.
 
 {
-nesting: delimiters <3>
+nesting: delimiters
 type: rice.sample
 id: sample-1
 mass: 2.5 µg
