@@ -1,0 +1,22 @@
+# Selagraph Core II — Validation constraints; Static checking.
+cases:
+  - id: core-2/validation/001
+    clause: core-2#validation-constraints
+    kind: diagnose
+    modules: [rice]
+    input: |
+      {
+      type: rice.sample
+      id: sample-1
+      }
+    expect:
+      codes: [SG-Type-002]
+  - id: core-2/validation/002
+    clause: core-2#static-checking
+    kind: diagnose
+    input: |
+      ~~ Scope
+      type: iso-standard.section.scope
+    expr: sections.name
+    expect:
+      codes: [SG-Unresolved-002]

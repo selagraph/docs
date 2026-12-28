@@ -1,0 +1,62 @@
+# Selagraph Core I — Declarations and the value forms.
+cases:
+  - id: core-1/declaration/001
+    clause: core-1#declarations
+    kind: read
+    input: |
+      {
+      type: rice.sample
+      id: sample-1
+      mass: 2.5 ± 0.1 µg
+      moisture: 15 %
+      tags: [a, b]
+      origin: { x: 1, y: 2 }
+      }
+    expect:
+      node: rice.sample
+      id: sample-1
+      slots:
+        mass: 2.5 ± 0.1 µg
+        tags: [a, b]
+        origin: { x: 1, y: 2 }
+  - id: core-1/declaration/002
+    clause: core-1#text-block
+    kind: read
+    input: |
+      {
+      type: rice.note
+      abstract: |
+        Rice is the seed of the grass species Oryza sativa.
+      }
+    expect:
+      node: rice.note
+      slots:
+        abstract: Rice is the seed of the grass species Oryza sativa.
+  - id: core-1/declaration/003
+    clause: core-1#expression-value
+    kind: evaluate
+    input: |
+      let limit = 15 %
+      {
+      type: rice.sample
+      moisture: = limit * 2
+      }
+    expect:
+      node: rice.sample
+      slots:
+        moisture: 30 %
+  - id: core-1/declaration/004
+    clause: core-1#nesting-style
+    kind: read
+    input: |
+      nesting: indentation
+
+      {
+      type: rice.sample
+      verification:
+        method: inspection
+      }
+    expect:
+      node: rice.sample
+      slots:
+        verification.method: inspection
