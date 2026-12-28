@@ -144,8 +144,9 @@ kind: project    # the bytes of a projection
 ==== Purpose
 
 The suite is one repository, `selagraph/testsuite`: a directory tree with one
-directory per document of the series and one file per clause, the schema of a
-case, the schemas the data cases load, and the gate that validates them.
+directory per document of the series and one file per clause, the syntax-v2
+sample corpus of G4, the schema of a case, the schemas the data cases load, and
+the gate that validates them.
 
 ==== Syntax
 
@@ -163,6 +164,7 @@ selagraph/testsuite/
     ext-surfaces/
       data.yaml
     ...
+  samples/               the syntax-v2 sample corpus of G4 (one sample per feature)
   schema/case.schema.json
   schemas/               the schemas the data cases validate against
   tools/validate.py      the gate
@@ -174,7 +176,9 @@ A runtime includes the suite as a submodule at `testsuite/` and never copies a
 case: a behaviour change updates the case in the suite, and every runtime sees
 it. The gate (`tools/validate.py`) checks the manifest, the layout, every case
 against the schema, the uniqueness and the prefix of every identifier, and the
-schemas a case names; a runtime's CI runs it before its runner.
+schemas a case names; a runtime's CI runs it before its runner. The suite
+also carries the syntax-v2 sample corpus (`samples/`, G4): every runtime parses
+every sample green.
 
 ==== Implementation notes
 
