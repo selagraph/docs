@@ -842,23 +842,32 @@ A message is `message(plural(<n>) { <category>: "<text>", … })` or
 locale of the node and by the selector value: `plural` by the count and
 `select` by the value of the key. The categories of `plural` are the CLDR
 plural categories of the locale (zero, one, two, few, many, other). `{n}` is
-the number the variant is selected by. A message nests: a variant may itself
-be a message. `other` is required. The text of the selected variant replaces
-the message in the evaluated graph.
+the number the variant is selected by; a `plural` message requires `other`,
+and in a `select` message `other` is the fallback for a key that matches no
+variant. A message nests: a variant may itself be a message.
+
+Messages are resolved during evaluation: the evaluated graph carries the text
+of the selected variant, and the authored text is preserved in the unauthored
+graph. The locale of the node is its `locale`, inherited from the nearest
+enclosing node that declares one, else the document's locale, else `en`.
 
 ==== Implementation notes
 
 1. A conforming processor SHALL select the variant by the locale of the node and
    the selector value, using the CLDR plural categories of the locale for
    `plural`.
-2. A conforming processor SHALL substitute the number for `{n}` and the value
-   of the key for a `select` variant.
-3. A conforming processor SHALL evaluate a nested message in the same locale
-   and replace the message by the text of the selected variant.
-4. A conforming processor SHALL report a message without `other` as the
+2. A conforming processor SHALL substitute the number for `{n}` and evaluate a
+   nested message in the same locale, replacing the message by the text of the
+   selected variant in the evaluated graph; the authored text is preserved in
+   the unauthored graph.
+3. A conforming processor SHALL report a `plural` message without `other`, and
+   a `select` message whose key matches no variant and has no `other`, as the
    diagnostic `SG-Type-002` naming the slot `other`.
-5. A conforming processor SHALL report an unreadable message as the diagnostic
-   `SG-Type-001`.
+4. A conforming processor SHALL report an unterminated message, selector,
+   string or variant block as the diagnostic `SG-Lex-003`, and any other
+   malformed message syntax as `SG-Lex-001`.
+5. A conforming processor SHALL report a non-scalar or wrong-type selector as
+   the diagnostic `SG-Type-011`.
 
 === Transliteration
 
