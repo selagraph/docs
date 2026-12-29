@@ -1,0 +1,97 @@
+MEDIA TYPE REGISTRATION TEMPLATE (RFC 6838, Section 5.6)
+========================================================
+
+Type name:
+  application
+
+Subtype name:
+  selagraph
+
+Required parameters:
+  None.
+
+Optional parameters:
+  charset
+    The character encoding of the document. The only permitted value is
+    "UTF-8"; a document is a Unicode text file encoded in UTF-8. If omitted,
+    the value is "UTF-8".
+
+Encoding considerations:
+  A Selagraph document is UTF-8 text. Binary content is never embedded in
+  the document itself; it is referenced by path or URI. Line endings are LF
+  or CRLF. 8bit or quoted-printable or base64 general-purpose transport
+  encodings may be used by transports that require them, but the canonical
+  form is 8bit UTF-8.
+
+Security considerations:
+  Selagraph is a declarative model graph authoring language: a parser reads
+  text, it does not execute code from the document. Two constructs reach
+  outside the text: model imports (`use <module> from "<path>.lml"`,
+  `include "<path>"`) resolve files relative to the document, and external
+  references are URIs. Implementations should resolve imports only within an
+  explicitly permitted base directory and should apply resource limits
+  (document size, nesting depth, expansion of rules and templates) when
+  reading untrusted input. Documents may declare security and provenance
+  requirements (Selagraph Extension 7); those declarations are data for a
+  processor, and reading a document never grants it privileges. The media
+  type does not carry executable content, so it presents no content-sniffing
+  execution hazard beyond that of any UTF-8 text format.
+
+Interoperability considerations:
+  The canonical form of the language is deterministic (Selagraph Core I and
+  Core II; the formatter in G5). Syntax v2 is the edition-5 syntax; the
+  grammar is published in Selagraph R7, *Grammar reference*, with a
+  machine-readable sealed parser artifact described in G5. The file
+  extensions .sel, .selm and .lml share the UTF-8 text model: .sel is a
+  document, .selm a model authored in LML (G3), and .lml an imported LutaML
+  model schema. Producers should emit UTF-8 without a byte-order mark.
+
+Published specification:
+  Selagraph Core I, The language (syntax v2):
+    https://github.com/selagraph/docs/blob/main/sources/core-1/document.adoc
+  Selagraph G5, The toolchain (File conventions):
+    https://github.com/selagraph/docs/blob/main/sources/g5/document.adoc
+  Selagraph specifications:
+    https://www.selagraph.org/docs/
+
+Applications that use this media type:
+  Selagraph engines, language servers and editors (the reference engine
+  selagraph-rs and its CLI `selagraph lsp`), the tree-sitter grammar and
+  VS Code extension, the conformance suite, and projection targets that
+  consume Selagraph source documents.
+
+Fragment identifier considerations:
+  None. Identifiers of the form `#id` and `#id.slot` are document-internal
+  references resolved by the Selagraph engine, not registered URI fragment
+  identifiers.
+
+Additional information:
+  Deprecated alias names for this type:
+    None.
+  Magic number(s):
+    None. A Selagraph document is line-oriented UTF-8 text; there is no
+    magic number.
+  File extension(s):
+    .sel, .selm, .lml
+  Macintosh file type code(s):
+    None.
+
+Person & email address to contact for further information:
+  Selagraph maintainers
+  https://github.com/selagraph/selagraph/issues
+  (a named primary contact and monitored address are supplied by the
+  maintainers at submission)
+
+Intended usage:
+  COMMON
+
+Restrictions on usage:
+  None.
+
+Author:
+  Selagraph maintainers
+  https://www.selagraph.org
+
+Change controller:
+  Selagraph maintainers
+  https://www.selagraph.org

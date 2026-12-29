@@ -1,0 +1,59 @@
+= Selagraph IANA registration dossier
+
+This directory holds the IANA registration dossier for Selagraph's media
+type and file suffixes. It is a *submission dossier*, not a specification
+source: nothing here is built into the published specification site and it is
+not listed in `metanorma.yml`. The normative statements about file
+conventions live in Selagraph G5, *The toolchain*, section _File conventions_.
+
+== What is registered
+
+[cols="1,2,3",options="header"]
+|===
+| Registration | Object | File
+| Media type | `application/selagraph` | `application-selagraph.txt`
+| Structured syntax suffix | `+sel` (RFC 6839) | `suffix-sel.txt`
+| File extensions | `.sel`, `.selm`, `.lml` | recorded in the media type registration
+|===
+
+`application/selagraph` is the media type of a Selagraph document. The
+registration records the three Selagraph file suffixes in its _File
+extension(s)_ field:
+
+* `.sel` — a Selagraph document (Core I, syntax v2);
+* `.selm` — a Selagraph model authored in LML (G3);
+* `.lml` — an imported LutaML model schema.
+
+The structured syntax suffix `+sel` (RFC 6839) lets a derived media type
+name the Selagraph surface explicitly, for example
+`application/vnd.example+sel`. The three suffixes are text suffixes of one
+UTF-8 text format; they are registered together with the media type, as
+RFC 6838 requires for file extensions.
+
+== Submission
+
+The templates follow the registration procedures of RFC 6838, section 5.6
+(media type registration) and RFC 6839, section 3 (structured syntax suffix
+registration). To submit:
+
+. Complete the _Person & email address to contact for further information_
+  and _Author_ fields of both files with a named Selagraph maintainer and a
+  monitored contact address (IANA requires an individual contact; the
+  dossier names the maintainer group and its public tracker until a named
+  contact is supplied).
+. Confirm the _Published specification_ links resolve to the current Core I
+  and G5 documents.
+. Send the two registrations to `iana@iana.org` (and the
+  `media-types@iana.org` review list), following the IANA media type
+  registration process.
+. Once approved, the IANA media types registry entries are the authority for
+  the media type and the file extensions; G5, section _File conventions_,
+  points to this dossier.
+
+== Files
+
+* `application-selagraph.txt` — media type registration template for
+  `application/selagraph` (RFC 6838, section 5.6).
+* `suffix-sel.txt` — structured syntax suffix registration template for
+  `+sel` (RFC 6839, section 3).
+* `README.adoc` — this overview.
