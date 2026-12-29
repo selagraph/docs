@@ -232,6 +232,8 @@ and the lockfile, `SG-Schema` for data validated against a schema,
 | Resolve the conflict with a stated policy, or record the resolution.
 | SG-Diff-003 | A review annotation's state is not one of open, accepted, rejected, resolved.
 | Use one of the four states.
+| SG-Diff-004 | A diff compares two graphs with different root types.
+| Diff two graphs that share a root type, or compare each root separately.
 | SG-Security-001 | A key is used before it is declared.
 | Declare the key before the node that uses it.
 | SG-Security-002 | A deterministic protection names an algorithm that is not synthetic-IV.
