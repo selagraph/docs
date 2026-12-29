@@ -18,9 +18,9 @@ reference document `rice.sel`.
 == Introduction
 
 The sample corpus is a set of documents in the `samples/` directory of the
-repository. Each sample demonstrates a feature of Selagraph. The reference
-document `rice.sel` is preserved as it was received; the other samples are
-written in the syntax of this edition.
+repository. Each sample demonstrates a feature of Selagraph. Every sample,
+the reference document `rice.sel` included, is written in the syntax of this
+edition.
 
 The samples are illustrative. Where a sample and a specification differ, the
 specification governs.
@@ -28,24 +28,21 @@ specification governs.
 == The reference document: rice.sel
 
 `samples/rice.sel` is the reference document. It is a complete international
-standard for rice, converted from its AsciiDoc source in 2018 and modernized
-to the syntax of edition 4; it is preserved unchanged in this corpus.
+standard for rice, converted from its AsciiDoc source in 2018 and rewritten as
+a model fill-in in the syntax of edition 5.
 
 The reference document exercises:
 
-* the preamble, imports and module metadata;
-* the typed sections, clauses, annexes and terms section;
-* the terms and definitions, in the field-line form of edition 4;
-* requirements and their verification;
+* the preamble, imports and module configuration;
+* the document metadata as the `bibdata` slot of the document model;
+* the typed sections, clauses and annexes with titles delegated to the
+  document model's regions;
+* the terms and definitions as fill-ins of the terminology model (glossarist
+  `Concept`: designations, definitions, notes, sources);
+* the bibliography and normative references as Relaton bibliographic items;
 * formulas and units;
 * references and cross-references;
 * the control constructs: rules and `assert`.
-
-Its migration to this edition is the next pass: the terms and definitions as
-fill-ins of the terminology model (Extension 9), the metadata as the
-metadata schema of its module (Core II), the bibliography as Relaton
-items (Extension 9), and the titles delegated to the document model
-(Core I).
 
 == The samples
 
@@ -53,7 +50,7 @@ items (Extension 9), and the titles delegated to the document model
 |===
 | Sample | Feature
 
-| `samples/rice.sel` | the reference document, in the syntax of edition 4
+| `samples/rice.sel` | the reference document, a model fill-in in the syntax of edition 5
 
 | `samples/nesting.sel` | nesting styles: delimiters and indentation, configured per context
 
