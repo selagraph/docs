@@ -1085,16 +1085,26 @@ schema: "schemas/sample.xsd"
 
 ==== Notes
 
-The schema is imported to a model (Extension 1): a class per type, a slot per
-element or property, a constraint per restriction. A data block whose schema
-the document does not declare uses the class named by its `type`.
+The `schema:` slot names the schema of the data. The schema is imported to a
+model (Extension 1): a class per type, a slot per element or property, a
+constraint per restriction. A data block whose schema the document does not
+declare uses the class named by its `type`; where the type declares none, the
+block is the diagnostic `SG-Schema-003`.
+
+A value that violates the schema is the diagnostic `SG-Schema-001`, naming the
+slot and the constraint; a schema that cannot be imported is `SG-Schema-002`.
 
 ==== Implementation notes
 
 1. A conforming processor SHALL import the named schema as a model and SHALL
    validate the data of the block against it.
-2. A conforming processor SHALL report a value that violates the schema as a
-   diagnostic naming the slot and the constraint.
+2. A conforming processor SHALL report a value that violates the schema as the
+   diagnostic `SG-Schema-001` naming the slot and the constraint.
+3. A conforming processor SHALL report a schema it cannot import as the
+   diagnostic `SG-Schema-002`.
+4. A conforming processor SHALL report a data block whose schema the document
+   does not declare and whose type declares none as the diagnostic
+   `SG-Schema-003`.
 
 == Round-trip classes and loss reports
 
@@ -1118,11 +1128,35 @@ normalized   parse(render(graph)) equals graph after normalization
 ----
 ====
 
+.Declared classes per surface
+[example]
+====
+Each document surface declares the class of the constructs it reads and, for a
+lossy construct, the loss its loss report names.
+
+[cols="1,2,1,2",options="header"]
+|===
+| Surface | Construct | Class | Loss named
+
+| AsciiDoc | headings, paragraphs, lists, tables and code blocks | lossless | —
+| AsciiDoc | inline formatting roles with no graph equivalent | lossy | the role and the text it formatted
+| Markdown | headings of depth one to six, paragraphs, lists and code | lossless | —
+| Markdown | a heading of depth beyond six | lossy | the heading and its excess depth
+| Markdown | raw HTML | normalized | the raw block is kept as a raw block
+| reStructuredText | directives with a model construct (note, warning, code) | lossless | —
+| reStructuredText | interpreted text roles with no graph equivalent | lossy | the role and the text it interpreted
+| DOCX | paragraph styles with a model construct (heading, quote, code) | lossless | —
+| DOCX | styles with no model equivalent | normalized | the style name and its formatting are kept as an annotation
+| DOCX | tracked changes and comments | lossy | the change, its author and its date
+|===
+====
+
 ==== Notes
 
 A surface declares the class it holds for each construct it reads. The round
 trip (Core II, *Round trip*) produces a *loss report* naming every difference
-between the graph before and the graph after.
+between the graph before and the graph after. AsciiDoc, Markdown,
+reStructuredText and DOCX are the document surfaces with declared classes.
 
 ==== Implementation notes
 

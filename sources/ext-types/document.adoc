@@ -837,14 +837,28 @@ obligation: message(select(obligation) { normative: "shall", recommended: "shoul
 
 ==== Notes
 
-The categories of `plural` are those of the locale (zero, one, two, few, many,
-other); `other` is required. A message nests: a variant may itself be a message.
+A message is `message(plural(<n>) { <category>: "<text>", … })` or
+`message(select(<key>) { <case>: "<text>", … })`. The variant is selected by the
+locale of the node and by the selector value: `plural` by the count and
+`select` by the value of the key. The categories of `plural` are the CLDR
+plural categories of the locale (zero, one, two, few, many, other). `{n}` is
+the number the variant is selected by. A message nests: a variant may itself
+be a message. `other` is required. The text of the selected variant replaces
+the message in the evaluated graph.
 
 ==== Implementation notes
 
 1. A conforming processor SHALL select the variant by the locale of the node and
-   the selector value.
-2. A conforming processor SHALL report a message without `other` as a diagnostic.
+   the selector value, using the CLDR plural categories of the locale for
+   `plural`.
+2. A conforming processor SHALL substitute the number for `{n}` and the value
+   of the key for a `select` variant.
+3. A conforming processor SHALL evaluate a nested message in the same locale
+   and replace the message by the text of the selected variant.
+4. A conforming processor SHALL report a message without `other` as the
+   diagnostic `SG-Type-002` naming the slot `other`.
+5. A conforming processor SHALL report an unreadable message as the diagnostic
+   `SG-Type-001`.
 
 === Transliteration
 

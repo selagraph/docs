@@ -121,6 +121,10 @@ The playground runs the engine compiled to WebAssembly in a browser: a document
 on the left, its diagnostics, its graph and its projections on the right. It
 loads the same models from the registry and shares the formatter.
 
+The playground is published at https://www.selagraph.org/playground/ and runs
+the release's WebAssembly build of the engine; no rule of the language is
+re-implemented in the browser.
+
 == File conventions
 
 A Selagraph document has the suffix `.sel`; a Selagraph model authored in LML

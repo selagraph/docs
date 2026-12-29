@@ -789,16 +789,18 @@ alt: "Moisture loss in hulling" <1>
 ==== Notes
 
 A class may require `alt` for a media node: the content model constraint
-(Extension 1) makes the text a required slot. An accessible projection maps
-the roles of the graph to the semantics of the target: headings to headings,
-lists to lists, tables to tables with header cells and a caption.
+(Extension 1) makes the text a required slot. A media node (`figure`) without
+`alt` is the diagnostic `SG-Type-002` naming the slot `alt`. An accessible
+projection maps the roles of the graph to the semantics of the target:
+headings to headings, lists to lists, tables to tables with header cells and
+a caption.
 
 ==== Implementation notes
 
 1. A conforming accessible projection SHALL emit the structure of the graph as
    the structure of the target.
 2. A conforming processor SHALL report a media node without its required
-   alternative text as a diagnostic.
+   alternative text as the diagnostic `SG-Type-002` naming the slot `alt`.
 
 == A worked example
 

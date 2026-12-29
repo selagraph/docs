@@ -490,6 +490,44 @@ transform rice-to-relaton
    format.
 3. A conforming processor SHALL apply a declared transform.
 
+=== Schema import
+
+==== Purpose
+
+A model may be derived from a schema that is not written in LML: XML Schema
+(XSD), RELAX NG (RNG or RNC), JSON Schema, EXPRESS or UML/XMI. The import
+produces an LML model; a schema language the processor does not support is a
+diagnostic.
+
+==== Syntax
+
+.An imported schema
+[example]
+====
+A schema is imported as a model; its complex types become classes and its
+elements and attributes become slots.
+
+[source,text]
+----
+use iso-standard from "schemas/iso-standard.xsd"
+----
+====
+
+==== Notes
+
+The import produces the LML part of the model only: its classes, slots and
+constraints, and an annotation for every construct of the source schema that
+has no LML equivalent. A profile may be added to the derived model by hand.
+
+==== Implementation notes
+
+1. A conforming processor SHALL import an XSD, RNG, RNC, JSON Schema, EXPRESS
+   or UML/XMI schema as an LML model.
+2. A conforming processor SHALL report a schema language it does not support
+   as the diagnostic `SG-Schema-002`.
+3. A conforming processor SHALL record the information of the source schema
+   that has no LML equivalent as an annotation on the derived class.
+
 == The document profile
 
 === Role
