@@ -68,12 +68,33 @@ selagraph round-trip document.sel
 
 The validator checks a document against its loaded models and prints every
 diagnostic with its stable code, its path, its slot, its value and a suggestion
-(R3).
+(R3). Static checking (Core II, *static checking*) runs before evaluation: an
+unknown slot, an operand or argument of the wrong type, a non-boolean
+condition or a non-exhaustive `match` is reported without evaluating the
+document.
 
 [source,sh]
 ----
 selagraph check document.sel
 ----
+
+== The model registry and the lockfile
+
+A model named without a path resolves through the model registry (Extension 1,
+*The model registry and the lockfile*). The toolchain reads the local registry
+directory named by the `SELAGRAPH_REGISTRY` environment variable, laid out as
+`<module>/<version>/model.lml`, and records the models a document resolved in
+`selagraph.lock` beside the document:
+
+[source,sh]
+----
+SELAGRAPH_REGISTRY=$HOME/.selagraph/registry selagraph lock document.sel
+----
+
+`selagraph lock` resolves every `use` declaration, verifies the checksums of
+an existing lockfile and writes `selagraph.lock`. Every later load verifies the
+locked model's `sha3-256` checksum before loading it; a mismatch is
+`SG-Model-002` and the model is not loaded.
 
 == The projector
 
