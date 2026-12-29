@@ -1,0 +1,35 @@
+lml "1.0"
+
+namespace rice {
+  prefix rice
+  uri "https://example.org/ns/rice#"
+}
+
+models rice {
+  class Requirement {
+    attribute obligation, Obligation { cardinality 1 }
+    attribute statement, String { cardinality 1 }
+    attribute reference, String { pattern "^ISO [0-9]+$" }
+    attribute kind, String { default = "general" }
+  }
+
+  class Limit {
+    attribute statement, String
+  }
+
+  class Sample {
+    attribute mass, String { cardinality 1 }
+    attribute moisture, String
+  }
+
+  class Grain {
+    attribute variety, String
+    attribute length, String
+    attribute width, String
+  }
+
+  enum Obligation {
+    value normative
+    value informative
+  }
+}
