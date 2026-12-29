@@ -55,6 +55,15 @@ A project may check the form without writing it:
 selagraph fmt --check document.sel
 ----
 
+The round trip through the canonical form (Core II, *Round trip*) is reported
+by the toolchain: a lossless round trip prints `lossless` and exits 0, and a
+lossy one prints the path of every difference between the graphs and exits 1.
+
+[source,sh]
+----
+selagraph round-trip document.sel
+----
+
 == The validator
 
 The validator checks a document against its loaded models and prints every
@@ -76,6 +85,15 @@ renders it to a target (Extension 3).
 selagraph materialize document.sel --to json
 selagraph materialize document.sel --to yaml --out out/
 selagraph render document.sel --target html --out out/
+----
+
+The projection matrix a document's loaded models declare (R4, *The projection
+matrix*) is printed as a JSON array of `type`, `model`, `projection` and
+`target` rows, generated from the model declarations only:
+
+[source,sh]
+----
+selagraph matrix document.sel
 ----
 
 == The language server
