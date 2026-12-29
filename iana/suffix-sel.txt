@@ -1,0 +1,71 @@
+STRUCTURED SYNTAX SUFFIX REGISTRATION TEMPLATE (RFC 6839, Section 3)
+=====================================================================
+
+Name:
+  sel
+
+Description:
+  A structured syntax suffix that identifies content in the Selagraph text
+  format, the model graph authoring language specified by Selagraph Core I.
+  A media type of the form <type>/<subtype>+sel denotes a Selagraph
+  document, or a representation derived from one, carried under another
+  media type. The native media type of an unqualified Selagraph document is
+  application/selagraph.
+
+Registration date:
+  (to be completed at submission)
+
+Related media types:
+  application/selagraph
+
+Encoding considerations:
+  Identical to application/selagraph: UTF-8 text, 8bit, LF or CRLF line
+  endings.
+
+Security considerations:
+  Identical to application/selagraph: a parser reads text and does not
+  execute code from the document; imports (`use ... from "<path>"`,
+  `include "<path>"`) resolve relative files and should be confined to an
+  explicit base directory; resource limits apply to untrusted input.
+
+Interoperability considerations:
+  Identical to application/selagraph. Consumers that do not recognise the
+  +sel suffix may treat the representation as unstructured text (the
+  convention of RFC 6839); the underlying media type governs transport.
+
+Published specification:
+  Selagraph Core I, The language (syntax v2):
+    https://github.com/selagraph/docs/blob/main/sources/core-1/document.adoc
+  Selagraph specifications:
+    https://www.selagraph.org/docs/
+
+Applications that use this media type:
+  Selagraph engines, language servers, editors, build and projection
+  pipelines that wrap Selagraph documents in a vendor media type.
+
+Fragment identifier considerations:
+  None.
+
+Additional information:
+  Deprecated alias names for this type:
+    None.
+  Magic number(s):
+    None.
+  File extension(s):
+    .sel, .selm, .lml (as registered with application/selagraph)
+  Macintosh file type code(s):
+    None.
+
+Person & email address to contact for further information:
+  Selagraph maintainers
+  https://github.com/selagraph/selagraph/issues
+  (a named primary contact and monitored address are supplied by the
+  maintainers at submission)
+
+Author:
+  Selagraph maintainers
+  https://www.selagraph.org
+
+Change controller:
+  Selagraph maintainers
+  https://www.selagraph.org

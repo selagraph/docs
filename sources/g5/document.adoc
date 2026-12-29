@@ -176,7 +176,10 @@ re-implemented in the browser.
 A Selagraph document has the suffix `.sel`; a Selagraph model authored in LML
 has the suffix `.selm` (G3); an imported LML schema has the suffix `.lml`. A
 document is served as `application/selagraph`; the media type and the suffixes
-are registered with IANA by the Selagraph maintainers.
+are registered with IANA by the Selagraph maintainers. The registration dossier
+(templates and submission procedure) is in
+link:https://github.com/selagraph/docs/tree/main/iana[`iana/` in the docs
+repository].
 
 == Continuous integration
 
