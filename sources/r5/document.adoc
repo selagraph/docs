@@ -1,7 +1,7 @@
 = Selagraph R5: Model library catalogue
 :docnumber: R5
 :edition: 1
-:revdate: 2026-12-26
+:revdate: 2026-12-30
 :copyright-year: 2026
 :language: en
 :title-main-en: Model library catalogue
@@ -13,8 +13,9 @@
 
 .Foreword
 This document is the catalogue of the model library: the domain models of the
-Selagraph series, their root classes and the document of the series that
-specifies them.
+Selagraph series, their root classes, the document of the series that
+specifies them and, where the model is shipped, the model file of the standard
+model library.
 
 == Introduction
 
@@ -23,112 +24,219 @@ that the specifications of the series define and name. Each model is written
 in LML (Extension 1); this catalogue names each model, its root classes and
 the document that specifies it.
 
+The models of the series that are shipped today are the *standard model
+library*, the repository
+link:https://github.com/selagraph/selagraph-models[selagraph/selagraph-models].
+It carries `iso-standard`, `relaton`, `glossarist`, `pubid`, `units` (the
+`unitsml` family), `edoxen` and `cham` as LML model files with namespaces
+(`https://www.selagraph.org/ns/<family>#`), classes, attributes, enums, key-value
+mappings, regions (delegated titles with translations) and projection profiles.
+
 == Reading the catalogue
 
 A model is named by the first segment of its type values. The catalogue gives
-its root classes and the clause of the series that specifies it. The catalogue
-is a reference; where it and a specification differ, the specification governs.
+its root classes, the clause of the series that specifies it and, where the
+model is in the standard model library, a link to its model directory. The
+catalogue is a reference; where it and a specification differ, the
+specification governs.
 
 == Document and knowledge models
 
-[cols="2,3,4,1",options="header"]
+[cols="2,3,4,1,2",options="header"]
 |===
-| Model | Root classes | Scope | Spec
+| Model | Root classes | Scope | Spec | Library
 
-| document, basicdoc, standoc, iso-standard | Document, Section, Clause, Annex, Foreword, Introduction, Bibliography, Terms | the document model | 18
+| document, basicdoc, standoc, iso-standard | Document, Section, Clause, Annex, Foreword, Introduction, Bibliography, Terms | the document model | 18 | link:https://github.com/selagraph/selagraph-models/tree/main/registry/iso-standard[iso-standard]
 
-| requirement, modspec | Requirement, Verification, ConformanceTest | requirements and conformance tests | 18
+| requirement, modspec | Requirement, Verification, ConformanceTest | requirements and conformance tests | 18 | —
 
-| glossarist | Concept, Designation, DetailedDefinition, ConceptSource, LocalizedConcept, RelatedConcept, ConceptSystem | terminology | 19
+| glossarist | Concept, Designation, DetailedDefinition, ConceptSource, LocalizedConcept, RelatedConcept, ConceptSystem | terminology | 19 | link:https://github.com/selagraph/selagraph-models/tree/main/registry/glossarist[glossarist]
 
-| relaton | BibliographicItem, Citation, DocumentIdentifier, Contributor | bibliography | 19
+| relaton | BibliographicItem, Citation, DocumentIdentifier, Contributor | bibliography | 19 | link:https://github.com/selagraph/selagraph-models/tree/main/registry/relaton[relaton]
 
-| pubid | Pubid, Isbn, Iso, Identifier | identifiers | 19
+| pubid | Pubid, Isbn, Iso, Identifier | identifiers | 19 | link:https://github.com/selagraph/selagraph-models/tree/main/registry/pubid[pubid]
 
-| genericode | CodeList, Entry | code lists | 19
+| genericode | CodeList, Entry | code lists | 19 | —
 |===
 
 == Quantitative and temporal models
 
-[cols="2,3,4,1",options="header"]
+[cols="2,3,4,1,2",options="header"]
 |===
-| Model | Root classes | Scope | Spec
+| Model | Root classes | Scope | Spec | Library
 
-| math (plurimath) | Formula | mathematics | 20
+| math (plurimath) | Formula | mathematics | 20 | —
 
-| units (unitsml, unitsdb) | Quantity, Unit | units and quantities | 20
+| units (unitsml, unitsdb) | Quantity, Unit | units and quantities | 20 | link:https://github.com/selagraph/selagraph-models/tree/main/registry/units[units], link:https://github.com/selagraph/selagraph-models/tree/main/registry/unitsml[unitsml]
 
-| chem (asciichem, chemicalml, chemomer) | Substance, Formula, Reaction | chemistry | 20
+| chem (asciichem, chemicalml, chemomer) | Substance, Formula, Reaction | chemistry | 20 | —
 
-| date, era, han | Date, Era, HanDate | dates and calendars | 20
+| date, era, han | Date, Era, HanDate | dates and calendars | 20 | —
 
-| version (versionian) | Version, VersionScheme | versions | 20
+| version (versionian) | Version, VersionScheme | versions | 20 | —
 |===
 
 == Visual models
 
-[cols="2,3,4,1",options="header"]
+[cols="2,3,4,1,2",options="header"]
 |===
-| Model | Root classes | Scope | Spec
+| Model | Root classes | Scope | Spec | Library
 
-| diagram (etassia) | Diagram, Node, Edge | diagrams | 21
+| diagram (etassia) | Diagram, Node, Edge | diagrams | 21 | —
 
-| vector (eikogram) | Graphic, Shape, Path | vector graphics | 21
+| vector (eikogram) | Graphic, Shape, Path | vector graphics | 21 | —
 
-| raster (eikopixel) | Image | raster images | 21
+| raster (eikopixel) | Image | raster images | 21 | —
 
-| matrix (eikomatrix) | Symbol | matrix symbols, QR | 21
+| matrix (eikomatrix) | Symbol | matrix symbols, QR | 21 | —
 
-| claricle | Visual, Lens | the visual hub | 21
+| claricle | Visual, Lens | the visual hub | 21 | —
 
-| font (fontist, fontisan) | Font, FontFormula, Metrics | fonts as output directives | 21
+| font (fontist, fontisan) | Font, FontFormula, Metrics | fonts as output directives | 21 | —
 
-| gml (ogc-gml) | Feature, Geometry | geospatial | 21
+| gml (ogc-gml) | Feature, Geometry | geospatial | 21 | —
 |===
 
 == Governance, annotation and security models
 
-[cols="2,3,4,1",options="header"]
+[cols="2,3,4,1,2",options="header"]
 |===
-| Model | Root classes | Scope | Spec
+| Model | Root classes | Scope | Spec | Library
 
-| edoxen | Meeting, Agenda, Minutes, Motion, Voting, Decision | meetings and resolutions | 22
+| edoxen | Meeting, Agenda, Minutes, Motion, Voting, Decision | meetings and resolutions | 22 | link:https://github.com/selagraph/selagraph-models/tree/main/registry/edoxen[edoxen]
 
-| annotation | Annotation, Text, Marker, Entry, Registry | the annotation base model | 23
+| annotation | Annotation, Text, Marker, Entry, Registry | the annotation base model | 23 | —
 
-| cham | Book, Piece, Part, Annotation, Registry | Classical Han with annotations | 23
+| cham | Book, Piece, Part, Annotation, Registry | Classical Han with annotations | 23 | link:https://github.com/selagraph/selagraph-models/tree/main/registry/cham[cham]
 
-| security (enprot) | Classification, Protected, Stored, ChainAnchor, Policy, Escrow | security and provenance | 16
+| security (enprot) | Classification, Protected, Stored, ChainAnchor, Policy, Escrow | security and provenance | 16 | —
 
-| collection | Collection, Member | multi-document collections | 14
+| collection | Collection, Member | multi-document collections | 14 | —
 |===
 
 == Core models
 
-[cols="2,3,4,1",options="header"]
+[cols="2,3,4,1,2",options="header"]
 |===
-| Model | Root classes | Scope | Spec
+| Model | Root classes | Scope | Spec | Library
 
-| language | LanguageCode, ScriptCode, ConversionSystem, LocalizedString | language and script | 15
+| language | LanguageCode, ScriptCode, ConversionSystem, LocalizedString | language and script | 15 | —
 
-| namespace | Namespace, Prefix, Term | namespaces and IRIs | 13
+| namespace | Namespace, Prefix, Term | namespaces and IRIs | 13 | —
 
-| surface | Surface, DataBlock | surfaces and data | 9
+| surface | Surface, DataBlock | surfaces and data | 9 | —
 
-| math | Formula | the formula value | 5
+| math | Formula | the formula value | 5 | —
 |===
+
+== The standard library
+
+=== The models
+
+The standard model library ships a model per domain family:
+
+[cols="1,3,4",options="header"]
+|===
+| Module | Namespace | Classes
+
+| `iso-standard` | `https://www.selagraph.org/ns/iso-standard#` | Document, Section, Section.Foreword, Section.Introduction, Section.Scope, Section.Normref, Section.Terms, Section.Clause, Section.Annex, Term, Requirement, Verification, Admonition, Media
+
+| `relaton` | `https://www.selagraph.org/ns/relaton#` | BibliographicItem, Citation, DocumentIdentifier, Contributor
+
+| `glossarist` | `https://www.selagraph.org/ns/glossarist#` | Concept, Designation, ExpressionDesignation, DetailedDefinition, ConceptSource, LocalizedConcept, RelatedConcept, ConceptSystem
+
+| `pubid` | `https://www.selagraph.org/ns/pubid#` | Identifier, Iso, Isbn, Pubid
+
+| `units`, `unitsml` | `https://www.selagraph.org/ns/unitsml#` | Quantity, Unit, Dimension, Prefix, UnitSystem, QuantityKind
+
+| `edoxen` | `https://www.selagraph.org/ns/edoxen#` | Meeting, Agenda, AgendaItem, Minutes, Motion, Voting, VoteCounts, VoteRecord, Decision, Action
+
+| `cham` | `https://www.selagraph.org/ns/cham#` | Book, Piece, Part, Frontmatter, AnnotationSection, Annotation, Reference, Registry, Marker, TextBlock
+|===
+
+Each model declares its namespace and prefix, its classes with their slots,
+constraints (enums, patterns, defaults), its key-value mappings, its
+document-profile projection declarations (so a document that imports the model
+reports its rows in the projection matrix, Selagraph R4) and, where it has
+delegated titles, its regions. The `iso-standard` model declares the regions of
+the boilerplate sections (`iso-standard.foreword`, `iso-standard.introduction`,
+`iso-standard.scope`, `iso-standard.normref`, `iso-standard.terms`,
+`iso-standard.bibliography`, `iso-standard.annex`) with their English and
+French titles, and binds the section classes to their regions in its profile;
+a heading of the class with no literal title takes the title of its region in
+the locale of the document, and `title-from` names a region explicitly (Core I,
+*Title delegation to a region*).
+
+The `units` and `unitsml` entries carry the same model: `units` is the module
+name the specifications and the sample corpus use (`units.quantity`), and
+`unitsml` registers the model under its family name (`unitsml.quantity`).
+
+=== The registry layout
+
+The library's registry is the directory `registry/` of
+selagraph/selagraph-models, in the layout the engine's registry resolution
+reads (Extension 1, *The model registry and the lockfile*):
+
+[source,text]
+----
+$SELAGRAPH_REGISTRY/<module>/<version>/model.lml
+----
+
+For example, `registry/relaton/1.0.0/model.lml` is the model `relaton` version
+`1.0.0`. The registry index `registry/index.yaml` records, for every model
+version, its module, its version, the SHA3-256 checksum of its `model.lml`
+bytes (`sha3-256:` and lowercase hex), its path, its namespace and a
+description.
+
+A document imports a model by name and version constraint when
+`SELAGRAPH_REGISTRY` names the registry directory:
+
+[source,text]
+----
+use relaton@1.0.0
+use units@1
+----
+
+`@1` admits every `1.x` version, `@1.0` every `1.0.x` version and `@1.0.0` is
+exact; a `use` with no version resolves the latest admitted version. The
+resolution records the model, its version, its location and its checksum in
+`selagraph.lock`; a later load verifies the checksum before loading the model
+(`SG-Model-002` when it differs). A document may also import a model file by
+path without the registry (`use relaton from "models/relaton/1.0.0/model.lml"`).
+
+[source,sh]
+----
+export SELAGRAPH_REGISTRY=/path/to/selagraph-models/registry
+selagraph check document.sel
+selagraph lock document.sel
+selagraph matrix document.sel
+----
+
+`model.describe(<type>)` reports the class, its slots, constraints and
+mappings, and `selagraph matrix document.sel` reports the projection
+declarations of the loaded models; both read the same resolved vocabulary as
+validation and materialization.
 
 == The catalogue and the vocabulary
 
 A document imports a model with `use <model>` (Extension 1). The catalogue is
 a data list: a model is available to a document where the implementation
 resolves it. A model whose root class the catalogue names is specified by the
-document named in the last column.
+document named in the Spec column; a model whose Library column links a model
+directory is shipped by the standard model library.
 
 == Conformance
 
 A conforming implementation SHALL resolve the models of this catalogue that it
 ships, and SHALL report a model it does not ship as `SG-Unresolved-003`.
+
+The standard model library is exercised by the conformance suite
+(selagraph/testsuite): the suite mirrors the registry under `models/` and
+carries cases per domain that import the models, fill a Relaton bibliographic
+item, a glossarist concept, a pubid identifier, a unitsml quantity, an edoxen
+decision, a CHAM annotation piece and an iso-standard document clause, report
+their constraint violations, and report their declarations through
+`model.describe` and the JSON-LD projection.
 
 [bibliography]
 == Bibliography
@@ -136,3 +244,4 @@ ships, and SHALL report a model it does not ship as `SG-Unresolved-003`.
 * [[[ext-1-vocabulary,Extension 1]]] Selagraph Extension 1, Model import and vocabulary
 * [[[ext-9-domains,Extension 9]]] Selagraph Extension 9, Domain models
 * [[[ext-8-annotation,Extension 8]]] Selagraph Extension 8, Annotation profiles
+* [[[selagraph-models,selagraph-models]]] The Selagraph standard model library, https://github.com/selagraph/selagraph-models

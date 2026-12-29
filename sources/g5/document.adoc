@@ -117,6 +117,31 @@ matrix*) is printed as a JSON array of `type`, `model`, `projection` and
 selagraph matrix document.sel
 ----
 
+== The model registry
+
+A document imports a model by name through the model registry (Extension 1,
+*The model registry and the lockfile*). The registry is the directory named by
+the `SELAGRAPH_REGISTRY` environment variable, in the layout
+`<module>/<version>/model.lml`: each version of a model is a directory named
+for its version holding the model's `model.lml` file. The standard model
+library [selagraph-models](https://github.com/selagraph/selagraph-models)
+provides the registry under `registry/`, with `registry/index.yaml` recording
+each model version's module, version, SHA3-256 checksum and description.
+
+[source,sh]
+----
+export SELAGRAPH_REGISTRY=/path/to/selagraph-models/registry
+selagraph check document.sel
+selagraph lock document.sel
+----
+
+A `use <module>@<version>` declaration resolves the latest version admitted by
+its constraint (`@1`, `@1.0`, or exact `@1.0.0`) to that `model.lml` file; a
+`use <module> from "<path>"` names a model file directly. `selagraph lock`
+writes `selagraph.lock` next to the document with each resolved model's
+version, location and checksum, and every later load verifies the checksum
+before loading the model (`SG-Model-002` when it differs).
+
 == The language server
 
 The language server implements the Language Server Protocol over the same
