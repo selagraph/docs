@@ -1028,6 +1028,48 @@ keeps the conflict. A protected document merges its plaintext graph (Extension
 1. A conforming processor SHALL record a conflict with both sides.
 2. A conforming processor SHALL NOT resolve a conflict without a stated policy.
 
+=== The merge driver
+
+==== Purpose
+
+A protected document merges through the merge driver of Extension 10: the
+three-way merge records the changes of both sides, and a conflict inside
+protected content records both ciphertext sides and is never silently
+resolved.
+
+==== Syntax
+
+.A merge of a protected document
+[example]
+====
+The merge driver runs the three-way merge over the document's graph; a
+protected node that changed on both sides is a conflict of ciphertext sides.
+
+[source,text]
+----
+merge(base: #base, ours: #ours, theirs: #theirs) <1>
+----
+<1> The merged graph, with a conflict for each protected node changed on both sides
+====
+
+==== Notes
+
+The merge driver compares the canonical serialization (Core II) of the
+protected content, so the ciphertext of an unchanged protected node is the
+same on both sides. A conflict records `ours` and `theirs` as the ciphertext
+of the two sides; in the Engyon protected text the conflict is a `CONFLICT`
+directive. A conflict inside protected content is never resolved without a
+stated policy (Extension 10, *Three-way merge*).
+
+==== Implementation notes
+
+1. A conforming processor SHALL merge a protected document through the
+   three-way merge driver of Extension 10.
+2. A conforming processor SHALL record both sides of a change made on both
+   sides, and both ciphertext sides of a conflict inside protected content.
+3. A conforming processor SHALL NOT resolve a conflict inside protected
+   content without a stated policy.
+
 == A worked example
 
 === A protected document

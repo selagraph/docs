@@ -1982,11 +1982,22 @@ identifier {
 A normalization is never lossy: a run that cannot be normalized without losing
 content is left as authored and reported.
 
+The formatter writes the canonical text form of a document. Its guarantees are
+that formatting is idempotent, that formatting does not change the meaning of
+the document, and that formatting does not change the diagnostics of the
+document.
+
 ==== Implementation notes
 
 1. A conforming processor MAY apply the normalizations of this section.
 2. A conforming processor SHALL report every normalization it applies.
 3. A conforming processor SHALL NOT apply a lossy normalization.
+4. A conforming formatter SHALL be idempotent: formatting a formatted document
+   changes nothing.
+5. A conforming formatter SHALL preserve the graph: the formatted document
+   parses to the same graph as its source.
+6. A conforming formatter SHALL preserve the diagnostics: the formatted
+   document produces the same diagnostics as its source.
 
 === Limits
 
@@ -2208,19 +2219,48 @@ canonical(graph) -> bytes
 ----
 ====
 
+.Two authored orders, one canonical form
+[example]
+====
+The canonical serialization follows the declaration of the class, not the order
+in which the document wrote its slots: two documents that fill the same slots
+serialize to the same bytes.
+
+[source,text]
+----
+~~ Scope
+type: demo.sample
+second: b
+first: a
+----
+====
+
 ==== Notes
 
-The canonical form is locale-neutral, uses no insignificant whitespace and
-orders a map by key. A node is serialized by its type, its slots in the order
-of the class declaration and its content in graph order. Two graphs that are
-equal serialize to the same bytes.
+The canonical form is compact UTF-8: it carries no insignificant whitespace,
+and a map is ordered by key. A node is serialized by its type; its identifier
+and its locale where present; its slots in the order of the class declaration,
+the remaining slots by name after them; and its content in graph order.
+
+A value is encoded as in the JSON projection (Extension 3): a text as a JSON
+string, a number as a JSON number, a quantity as its rendered text, a boolean
+as a JSON boolean, nil as `null`, a localized value as an object of locale to
+text, a list as an array, a map as an object, a reference as `#id`, an
+expression as `= expr` and a nested node as a node object.
+
+Two graphs that are equal serialize to the same bytes, whatever order their
+documents were authored in. The canonical serialization is the input to
+hashing and signing and the comparison behind diffing.
 
 ==== Implementation notes
 
 1. A conforming processor SHALL serialize a graph deterministically: equal
    graphs produce equal bytes.
-2. A conforming processor SHALL use the canonical serialization for hashing and
-   signing.
+2. A conforming processor SHALL write the canonical serialization compact, in
+   UTF-8, with maps ordered by key and the slots of a node in the order of the
+   class declaration.
+3. A conforming processor SHALL use the canonical serialization for hashing,
+   signing, diffing and comparing graphs.
 
 === Machine-readable model descriptions
 
@@ -2241,6 +2281,33 @@ model.describe(iso-standard.section.scope)
 ----
 ====
 
+.A description value
+[example]
+====
+The value carries the class, its slots with their details, its mappings and
+its subtypes.
+
+[source,text]
+----
+{
+type: iso-standard.section.scope
+class: Scope
+model: iso-standard
+abstract: false
+slots: [title, id, blocks]
+slot-details: {
+  title: { type: String, required: false, collection: false }
+  id: { type: String, required: false, collection: false }
+  blocks: { type: Block, required: false, collection: true }
+}
+mappings: [
+  { format: json, slot: title, wire: title }
+]
+subtypes: [iso-standard.section.scope.note]
+}
+----
+====
+
 .The schema projection
 [example]
 ====
@@ -2255,10 +2322,16 @@ project(model.describe(iso-standard.section.scope), target: json-schema) <1>
 
 ==== Notes
 
-The description carries the class, its slots with their types, cardinalities,
-required and allowed children, its defaults and its enumeration, and the
-mapping names of the wire formats. It is a pure projection of the resolved
-vocabulary.
+The description is a map. Where the vocabulary knows the class, it carries
+`type`, the type value; `class`, the class name; `model`, the module; and
+`abstract`, whether the class is abstract. It carries `slots`, the slot names;
+`slot-details`, a map from each slot name to its `type`, `required`,
+`collection`, `values`, `pattern` and `default`; `mappings`, the wire mappings
+of the class, each with `format`, `slot` and `wire`; and `subtypes`, the type
+values below the type. A member the class does not declare is absent.
+
+The description is a pure projection of the resolved vocabulary: the same
+vocabulary produces the same description.
 
 ==== Implementation notes
 
@@ -2266,6 +2339,16 @@ vocabulary.
    SHALL project it to a JSON Schema.
 2. A conforming processor SHALL derive the description from the resolved
    vocabulary of the document.
+3. A conforming processor SHALL answer `project(desc, target: json-schema)` —
+   or `target: "json-schema"` — with the JSON Schema (draft 2020-12) of the
+   class: `type: object`, `title` the type value, `properties` one entry per
+   slot whose `type` maps String to `string`, Integer to `integer`, Number to
+   `number`, Boolean to `boolean` and any other named type to `string`, a
+   collection as an `array` with its `items`, `values` as `enum`, a `pattern`
+   and a `default` where the slot declares them, and `required` the names of
+   the required slots.
+4. A conforming processor SHALL report a description projected to a target
+   other than `json-schema` as `SG-Unresolved-006`.
 
 
 == Conformance
