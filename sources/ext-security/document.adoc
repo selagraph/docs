@@ -131,10 +131,15 @@ The model declares a classification enum and the protection classes.
 
 [source,lml]
 ----
-enum Classification { public, internal, confidential, secret } <1>
+enum Classification { <1>
+  value public
+  value internal
+  value confidential
+  value secret
+}
 
 class Protected {
-  recipients: [string]
+  recipients: string [0..*]
   algorithm: string
 }
 ----

@@ -116,7 +116,7 @@ declare a template or a view locally.
 ====
 The model declares a template whose result type is one of its classes.
 
-[source,lml]
+[source,selm]
 ----
 profile rice {
   template sample-entry(s: rice.sample) -> iso-standard.term { <1>
@@ -133,7 +133,7 @@ profile rice {
 ====
 The model binds one of its types to a default projection.
 
-[source,lml]
+[source,selm]
 ----
 profile rice {
   view rice.sample {
@@ -184,7 +184,7 @@ component or a host-language construct.
 ====
 The slots a template fills are the slots of its result class.
 
-[source,lml]
+[source,selm]
 ----
 profile rice {
   template sample-entry(s: rice.sample) -> rice.entry {
@@ -862,15 +862,20 @@ that calls the template.
 ====
 The model declares a class, a template and a view.
 
-[source,lml]
+[source,selm]
 ----
-namespace rice prefix rice iri "https://example.org/ns/rice#"
+lml "1.0"
 
-model rice
+namespace rice {
+  uri "https://example.org/ns/rice#"
+  prefix "rice"
+}
 
-class Term {
-  term: string
-  definition: string
+models rice {
+  class Term {
+    term: string
+    definition: string
+  }
 }
 
 profile rice {

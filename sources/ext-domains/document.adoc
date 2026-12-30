@@ -127,15 +127,28 @@ one domain of semantics.
 .A document-model class
 [example]
 ====
-The domain model declares a class and its slot.
+The domain model declares a class with its slots in the LML part of its model
+file, and its document profile gives the class a block role.
 
-[source,lml]
+[source,selm]
 ----
-class Requirement {
-  role: block
-  obligation: enum(normative, informative)
-  statement: string
-  verification: Verification?
+models requirement {
+  enum Obligation {
+    value normative
+    value informative
+  }
+
+  class Requirement {
+    obligation: Obligation
+    statement: string
+    verification: Verification [0..1]
+  }
+}
+
+profile requirement {
+  class Requirement {
+    role: block
+  }
 }
 ----
 ====
@@ -161,7 +174,7 @@ The mass fraction of moisture shall not exceed 15 %.
 ====
 The domain model declares the projection of its classes.
 
-[source,lml]
+[source,selm]
 ----
 profile iso-standard {
   projection html { target: "html" }
@@ -1200,7 +1213,7 @@ The scheme declares how a version string is parsed and compared.
 class VersionScheme {
   id: string
   pattern: string
-  order: [string]
+  order: string [0..*]
 }
 ----
 ====
@@ -1561,23 +1574,29 @@ A domain model is a model file with its namespace, its classes and its profile.
 ====
 A domain model declares a namespace, a class, a region and a projection.
 
-[source,lml]
+[source,selm]
 ----
 lml "1.0"
 
-namespace demo prefix demo iri "https://example.org/ns/demo#"
+namespace demo {
+  uri "https://example.org/ns/demo#"
+  prefix "demo"
+}
 
-model demo
+models demo {
+  class Entry {
+    title: string
+    body: string
+  }
+}
 
-class Entry {
-  role: block
-  title: string
-  body: string
+region demo.entry.title {
+  title: { en: "Entry" }
 }
 
 profile demo {
-  region demo.entry.title {
-    title: { en: "Entry" }
+  class Entry {
+    role: block
   }
 
   projection demo-html { target: "html" }

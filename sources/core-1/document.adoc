@@ -2465,13 +2465,15 @@ admits. The model, not the syntax, decides what a section may contain.
 .A content model declaration
 [example]
 ====
-[source,lml]
+[source,selm]
 ----
-class Clause {
-  role: section
-  content: {
-    requires: [title, statement]
-    allows: [clause, note, table, formula, list]
+profile rice {
+  class Clause {
+    role: section
+    content: {
+      requires: [title, statement]
+      allows: [clause, note, table, formula, list]
+    }
   }
 }
 ----

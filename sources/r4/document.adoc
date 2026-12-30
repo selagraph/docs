@@ -105,7 +105,7 @@ target of a projection is the target name of the output directive
 
 A projection is declared by the model that declares the type:
 
-[source,lml]
+[source,selm]
 ----
 profile math {
   projection mathml { target: "mathml" }

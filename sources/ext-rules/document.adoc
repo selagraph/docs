@@ -381,7 +381,7 @@ carry.
 ====
 The module states the property its documents must have.
 
-[source,lml]
+[source,selm]
 ----
 profile iso-standard {
   assert: "count(sections[? type ~= '*.section.scope']) == 1" <1>

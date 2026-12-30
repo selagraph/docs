@@ -25,10 +25,10 @@ what resolves it.
 The prefix of a code names its family: `SG-Lex` for the lexical and syntactic
 layer, `SG-Type` for the model layer, `SG-Ref` for references, `SG-Unresolved`
 for names that resolve to nothing, `SG-Eval` for evaluation, `SG-Surface` for
-surfaces and data, `SG-IO` for files and resources, `SG-Model` for the registry
-and the lockfile, `SG-Schema` for data validated against a schema,
-`SG-Collection` for collections, `SG-Diff` for diff, merge and review, and
-`SG-Security` for protection, keys and anchors.
+surfaces and data, `SG-IO` for files and resources, `SG-Model` for the model
+file, the registry and the lockfile, `SG-Schema` for data validated against a
+schema, `SG-Collection` for collections, `SG-Diff` for diff, merge and review,
+and `SG-Security` for protection, keys and anchors.
 
 == Lexical and syntactic diagnostics
 
@@ -212,6 +212,10 @@ and the lockfile, `SG-Schema` for data validated against a schema,
 | Re-resolve the model; a changed checksum is a different model.
 | SG-Model-003 | A registry model's version does not satisfy the constraint.
 | Name a version the constraint admits.
+| SG-Model-004 | A Selagraph model-file extension declaration (`profile`, `region`, `///`, `@since`, `@deprecated`) is malformed, or a Selagraph extension block appears in a plain `.lml` file.
+| Correct the extension declaration, or move it to a `.selm` model file; a `.lml` file is a plain LutaML LML schema.
+| SG-Model-005 | A document-profile declaration is not one the model language defines (an unknown member of a `profile` block or profile class block).
+| Use a member of a `profile` block the model language defines, or remove the declaration.
 | SG-Schema-001 | A data block's value violates its schema.
 | Give the value the form the schema requires.
 | SG-Schema-002 | A schema cannot be imported.

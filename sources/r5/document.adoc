@@ -20,17 +20,19 @@ model library.
 == Introduction
 
 The vocabulary of Selagraph is data. The model library is the set of models
-that the specifications of the series define and name. Each model is written
-in LML (Extension 1); this catalogue names each model, its root classes and
-the document that specifies it.
+that the specifications of the series define and name. Each model is a
+Selagraph model file (`.selm`; Extension 1) — a LutaML LML model plus, where
+present, the Selagraph model extension; this catalogue names each model, its
+root classes and the document that specifies it.
 
 The models of the series that are shipped today are the *standard model
 library*, the repository
 link:https://github.com/selagraph/selagraph-models[selagraph/selagraph-models].
 It carries `iso-standard`, `relaton`, `glossarist`, `pubid`, `units` (the
-`unitsml` family), `edoxen` and `cham` as LML model files with namespaces
-(pass:q[`https://www.selagraph.org/ns/<family>#`]), classes, attributes, enums, key-value
-mappings, regions (delegated titles with translations) and projection profiles.
+`unitsml` family), `edoxen` and `cham` as `.selm` model files: the LutaML LML
+part (namespaces, pass:q[`https://www.selagraph.org/ns/<family>#`], classes,
+attributes, enums, key-value mappings) and the Selagraph model extension
+(regions — delegated titles with translations — and projection profiles).
 
 == Reading the catalogue
 
@@ -179,12 +181,12 @@ reads (Extension 1, *The model registry and the lockfile*):
 
 [source,text]
 ----
-$SELAGRAPH_REGISTRY/<module>/<version>/model.lml
+$SELAGRAPH_REGISTRY/<module>/<version>/model.selm
 ----
 
-For example, `registry/relaton/1.0.0/model.lml` is the model `relaton` version
+For example, `registry/relaton/1.0.0/model.selm` is the model `relaton` version
 `1.0.0`. The registry index `registry/index.yaml` records, for every model
-version, its module, its version, the SHA3-256 checksum of its `model.lml`
+version, its module, its version, the SHA3-256 checksum of its `model.selm`
 bytes (`sha3-256:` and lowercase hex), its path, its namespace and a
 description.
 
@@ -202,7 +204,7 @@ exact; a `use` with no version resolves the latest admitted version. The
 resolution records the model, its version, its location and its checksum in
 `selagraph.lock`; a later load verifies the checksum before loading the model
 (`SG-Model-002` when it differs). A document may also import a model file by
-path without the registry (`use relaton from "models/relaton/1.0.0/model.lml"`).
+path without the registry (`use relaton from "models/relaton/1.0.0/model.selm"`).
 
 [source,sh]
 ----
