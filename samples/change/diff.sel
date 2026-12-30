@@ -1,0 +1,40 @@
+use iso-standard
+
+// A revision of clause 7 and the change set that records its semantic diff:
+// the obligation changed from recommended to normative and the authored
+// content changed. The diff of two revisions is a list of change operations,
+// each naming its kind, target and values (Extension 10).
+
+~~ Clause 7
+type: iso-standard.section.clause
+id: clause-7
+obligation: recommended
+tags: [moisture, method]
+
+The moisture content shall be determined as specified in ISO 712.
+
+{
+type: change-set
+id: cs-1
+title: Tighten the moisture obligation
+author: ISO
+date: 2026-12-27
+changes: [#change-1, #change-2]
+}
+
+{
+type: change
+id: change-1
+kind: slot-changed
+target: #clause-7
+slot: obligation
+from: recommended
+to: normative
+}
+
+{
+type: change
+id: change-2
+kind: content-changed
+target: #clause-7
+}

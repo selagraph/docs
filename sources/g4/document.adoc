@@ -93,6 +93,12 @@ The reference document exercises:
 | `samples/annotation.sel` | CHAM: a piece with markers and annotation entries
 
 | `samples/collection.sel` | a collection manifest with member documents
+
+| `samples/change/diff.sel` | semantic diff (Extension 10): a revised clause and the change set that records its change operations
+
+| `samples/change/merge.sel` | three-way merge (Extension 10): a merged clause with a conflict naming both sides and its slot
+
+| `samples/change/review.sel` | review annotations (Extension 10): a typed review block and the `review(name:, date:)` group form with the four resolution states
 |===
 
 == Using the samples
