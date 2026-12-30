@@ -129,16 +129,23 @@ The units model declares the units; the era model declares the eras.
 
 [source,lml]
 ----
-namespace units prefix units iri "https://example.org/ns/units#"
+lml "1.0"
 
-class Quantity {
-  value: number
-  unit: Unit
+namespace units {
+  uri "https://example.org/ns/units#"
+  prefix "units"
 }
 
-class Unit {
-  symbol: string
-  dimension: string
+models units {
+  class Quantity {
+    value: number
+    unit: Unit
+  }
+
+  class Unit {
+    symbol: string
+    dimension: string
+  }
 }
 ----
 ====
@@ -153,7 +160,7 @@ The version model declares a version scheme.
 class VersionScheme {
   id: string
   pattern: string
-  order: [string]
+  order: string [0..*]
 }
 ----
 ====
@@ -518,7 +525,7 @@ A scheme declares how a version string is parsed and compared.
 class VersionScheme {
   id: string
   pattern: string
-  order: [string]
+  order: string [0..*]
 }
 ----
 ====
@@ -588,7 +595,7 @@ A slot may be typed by a list of a class.
 [source,lml]
 ----
 class Document {
-  sections: [Section] <1>
+  sections: Section [0..*] <1>
 }
 ----
 <1> A list of sections
@@ -602,7 +609,7 @@ A slot may be optional.
 [source,lml]
 ----
 class Document {
-  abstract: string? <1>
+  summary: string [0..1] <1>
 }
 ----
 <1> An optional string

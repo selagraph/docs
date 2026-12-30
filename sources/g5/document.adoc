@@ -231,8 +231,8 @@ content-addressed store and produces no output; the views are selected with
 A document imports a model by name through the model registry (Extension 1,
 *The model registry and the lockfile*). The registry is the directory named by
 the `SELAGRAPH_REGISTRY` environment variable, in the layout
-`<module>/<version>/model.lml`: each version of a model is a directory named
-for its version holding the model's `model.lml` file. The standard model
+`<module>/<version>/model.selm`: each version of a model is a directory named
+for its version holding the model's `model.selm` file. The standard model
 library [selagraph-models](https://github.com/selagraph/selagraph-models)
 provides the registry under `registry/`, with `registry/index.yaml` recording
 each model version's module, version, SHA3-256 checksum and description.
@@ -245,7 +245,7 @@ selagraph lock document.sel
 ----
 
 A `use <module>@<version>` declaration resolves the latest version admitted by
-its constraint (`@1`, `@1.0`, or exact `@1.0.0`) to that `model.lml` file; a
+its constraint (`@1`, `@1.0`, or exact `@1.0.0`) to that `model.selm` file; a
 `use <module> from "<path>"` names a model file directly. `selagraph lock`
 writes `selagraph.lock` next to the document with each resolved model's
 version, location and checksum, and every later load verifies the checksum
@@ -320,10 +320,11 @@ engine wasm on each release.
 
 == File conventions
 
-A Selagraph document has the suffix `.sel`; a Selagraph model authored in LML
-has the suffix `.selm` (G3); an imported LML schema has the suffix `.lml`. A
-document is served as `application/selagraph`; the media type and the suffixes
-are registered with IANA by the Selagraph maintainers. The registration dossier
+A Selagraph document has the suffix `.sel`; a Selagraph model file has the
+suffix `.selm` (G3) — a LutaML LML model plus, where present, the Selagraph
+model extension; a plain LutaML LML schema imported unchanged has the suffix
+`.lml`. A document is served as `application/selagraph`; the media type and the
+suffixes are registered with IANA by the Selagraph maintainers. The registration dossier
 (templates and submission procedure) is in
 link:https://github.com/selagraph/docs/tree/main/iana[`iana/` in the docs
 repository].

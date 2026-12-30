@@ -22,8 +22,9 @@ and implementation requirements.
 == Introduction
 
 A Selagraph document is a model graph. The graph is typed by a vocabulary
-declared in models, written in the LutaML Model Language (LML); a document
-imports the models it uses and types its nodes by value from their vocabulary.
+declared in model files (`.selm`), whose LutaML LML part is written in the
+LutaML Model Language (LML); a document imports the models it uses and types
+its nodes by value from their vocabulary.
 Evaluation is a pure function of the document, its models, its inputs and its
 options. Templates construct model nodes; views bind a type to its default
 projection; validation checks the document against its models.
@@ -37,7 +38,8 @@ processor computes with them.
 This specification:
 
 * specifies the model layer: classes, slots, constraints, instances, mappings
-  and the document profile;
+  and the Selagraph model extension (the document profile, regions,
+  documentation comments and annotations);
 * specifies model import, resolution, conflicts and versioning;
 * specifies evaluation: the evaluator, contexts, bindings, iteration, rules,
   assertions, introspection, purity, budgets and caching;
@@ -88,8 +90,23 @@ its listing that carry a callout `<1>` are explained below the listing.
 
 === model
 
-A vocabulary declared in LML: classes, attributes, constraints, instances and
-mappings, and optionally the document profile.
+A vocabulary declared in a model file: the LutaML LML part (classes,
+attributes, constraints, instances, mappings and transforms) and, where
+present, the Selagraph model extension (the document profile, regions,
+documentation comments and annotations).
+
+=== model file
+
+A file that holds a model. A Selagraph model file has the suffix `.selm` and
+carries the LutaML LML part and, where present, the Selagraph model extension.
+A plain LutaML LML schema has the suffix `.lml`; it is imported unchanged and
+carries no Selagraph model-extension declaration.
+
+=== Selagraph model extension
+
+The declarations Selagraph adds to the LutaML LML part of a model file:
+`profile` blocks (the document profile), `region` blocks, `///` documentation
+comments and `@since` / `@deprecated` annotations (Extension 1).
 
 === class
 
@@ -131,9 +148,13 @@ A declared transformation between two models.
 
 === document profile
 
-The declarations Selagraph adds to an LML model: role, content model, region,
-function declarations, surface and projection declarations, configuration,
-metadata and shorthand.
+The Metanorma flavour document scheme: the model that determines what a
+Metanorma document can or cannot contain. It is declared in `profile` blocks of
+a `.selm` model file, processed at the Selagraph/Ceradoc layer, and consumed
+within Metanorma. It is a Selagraph model-layer extension, not part of LutaML
+LML; it declares role, content model, function declarations, surface and
+projection declarations, configuration, metadata and shorthand, with titles
+delegated to regions.
 
 === role
 
@@ -204,25 +225,34 @@ form.
 ==== Purpose
 
 A model is a vocabulary: classes, slots, constraints, instances and mappings,
-declared in LML. A document imports the models it uses and types its nodes by
-values from their vocabulary.
+declared in a `.selm` model file. The file holds the LutaML LML part and, where
+present, the Selagraph model extension (Extension 1, *The model file*). A
+document imports the models it uses and types its nodes by values from their
+vocabulary.
 
 ==== Syntax
 
 .A model with one class
 [example]
 ====
-A model declares its namespace and its classes. The class declares its slots
-with their types.
+A model declares its namespace in canonical LML form, its `models` block and
+its classes. The class declares its slots with their types.
 
 [source,lml]
 ----
-namespace rice prefix rice iri "https://example.org/ns/rice#"
+lml "1.0"
 
-class Sample {
-  id: string <1>
-  mass: quantity <2>
-  moisture: quantity
+namespace rice {
+  uri "https://example.org/ns/rice#"
+  prefix "rice"
+}
+
+models rice {
+  class Sample {
+    id: string <1>
+    mass: quantity <2>
+    moisture: quantity
+  }
 }
 ----
 <1> A string slot
@@ -255,17 +285,19 @@ moisture: 15 %
 .A model that declares a role
 [example]
 ====
-A class may declare the document profile in the same file. A class that types
-a section declares its role.
+A model declares the document profile of a class in a `profile` block of its
+`.selm` file. A class that types a section declares its role there.
 
-[source,lml]
+[source,selm]
 ----
-class Scope {
-  role: section <1>
-  content: {
-    requires: title
-    allows: [paragraph, list]
-    title: region(rice.scope.title)
+profile rice {
+  class Scope {
+    role: section <1>
+    content: {
+      requires: title
+      allows: [paragraph, list]
+      title: region(rice.scope.title)
+    }
   }
 }
 ----
@@ -274,8 +306,15 @@ class Scope {
 
 ==== Notes
 
-The model language is LML. Selagraph adopts LML semantics wholesale and adds
-only the document profile; there is no Selagraph dialect of the data model.
+The data model language is LutaML LML. Selagraph adopts LML semantics wholesale
+for classes, slots, constraints, instances, mappings and transforms; there is
+no Selagraph dialect of the data model.
+
+A Selagraph model file (`.selm`) adds the Selagraph model extension to the LML
+part: the document profile (`profile` blocks), `region` blocks, documentation
+comments and annotations. A plain `.lml` file is the LML part alone; it is
+imported unchanged and carries no extension declaration (Extension 1, *The
+Selagraph model extension*).
 
 The vocabulary of a document is the union of the imported models and the models
 they import, transitively. One resolved vocabulary is read by every part of the
@@ -283,12 +322,19 @@ processor.
 
 ==== Implementation notes
 
-1. A conforming processor SHALL read a model written in LML and resolve its
-   classes, slots and constraints.
-2. A conforming processor SHALL compose the document vocabulary from the
+1. A conforming processor SHALL read the LutaML LML part of a `.selm` file
+   through the LutaML LML parser and its Selagraph model extension through its
+   own typed parser; it SHALL read a `.lml` file as a plain LutaML LML schema.
+2. A conforming processor SHALL resolve the classes, slots and constraints of
+   the LML part.
+3. A conforming processor SHALL compose the document vocabulary from the
    imported models, transitively.
-3. A conforming processor SHALL read the same resolved vocabulary in every
+4. A conforming processor SHALL read the same resolved vocabulary in every
    operation.
+5. A conforming processor SHALL NOT silently drop a Selagraph model-extension
+   declaration; a malformed extension declaration is the diagnostic
+   `SG-Model-004`, and an unknown member of a `profile` block or profile class
+   block is `SG-Model-005`.
 
 === Classes and slots
 
@@ -353,7 +399,7 @@ abstract class Section { <1>
 }
 
 class Scope < Section {
-  subject: [string]
+  subject: string [0..*]
 }
 ----
 <1> Section is abstract; Scope is its subclass
@@ -386,16 +432,16 @@ value, an optional value, zero or more values, or one or more values.
 .Cardinalities
 [example]
 ====
-A slot with no cardinality holds one value; `?` marks it optional; brackets
-mark a collection.
+A slot with no cardinality holds one value; the cardinality after the type
+states how many values it holds.
 
 [source,lml]
 ----
 class Sample {
   id: string <1>
-  note: string? <2>
-  measurements: [Measurement] <3>
-  references: [Reference]+ <4>
+  note: string [0..1] <2>
+  measurements: Measurement [0..*] <3>
+  references: Reference [1..*] <4>
 }
 ----
 <1> Exactly one value
@@ -448,7 +494,10 @@ An enum declares a closed set of named values.
 
 [source,lml]
 ----
-enum Obligation { normative, informative } <1>
+enum Obligation { <1>
+  value normative
+  value informative
+}
 
 class Requirement {
   obligation: Obligation
@@ -465,7 +514,7 @@ A pattern is a regular expression a string value must match.
 [source,lml]
 ----
 class Identifier {
-  docnumber: string pattern: "^[0-9]+$" <1>
+  attribute docnumber, String { pattern /^[0-9]+$/ } <1>
 }
 ----
 <1> A value that does not match the pattern is a diagnostic
@@ -479,7 +528,7 @@ A default is the value a slot takes when it is not declared.
 [source,lml]
 ----
 class Requirement {
-  kind: string default: "general" <1>
+  attribute kind, String { default: "general" } <1>
 }
 ----
 <1> A requirement with no `kind` takes the value `general`
@@ -533,10 +582,10 @@ The value of `aspect` is computed from `length` and `width`.
 class Grain {
   length: quantity
   width: quantity
-  aspect: number derive: "length / width" <1>
+  derive aspect: number <1>
 }
 ----
-<1> The expression is evaluated when the slot is read
+<1> The derived slot is computed when it is read
 ====
 
 .A named instance
@@ -583,9 +632,9 @@ A mapping declares the wire name of a slot for a wire format.
 
 [source,lml]
 ----
-mapping Sample json { <1>
-  mass: "mass"
-  moisture: "moistureContent"
+mapping json Sample { <1>
+  map "mass", to: mass
+  map "moistureContent", to: moisture
 }
 ----
 <1> The JSON mapping of the `Sample` class
@@ -596,7 +645,7 @@ mapping Sample json { <1>
 ====
 A transform carries an instance from one model to another.
 
-[source,lml]
+[source,text]
 ----
 transform rice-to-relaton <1>
 ----
@@ -619,10 +668,14 @@ format (Selagraph Extension 2).
 
 ==== Purpose
 
-The document profile declares the concepts a document has and a data model does
-not: the role of a class, its content model, a titled region, function
-declarations, surface and projection declarations, configuration, metadata and
-shorthand.
+The document profile is the Metanorma flavour document scheme: the model that
+determines what a Metanorma document can or cannot contain. A model declares it
+in `profile` blocks of its `.selm` file — a Selagraph model-layer extension
+processed at the Selagraph/Ceradoc layer and consumed within Metanorma, not
+part of LutaML LML. The document profile declares the concepts a document has
+and a data model does not: the role of a class, its content model, a titled
+region, function declarations, surface and projection declarations,
+configuration, metadata and shorthand.
 
 ==== Syntax
 
@@ -632,7 +685,7 @@ shorthand.
 The profile declares a section class with its role, content model and title
 region.
 
-[source,lml]
+[source,selm]
 ----
 region rice.scope.title {
   title: {
@@ -663,7 +716,7 @@ profile rice {
 ====
 A model may declare a function with its signature.
 
-[source,lml]
+[source,selm]
 ----
 profile rice {
   fn rice.fn.percent(m: quantity) -> quantity { <1>
@@ -680,7 +733,7 @@ profile rice {
 A model declares the surfaces it reads and writes and the projections it
 offers.
 
-[source,lml]
+[source,selm]
 ----
 profile math {
   surface asciimath { parse: ...; render: ... } <1>
@@ -697,7 +750,7 @@ profile math {
 A model declares its configuration options, its metadata vocabulary and its
 shorthands.
 
-[source,lml]
+[source,selm]
 ----
 profile iso-standard {
   config {
@@ -717,16 +770,30 @@ profile iso-standard {
 
 ==== Notes
 
-The document profile is written in the same model file as the LML part. It is
-the only part of the model language that Selagraph itself defines.
+The document profile is written in `profile` blocks of a `.selm` model file. It
+is a Selagraph model-layer extension, not part of LutaML LML; the Selagraph
+model extension also defines `region` blocks, documentation comments and
+annotations (Extension 1, *The Selagraph model extension*). A plain `.lml`
+file carries none of them; an extension declaration in a `.lml` file is
+`SG-Model-004`.
 
 ==== Implementation notes
 
-1. A conforming processor SHALL read the document profile of a model and apply
-   its role, content model, regions, functions, surfaces, projections,
-   configuration, metadata and shorthand.
-2. A conforming processor SHALL NOT treat a document-profile declaration as a
+1. A conforming processor SHALL parse and retain every declaration of a
+   `profile` block and of a profile class block in a typed AST, and SHALL NOT
+   silently drop a declaration it does not interpret.
+2. A conforming processor SHALL report a member of a `profile` block or
+   profile class block that is not one the model language defines as the
+   diagnostic `SG-Model-005`, and a malformed declaration as `SG-Model-004`.
+3. A conforming processor SHALL NOT treat a document-profile declaration as a
    data-model declaration.
+4. The reference engine applies the projection declarations to the projection
+   matrix (Extension 3) and the region titles (including the class title region
+   `content.title: region(...)`) to title delegation. It parses and retains the
+   remaining profile declarations — role, content `requires` and `allows`,
+   `fn`, `surface`, `template`, `view`, `assert`, `config`, `meta` and
+   `shorthand` — but does not yet apply them; this is a tracked limitation
+   (`selagraph/selagraph-rs#111`).
 
 === Model import and resolution
 
@@ -753,16 +820,22 @@ use rice from "models/rice.selm"
 .A model that imports another model
 [example]
 ====
-A model declares the models it requires.
+A model declares the models it requires with the LML `require` declaration.
 
 [source,lml]
 ----
-model rice
-require glossarist <1>
-import relaton <2>
+lml "1.0"
+
+require "glossarist"
+require "relaton" <1>
+
+models rice {
+  class Sample {
+    id: string
+  }
+}
 ----
-<1> A required model
-<2> An imported model
+<1> A document that imports `rice` composes `glossarist` and `relaton` transitively
 ====
 
 .A conflict
@@ -807,19 +880,27 @@ at which it was introduced and the version at which it was deprecated.
 .A version and a deprecation
 [example]
 ====
-A model declares its version; a class may be deprecated with its replacement.
+A model declares its version in the LML `models` opener; a declaration may
+carry the Selagraph model annotations `@since` and `@deprecated`.
 
-[source,lml]
+[source,selm]
 ----
-version: "1.0"
+lml "1.0"
 
-@since: "1.0"
-class Limit { ... }
+models rice version "1.0" {
+  @since: "1.0" <1>
+  class Limit {
+    attribute statement, String
+  }
 
-@deprecated: "1.1", replacement: rice.limit <1>
-class LegacyLimit { ... }
+  @deprecated: "1.1", replacement: rice.limit <2>
+  class LegacyLimit {
+    attribute statement, String
+  }
+}
 ----
-<1> A use of `LegacyLimit` is reported with its replacement
+<1> `Limit` was introduced in version `1.0`
+<2> A use of `LegacyLimit` is reported with its replacement
 ====
 
 .A version requirement
@@ -835,8 +916,10 @@ use rice from "models/rice.selm" version: "1.0"
 
 ==== Notes
 
-A deprecated declaration is not removed while a document in the model register
-uses it. Removal is a major version change.
+The model version is the LML `version` declaration of the `models` block.
+`@since` and `@deprecated` are Selagraph model annotations (Extension 1, *Model
+annotations*). A deprecated declaration is not removed while a document in the
+model register uses it. Removal is a major version change.
 
 ==== Implementation notes
 
@@ -844,6 +927,9 @@ uses it. Removal is a major version change.
    the replacement it names.
 2. A conforming processor SHALL report a model version that does not satisfy a
    stated requirement.
+3. A conforming processor SHALL parse and retain the `@since` and `@deprecated`
+   annotations of a declaration, and SHALL report a malformed annotation as the
+   diagnostic `SG-Model-004`.
 
 === Schema import
 
@@ -868,15 +954,16 @@ use iso-standard from "schemas/iso-standard.xsd"
 
 ==== Notes
 
-A schema import produces an LML model. The derived model may carry a document
-profile added by hand; the import itself creates the LML part only.
+A schema import produces the LML part of a model. The derived model may carry
+a Selagraph model extension (a document profile, regions, annotations) added
+by hand; the import itself creates the LML part only.
 
 ==== Implementation notes
 
-1. A conforming processor SHALL derive an LML model from a schema of a
-   supported schema language.
+1. A conforming processor SHALL derive the LML part of a model from a schema
+   of a supported schema language.
 2. A conforming processor SHALL record information of the source schema that has
-   no LML equivalent as an annotation on the derived class.
+   no LML equivalent as a recorded note on the derived class.
 
 == Evaluation
 

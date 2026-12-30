@@ -151,7 +151,7 @@ t_90 = (0.5 (x - mu)^2) / sigma
 ====
 A model declares its surface with a parse and a render.
 
-[source,lml]
+[source,selm]
 ----
 profile math {
   surface asciimath {
@@ -188,7 +188,7 @@ grammar artifact.
 ====
 The declaration names the surface, its type and its operations.
 
-[source,lml]
+[source,selm]
 ----
 profile math {
   surface asciimath {
@@ -769,9 +769,9 @@ The mapping binds the slots of a class to their JSON names.
 
 [source,lml]
 ----
-mapping Sample json {
-  mass: "mass"
-  moisture: "moistureContent"
+mapping json Sample {
+  map "mass", to: mass
+  map "moistureContent", to: moisture
 }
 ----
 ====

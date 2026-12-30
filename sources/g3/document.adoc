@@ -17,27 +17,39 @@ profile so that a document can type its nodes with the model.
 
 == Introduction
 
-A model is a vocabulary. It is written in the LutaML Model Language (LML) and
-imported by a document (Extension 1). This guide writes a small model for a
-rice-quality domain, adds the document profile to it, imports it in a
-document and checks a document against it.
+A model is a vocabulary. A model file has the suffix `.selm` and holds the
+LutaML Model Language (LML) part plus, where present, the Selagraph model
+extension (Extension 1). This guide writes a small model for a rice-quality
+domain, adds the document profile to it, imports it in a document and checks a
+document against it.
 
 == Step 1 — Declare the model
 
-A model file has the suffix `.selm` and opens with the LML declaration, its
-model name and its namespace:
+A model file has the suffix `.selm`. It opens with the optional LML prologue,
+declares its namespace in canonical LML form and opens the `models` block:
 
-[source,lml]
+[source,selm]
 ----
 lml "1.0"
 
-namespace rice prefix rice iri "https://example.org/ns/rice#"
+namespace rice {
+  uri "https://example.org/ns/rice#"
+  prefix "rice"
+}
 
-model rice
+models rice {
+  // the classes and enums of the model
+}
 ----
 
-The namespace gives the model its base IRI; every class and slot gets an IRI
-under it unless it declares its own (Extension 1).
+The LML part of a `.selm` file is canonical LutaML LML: the `lml "1.0"`
+prologue, the namespace (block form `namespace Name { uri "..." prefix "..." }`
+or canonical inline form `namespace Name "..." prefix "..."`) and the
+`models Name [version "..."] { ... }` block holding the classes and enums. A
+plain LutaML LML schema has the suffix `.lml`, is imported unchanged and
+carries no Selagraph model-extension declaration. The namespace gives the model
+its base IRI; every class and slot gets an IRI under it unless it declares its
+own (Extension 1).
 
 == Step 2 — Declare classes and attributes
 
@@ -58,8 +70,9 @@ class Grain {
 }
 ----
 
-A cardinality is written on the slot: `?` for optional, `[T]` for zero or
-more, `[T]+` for one or more. A slot with no cardinality holds one value.
+A cardinality is written after the type: `[0..1]` for optional, `[0..*]` for
+zero or more, `[1..*]` for one or more. A slot with no cardinality holds one
+value.
 
 A class may inherit from another:
 
@@ -77,13 +90,19 @@ pattern, or a default:
 
 [source,lml]
 ----
-enum Obligation { normative, informative }
+enum Obligation {
+  value normative
+  value informative
+}
 
 class Requirement {
-  obligation: Obligation
-  statement: string
-  reference: string? pattern: "^ISO [0-9]+$"
-  kind: string default: "general"
+  attribute obligation, Obligation
+  attribute statement, String
+  attribute reference, String {
+    cardinality 0..1
+    pattern /^ISO [0-9]+$/
+  }
+  attribute kind, String { default: "general" }
 }
 ----
 
@@ -100,7 +119,7 @@ A derived slot computes its value from the other slots of the instance:
 class Grain {
   length: quantity
   width: quantity
-  aspect: number derive: "length / width"
+  derive aspect: number
 }
 ----
 
@@ -109,8 +128,8 @@ An instance is a named value the model declares:
 [source,lml]
 ----
 class Grain {
-  instance paddy: { variety: "indica" }
-  instance milled: { variety: "japonica" }
+  instance paddy { variety = "indica" }
+  instance milled { variety = "japonica" }
 }
 ----
 
@@ -120,9 +139,9 @@ A mapping binds a slot to the name it takes in a wire format (Extension 2):
 
 [source,lml]
 ----
-mapping Sample json {
-  mass: "mass"
-  moisture: "moistureContent"
+mapping json Sample {
+  map "mass", to: mass
+  map "moistureContent", to: moisture
 }
 ----
 
@@ -131,11 +150,12 @@ slot with no mapping takes its name as written.
 
 == Step 6 — Add the document profile
 
-The document profile declares the concepts a document has and a data model
-does not. A class that is the type of a section declares its role, its
-content model and its title region:
+The document profile is the Metanorma flavour document scheme, declared in
+`profile` blocks of the model file (Extension 1); it declares the concepts a
+document has and a data model does not. A class that is the type of a section
+declares its role, its content model and its title region:
 
-[source,lml]
+[source,selm]
 ----
 region rice.limit.title {
   title: {
@@ -162,7 +182,7 @@ requires and admits; `title` delegates its title to the region `rice.limit.title
 
 == Step 7 — Declare a function, a projection and a shorthand
 
-[source,lml]
+[source,selm]
 ----
 profile rice {
   fn rice.fn.percent(m: quantity) -> quantity {
@@ -191,21 +211,30 @@ spelling to the inline syntax.
 
 == Step 8 — Version and deprecate
 
-A model declares its version and marks what changes:
+A model declares its version in the `models` opener and marks what changes with
+the Selagraph model annotations `@since` and `@deprecated`:
 
-[source,lml]
+[source,selm]
 ----
-version: "1.0"
+lml "1.0"
 
-@since: "1.0"
-class Limit { … }
+models rice version "1.0" {
+  @since: "1.0"
+  class Limit {
+    attribute statement, String
+  }
 
-@deprecated: "1.1", replacement: rice.limit
-class LegacyLimit { … }
+  @deprecated: "1.1", replacement: rice.limit
+  class LegacyLimit {
+    attribute statement, String
+  }
+}
 ----
 
-A deprecated declaration is reported when used, with its replacement; it is
-not removed while a document uses it (Core II).
+The model version is the LML `version` declaration of the `models` block; the
+`@since` and `@deprecated` annotations are the Selagraph model annotations
+(Extension 1). A deprecated declaration is reported when used, with its
+replacement; it is not removed while a document uses it (Core II).
 
 == Step 9 — Import the model in a document
 

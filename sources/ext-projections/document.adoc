@@ -178,7 +178,7 @@ A model declares a projection in its document profile.
 ====
 The declaration names the projection and the target it serves.
 
-[source,lml]
+[source,selm]
 ----
 profile math {
   projection mathml { target: "mathml" } <1>
@@ -194,7 +194,7 @@ profile math {
 A projection declared for a class projects its instances and the instances of
 its subclasses.
 
-[source,lml]
+[source,selm]
 ----
 profile iso-standard {
   projection clause-html { target: "html" }
@@ -899,15 +899,15 @@ the default.
 ====
 The model declares the projections and the view.
 
-[source,lml]
+[source,selm]
 ----
 profile demo {
   projection demo-card { target: "html" }
   projection demo-json { target: "json" }
-}
 
-view demo.sample {
-  show: demo-card
+  view demo.sample {
+    show: demo-card
+  }
 }
 ----
 ====

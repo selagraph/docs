@@ -122,9 +122,12 @@ The base annotation model keeps the kind open.
 ====
 The profile declares the kinds of its annotations.
 
-[source,lml]
+[source,selm]
 ----
-namespace legal-annotation prefix legal-annotation iri "https://example.org/ns/legal#"
+namespace legal-annotation {
+  uri "https://example.org/ns/legal#"
+  prefix "legal-annotation"
+}
 
 profile legal-annotation {
   class Annotation < annotation.entry {
@@ -731,9 +734,12 @@ closes it to the enum its domain defines.
 ====
 A legal annotation profile declares its kinds.
 
-[source,lml]
+[source,selm]
 ----
-namespace legal-annotation prefix legal-annotation iri "https://example.org/ns/legal#"
+namespace legal-annotation {
+  uri "https://example.org/ns/legal#"
+  prefix "legal-annotation"
+}
 
 profile legal-annotation {
   class Annotation < annotation.entry {
@@ -779,7 +785,7 @@ base model.
 ====
 The profile declares its registry class and its natures.
 
-[source,lml]
+[source,selm]
 ----
 profile legal-annotation {
   class Registry < annotation.registry {
