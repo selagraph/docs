@@ -94,6 +94,8 @@ The reference document exercises:
 
 | `samples/collection.sel` | a collection manifest with member documents
 
+| `samples/schemas/` | the JSON Schema and XSD fixtures a data block names with its `schema:` slot (`sample.schema.json`, `sample.xsd`), as the data block cases of the conformance suite use them
+
 | `samples/change/diff.sel` | semantic diff (Extension 10): a revised clause and the change set that records its change operations
 
 | `samples/change/merge.sel` | three-way merge (Extension 10): a merged clause with a conflict naming both sides and its slot
