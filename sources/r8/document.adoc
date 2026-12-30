@@ -224,6 +224,13 @@ engine      the four classes together
 1. A conforming implementation SHALL declare its conformance class.
 2. A conforming runner SHALL run the cases of the declared class and report the
    pass and fail counts.
+3. A conforming runner SHALL accept the conformance class as `--class <class>`
+   (`selagraph test --conformance <dir> --class reader`); without it the runner
+   runs every case of the suite, the `engine` class.
+4. A validation case is a `diagnose` case of Core II or Extension 5. The
+   classes are cumulative: each class includes every case of the class before
+   it; the projector runs every `project` case of the suite, and `engine` runs
+   every case.
 
 == Running the suite
 
