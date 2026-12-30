@@ -1,0 +1,43 @@
+use iso-standard
+
+// Review annotations attached to clause 7, with their reviewer and date. An
+// annotation carries its target, its text and one of the four resolution
+// states: open, accepted, rejected and resolved. The first annotation is a
+// typed block; the others use the review(name:, date:) group form
+// (Extension 10).
+
+~~ Moisture content
+type: iso-standard.section.clause
+id: clause-7
+obligation: normative
+
+The moisture content shall be determined as specified in ISO 712.
+
+{
+type: review
+id: review-1
+target: #clause-7
+state: open
+text: The obligation should stay recommended.
+}
+
+review(name: ISO, date: 20170101) {
+  id: review-2
+  target: #clause-7
+  state: accepted
+  text: The revised obligation is accepted.
+}
+
+review(name: ISO, date: 20170102) {
+  id: review-3
+  target: #clause-7
+  state: rejected
+  text: The proposed method is rejected.
+}
+
+review(name: ISO, date: 20170103) {
+  id: review-4
+  target: #clause-7
+  state: resolved
+  text: The obligation is resolved to normative.
+}
