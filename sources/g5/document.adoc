@@ -117,6 +117,7 @@ selagraph render document.sel --target html --out out/
 selagraph render document.sel --target html --theme dark --highlight --out out/
 selagraph render document.sel --target pdf --out out/
 selagraph render document.sel --target html --out out/ --source-map
+selagraph render document.sel --target html --stream
 ----
 
 The HTML target honours `--theme <default|light|dark|print>` and `--highlight`
@@ -126,7 +127,12 @@ outline and fonts from the document's `output { pdf { ... } }` declaration; an
 unresolved font is `SG-IO-004`. `--source-map` writes `<stem>.<ext>.map.json`
 beside the output, mapping output positions back to the source spans of the
 rendered nodes. Numbering, cross-reference labels and a table of contents are
-driven by the document's `output` directive (`numbering`, `toc`).
+driven by the document's `output` directive (`numbering`, `toc`). `--stream`
+emits the `text` and `html` targets node by node in graph order as they are
+produced — a live preview; concatenating the chunks equals the batch
+projection. The engine exposes the same streaming as
+`projections::project_stream` and incremental evaluation as
+`eval::IncrementalEvaluator`.
 
 The projection matrix a document's loaded models declare (R4, *The projection
 matrix*) is printed as a JSON array of `type`, `model`, `projection` and
@@ -159,8 +165,8 @@ prints every difference between the two graphs (`difference: <path>`).
 
 == The change tools
 
-The change layer of Extension 10 is served by two verbs. The semantic diff of
-two documents names every added, removed and changed node and slot by path:
+The change layer of Extension 10 is served by three verbs. The semantic diff
+of two documents names every added, removed and changed node and slot by path:
 
 [source,sh]
 ----
@@ -183,6 +189,14 @@ selagraph merge base.sel ours.sel theirs.sel --policy ours
 A clean merge writes the merged document (`--out`, or standard output) and
 exits 0; a conflict prints the report naming both sides and exits 1, writing
 nothing. `--policy ours|theirs|both` resolves conflicts by the named policy.
+The review verb lists a document's review annotations with their party, date
+and target range:
+
+[source,sh]
+----
+selagraph review document.sel
+selagraph review document.sel --format json
+----
 
 == The model registry and the lockfile
 
@@ -302,7 +316,7 @@ The classes of R8 are cumulative: `reader` runs the read and diagnose cases of
 Core I and R7, `evaluator` adds the evaluate cases of Core I and Core II,
 `validator` adds the validation cases, `projector` adds the projection cases,
 and `engine` (the default) runs every case. The published conformance suite, [selagraph/testsuite](https://github.com/selagraph/testsuite),
-carries 59 cases including the model-library cases and the 21 syntax-v2
+carries 61 cases including the model-library cases and the 21 syntax-v2
 samples.
 
 == Where to go next
