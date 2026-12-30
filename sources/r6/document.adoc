@@ -196,6 +196,11 @@ the name of an output form: `html`, `pdf`, `xml`, `json`, `svg`, `jsonld`,
 the `output` declaration of a document that states a target and its options
 (Extension 3)
 
+=== JSON-LD projection
+the projection of a view of the graph to JSON-LD: the model namespaces in
+`@context`, each node's class as a compact IRI, its `@id` and `@language`, and
+its `slots` and `content` (Extension 3)
+
 === styling hook
 a `class`, `role` or `span` value a document attaches to a node for a
 projection to style (Extension 3)
@@ -229,6 +234,14 @@ a declaration of correspondence between a namespace and an external vocabulary
 === canonicalization
 the deterministic serialization of the semantic graph, used for hashing and
 signing (Core II)
+
+=== processing pipeline
+the pure stages of a conforming processor over typed values: parse, check,
+evaluate, view and project (Core 0)
+
+=== graph equality
+the equality of two nodes or two graphs by type, identifier, locale, slots and
+content, independent of source spans (Core 0)
 
 === language code
 an ISO 639 code of a language (Core I)

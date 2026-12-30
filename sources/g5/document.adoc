@@ -134,6 +134,13 @@ projection. The engine exposes the same streaming as
 `projections::project_stream` and incremental evaluation as
 `eval::IncrementalEvaluator`.
 
+The materialization views of Extension 7 are selected with
+`--view full|protected|sanitized`; `--holder <name>`, `--capability
+<role>=<holder>` and `--key <name>=<material>` supply the holder's capabilities
+and key material, and `--now <instant>` the evaluation instant. A projection
+that names no view of a protected document keeps its protected content in
+ciphertext (or refuses when no key is available to protect it), never plaintext.
+
 The projection matrix a document's loaded models declare (R4, *The projection
 matrix*) is printed as a JSON array of `type`, `model`, `projection` and
 `target` rows, generated from the model declarations only:
@@ -197,6 +204,27 @@ and target range:
 selagraph review document.sel
 selagraph review document.sel --format json
 ----
+
+== The security tools
+
+The Extension 7 protection pipeline is served by `selagraph protect` and
+`selagraph verify-chain`. `protect` classifies the nodes, encrypts protected
+content and signs the chain anchors, and delegates the cryptographic operations
+to the enprot crate:
+
+[source,sh]
+----
+selagraph protect document.sel --key alice=passphrase --target json --out protected.json
+selagraph verify-chain document.sel --key alice=passphrase
+----
+
+Key material, capabilities and the evaluation instant are options; no key is
+read from a file, a device or the network during evaluation. The protection
+algorithms, the deterministic-encryption rule, the classification scoping and
+the diagnostics are those of Extension 7 and R3 (`SG-Type-009`,
+`SG-Security-001` to `SG-Security-011`). Muted content is moved to the declared
+content-addressed store and produces no output; the views are selected with
+`--view` on `project`, `materialize` and `render` as described above.
 
 == The model registry and the lockfile
 

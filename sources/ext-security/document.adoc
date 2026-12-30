@@ -201,7 +201,58 @@ algorithm: des <1>
 ==== Implementation notes
 
 1. A conforming processor SHALL admit the algorithms of this document and SHALL
-   report another algorithm as a diagnostic.
+   report another algorithm as a diagnostic (`SG-Security-005`).
+
+== The security declaration surface
+
+=== The reserved slots and options
+
+==== Purpose
+
+The security layer is carried by the graph: its declarations are reserved slot
+names of a node, and the inputs of evaluation are options.
+
+==== Syntax
+
+.The security slots
+[example]
+====
+[cols="2,4",options="header"]
+|===
+| Slot | Meaning
+
+| `classification` | the classification level of a node
+| `security.immutable` | the node's content cannot change
+| `security.muted` | the node's content produces no output; it is held by address
+| `security.protected` | the protection of the node: `recipients`, `algorithm`, `deterministic`
+| `security.stored` | the content address of the node: `algorithm`, `address`, `muted`
+| `security.chain-anchor` | a signed anchor: `id`, `parents`, `signer`, `timestamp`, `payload-hash`, `signature`
+| `security.key` | a key declaration: `name`, `method`, `kdf`
+| `security.cert` | a cert declaration: `name`, `sha3-256`
+| `security.threshold` | a threshold: `group`, `k`, `n`
+| `security.declassify-at` | a timed declassification: `time`, `notary`
+| `security.policy` | the policy rules: `trust-root`, `monotonic-timestamps`, `rule`
+| `security.escrow` | an escrow: `holder`, `algorithm`
+| `security.rotation` | a rotation: `predecessor`, `successor`
+|===
+====
+
+==== Notes
+
+The security slots are read by the security layer regardless of the classes a
+model declares; a model may declare matching classes and slots (Extension 1),
+and the security layer treats the reserved names as its own. The evaluation
+options are `view` (`full`, `protected`, `sanitized`), `capabilities` (grants
+by capability and holder), `keys` (key material by name) and `now` (the
+evaluation instant); the content store is an option of the host. None of them
+is read from a file, a device or the network during evaluation.
+
+==== Implementation notes
+
+1. A conforming processor SHALL read the reserved slots of this clause as the
+   declarations of the security layer.
+2. A conforming processor SHALL accept the view, capabilities, keys, instant
+   and store only as evaluation options.
 
 == Classification
 
@@ -334,7 +385,8 @@ This note is still confidential.
 1. A conforming processor SHALL compute the effective classification of a node
    from its own level, its ancestors and its scope.
 2. A conforming processor SHALL report a node that declares a level lower than
-   its parent's effective level.
+   its parent's effective level as `SG-Type-009`; the node takes its parent's
+   effective level.
 
 == Protection
 
@@ -381,7 +433,12 @@ materialize(document, view: "protected") <1>
 ==== Implementation notes
 
 1. A conforming processor SHALL read a protection declaration and encrypt the
-   content with the named algorithm.
+   content with the named algorithm, delegating the cryptographic operation to
+   the Engyon protection library (enprot).
+2. A protection that names no admitted algorithm is `SG-Security-005`; a
+   deterministic protection with an algorithm that is not synthetic-IV is
+   `SG-Security-002`; a protection whose key material is not available as an
+   option is `SG-Security-011`.
 
 === Stored and immutable content
 
@@ -432,9 +489,11 @@ A content address that does not match the content retrieved is a diagnostic.
 ==== Implementation notes
 
 1. A conforming processor SHALL verify a content address against the content it
-   retrieves.
+   retrieves; a mismatch is `SG-Security-003`.
 2. A conforming processor SHALL NOT alter immutable content and SHALL NOT emit
    muted content.
+3. A content address that is not 64 lowercase hexadecimal characters is
+   `SG-Security-009`.
 
 == Chain anchors
 
@@ -522,7 +581,7 @@ The chain terminates at a trust root of the policy.
 1. A conforming processor SHALL verify each anchor's signature, payload hash,
    parents and monotonic timestamps.
 2. A conforming processor SHALL report a failed verification at the failing
-   anchor.
+   anchor as `SG-Security-007`.
 
 == Capabilities and policy
 
@@ -570,6 +629,8 @@ capabilities: {
 
 1. A conforming processor SHALL read the capabilities granted to a holder as
    the union of its grants.
+2. A view that requires a capability the holder does not have is
+   `SG-Security-006`; it does not emit protected content.
 
 === Policy rules
 
@@ -858,17 +919,19 @@ method: identity-provider # an online key server or an identity provider
 
 ==== Notes
 
-A key is a declaration, not a secret: it states how the key is obtained; the
-material is an input option (Core II), never a file or a network read during
-evaluation. A key is forgotten by `unkey`. A key must be declared before it is
-used.
+A key is a declaration, not a secret: it states how the host obtains the
+material outside evaluation; during evaluation the material is an option under
+the key name (Core II), never a file, a device or a network read. A key is
+forgotten by `unkey`. A key must be declared before it is used.
 
 ==== Implementation notes
 
 1. A conforming processor SHALL read a key declaration and SHALL report a use
-   of an undeclared key as a diagnostic.
+   of an undeclared key as `SG-Security-001`.
 2. A conforming processor SHALL NOT read key material from a file, a device or
    the network during evaluation.
+3. An incomplete declaration, an unadmitted key method or an invalid cert hash
+   is `SG-Security-009` or `SG-Security-003` respectively.
 
 === Threshold and timed declassification
 
@@ -912,9 +975,11 @@ content is protected, after it the content is a public view.
 
 ==== Implementation notes
 
-1. A conforming processor SHALL read a threshold and a timed declassification.
+1. A conforming processor SHALL read a threshold and a timed declassification;
+   a threshold outside `1 <= k <= n` or a malformed instant is
+   `SG-Security-009`.
 2. A conforming processor SHALL apply a declassification only at or after the
-   declared time.
+   declared time; applying it earlier is `SG-Security-004`.
 
 == Deterministic encryption and content addresses
 
@@ -949,7 +1014,7 @@ ciphertext; the canonical serialization (Core II) is its input.
 ==== Implementation notes
 
 1. A conforming processor SHALL reject a deterministic protection with an
-   algorithm that is not synthetic-IV.
+   algorithm that is not synthetic-IV as `SG-Security-002`.
 2. A conforming processor SHALL produce identical ciphertext for identical
    inputs under deterministic encryption.
 
@@ -988,7 +1053,7 @@ by address.
 1. A conforming processor SHALL resolve a content address only through a
    declared store.
 2. A conforming processor SHALL verify the content against its address before
-   use.
+   use; a mismatch is `SG-Security-003`.
 
 == Conflict resolution in a protected document
 
@@ -1095,6 +1160,16 @@ security {
   levels: [public, internal, confidential, secret]
 }
 
+security.cert {
+  name: alice
+  sha3-256: "…"
+}
+
+security.cert {
+  name: bob
+  sha3-256: "…"
+}
+
 ~~ Restricted clause
 type: demo.section
 
@@ -1149,6 +1224,14 @@ SHALL report another algorithm as a diagnostic.
 A conforming security processor SHALL produce the full, protected and sanitized
 materialization views, and SHALL NOT read any key except as an evaluation
 option.
+
+A diagnostic of this extension uses its stable code: `SG-Type-009` for a
+lowered classification, `SG-Security-001` for an undeclared key,
+`SG-Security-002` for a non-synthetic-IV deterministic protection,
+`SG-Security-003` for a content address mismatch, `SG-Security-004` for an
+early declassification, `SG-Security-005` for an inadmissible algorithm,
+`SG-Security-006` for a missing capability, `SG-Security-007` for a failed
+chain anchor and `SG-Security-009` for an invalid declaration.
 
 [bibliography]
 == Bibliography
