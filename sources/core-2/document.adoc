@@ -787,13 +787,18 @@ file carries none of them; an extension declaration in a `.lml` file is
    diagnostic `SG-Model-005`, and a malformed declaration as `SG-Model-004`.
 3. A conforming processor SHALL NOT treat a document-profile declaration as a
    data-model declaration.
-4. The reference engine applies the projection declarations to the projection
-   matrix (Extension 3) and the region titles (including the class title region
-   `content.title: region(...)`) to title delegation. It parses and retains the
-   remaining profile declarations — role, content `requires` and `allows`,
-   `fn`, `surface`, `template`, `view`, `assert`, `config`, `meta` and
-   `shorthand` — but does not yet apply them; this is a tracked limitation
-   (`selagraph/selagraph-rs#111`).
+4. The reference engine applies every declaration of the document profile:
+   projection declarations to the projection matrix (Extension 3); region
+   titles, including the class title region `content.title: region(...)`, to
+   title delegation; class roles to construct checks (`SG-Type-008`); content
+   models `requires` and `allows` (`SG-Type-007`, `SG-Type-006`); model
+   functions as pure expression-language functions (`SG-Type-011`,
+   `SG-Unresolved-010`); templates and views to the template registry and the
+   default projection; assertions to evaluation (`SG-Eval-002`); surfaces to
+   the surface names typed nodes declare (`SG-Unresolved-008`); configuration
+   options and defaults (`SG-Unresolved-012`); the metadata vocabulary to
+   metadata nodes (`SG-Unresolved-002`, `SG-Type-001`); and shorthands to
+   inline construct extraction.
 
 === Model import and resolution
 

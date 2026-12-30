@@ -929,13 +929,18 @@ documentation comments and annotations (*The Selagraph model extension*).
    diagnostic `SG-Model-004`.
 4. A conforming processor SHALL NOT treat a document-profile declaration as a
    data-model declaration.
-5. The reference engine applies the projection declarations to the projection
-   matrix (Extension 3) and the title regions of classes (`content.title:
-   region(...)`) to title delegation. It parses and retains the remaining
-   profile declarations — role, content `requires` and `allows`, `fn`,
-   `surface`, `template`, `view`, `assert`, `config`, `meta` and `shorthand` —
-   but does not yet apply them; this is a tracked limitation
-   (`selagraph/selagraph-rs#111`).
+5. The reference engine applies every declaration of the document profile:
+   projection declarations to the projection matrix (Extension 3); region
+   titles, including the class title region `content.title: region(...)`, to
+   title delegation; class roles to construct checks (`SG-Type-008`); content
+   models `requires` and `allows` (`SG-Type-007`, `SG-Type-006`); model
+   functions as pure expression-language functions (`SG-Type-011`,
+   `SG-Unresolved-010`); templates and views to the template registry and the
+   default projection; assertions to evaluation (`SG-Eval-002`); surfaces to
+   the surface names typed nodes declare (`SG-Unresolved-008`); configuration
+   options and defaults (`SG-Unresolved-012`); the metadata vocabulary to
+   metadata nodes (`SG-Unresolved-002`, `SG-Type-001`); and shorthands to
+   inline construct extraction.
 
 === Role
 
@@ -1011,8 +1016,8 @@ The scope.
 
 1. A conforming processor SHALL read the role of a class and SHALL accept a
    type value only where its role fits the construct. The reference engine
-   parses and retains the role but does not yet reject a type value whose role
-   does not fit (tracked limitation).
+   rejects a type value whose class role does not fit the construct (a
+   heading, block, list, table or inline) as `SG-Type-008`.
 
 === Content model
 
@@ -1094,8 +1099,12 @@ A class that declares neither `requires` nor `allows` admits any content.
 2. A conforming processor SHALL report a missing required child and a child
    not allowed as diagnostics.
 3. The reference engine applies the title region `title: region(...)` of a
-   class; it parses and retains `requires` and `allows` but does not yet check
-   them (tracked limitation).
+   class to title delegation and checks `requires` and `allows` against the
+   content of every node of the class: a missing required child is
+   `SG-Type-007` and a child the model does not admit is `SG-Type-006`. The
+   title is a required child named `title`; a required `statement` is
+   satisfied by text content; entries match child classes, superclasses,
+   roles, structural kinds and the class name.
 
 === Region
 
@@ -1218,9 +1227,11 @@ nothing else.
 ==== Implementation notes
 
 1. A conforming processor SHALL read a function declaration and expose it to
-   the expression language. The reference engine parses and retains the
-   declaration but does not yet expose it to the expression language (tracked
-   limitation).
+   the expression language. The reference engine exposes every model function
+   by its declared name, binds its typed parameters (positional or named),
+   checks the call statically and at call time (`SG-Type-011`,
+   `SG-Unresolved-010`), and evaluates the body in a pure context that reads
+   only its parameters; a recursion past the depth budget is `SG-Eval-003`.
 2. A conforming processor SHALL treat a function as pure.
 
 === Surface and projection declarations
@@ -1271,9 +1282,12 @@ Extension 3.
 
 ==== Implementation notes
 
-1. A conforming processor SHALL read a surface declaration of a model. The
-   reference engine parses and retains a surface declaration but does not yet
-   read its operations (tracked limitation).
+1. A conforming processor SHALL read a surface declaration of a model,
+   including its `parse` and `render` operations; a declaration without either
+   operation is malformed (`SG-Model-004`). The reference engine reads a
+   surface declaration and its operations; a typed node whose model declares
+   surfaces resolves the surface it names in its `surface` slot against them
+   (`SG-Unresolved-008`).
 2. A conforming processor SHALL read a projection declaration of a model; the
    reference engine applies it to the projection matrix (Extension 3).
 
@@ -1340,11 +1354,15 @@ An option a model does not declare is a diagnostic when a document sets it.
 ==== Implementation notes
 
 1. A conforming processor SHALL read the configuration options, the metadata
-   vocabulary and the shorthands a model declares. The reference engine parses
-   and retains these declarations but does not yet apply them (tracked
-   limitation).
+   vocabulary and the shorthands a model declares. The reference engine reads
+   them: configuration options and their defaults are validated and resolved
+   (`SG-Unresolved-012` for an undeclared option); metadata nodes are checked
+   against the declared metadata slots (`SG-Unresolved-002` for an undeclared
+   slot, `SG-Type-001` for a value of the wrong type); and the declared
+   shorthands, alongside the shared shorthand set, expand to inline constructs
+   in inline extraction.
 2. A conforming processor SHALL report an option the model does not declare as
-   a diagnostic.
+   a diagnostic (`SG-Unresolved-012`).
 
 == Importing the model
 
@@ -1837,14 +1855,13 @@ declaration it does not interpret: a malformed extension declaration is
 `SG-Model-004`, and an unknown member of a `profile` block or profile class
 block is `SG-Model-005`.
 
-A conforming processor SHALL apply the projection declarations to the
-projection matrix and the region titles (including the class title region
-`content.title: region(...)`) to title delegation. The reference engine applies
-these two surfaces today; the remaining document profile declarations — role,
-content `requires` and `allows`, functions, surfaces, templates, views,
-assertions, configuration, metadata and shorthands — are parsed and retained
-but not yet applied by the reference engine (a tracked limitation,
-`selagraph/selagraph-rs#111`).
+A conforming processor SHALL apply every declaration of the document profile:
+the projection declarations to the projection matrix; the region titles
+(including the class title region `content.title: region(...)`) to title
+delegation; role, content `requires` and `allows`, functions, surfaces,
+templates, views, assertions, configuration, metadata and shorthands to the
+constructs they govern (Core II, *The document profile*; Extension 4;
+Extension 5).
 
 A conforming processor SHALL report a conflict, a deprecated declaration, an
 unknown option and an unresolved type value as diagnostics.
