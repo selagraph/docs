@@ -369,6 +369,86 @@ matrix = [projection of model for model in loaded]
    projection declarations of the loaded models.
 2. A conforming processor SHALL NOT rely on a fixed table of the language.
 
+== The JSON-LD projection
+
+=== The context and the typed tree
+
+==== Purpose
+
+A JSON-LD projection writes a view of the graph as JSON-LD: the loaded models'
+namespaces bind in `@context`, every node carries its class as a compact IRI,
+its identifier as `@id` and its locale as `@language`, and its slots and
+content are the keys `slots` and `content`.
+
+==== Syntax
+
+.A JSON-LD projection
+[example]
+====
+A document with one typed node projects to one JSON-LD object.
+
+[source,text]
+----
+{
+  "@context": {
+    "relaton": "https://www.selagraph.org/ns/relaton#"
+  },
+  "@type": "document",
+  "slots": {},
+  "content": [
+    {
+      "@type": "relaton:bibliographic-item",
+      "@id": "iso712",
+      "slots": {
+        "title": "Rice"
+      },
+      "content": []
+    }
+  ]
+}
+----
+====
+
+==== Notes
+
+The context binds a prefix to a namespace IRI for every loaded model. The
+prefix is the model namespace's declared `prefix`, else its namespace name,
+else the module name; the IRI is its declared `uri`, else the default
+namespace base `https://www.selagraph.org/ns/<module>#`. A type value segment
+that names no loaded model binds the same way under its own name.
+
+A node's `@type` is the compact IRI `prefix:class-path`, where `class-path` is
+the part of the type value after its first segment. A node whose type value
+names no model carries the type value unchanged. `@id` and `@language` appear
+where the node declares an identifier and a locale; an `@id` that is not an
+absolute IRI is a relative reference resolved against the document base.
+
+The `slots` object writes the node's slots in name order; the `content` array
+writes its content in graph order. A slot value and a content value project as
+their JSON form: a text as a string, a number as a JSON number, a quantity as
+its rendered text, a boolean as a JSON boolean, `nil` as `null`, a localized
+value as an object of locale tag to text, a list as an array, a map as an
+object of key to value, a reference as `#id`, an expression as `= expr`, and a
+nested node as a node object with the same members.
+
+A JSON-LD projection is a view, not a canonical form: the graph is the
+authoritative form (Core 0, *Selagraph and the semantic web*). The context is
+written once on the root and not repeated on nested nodes; a loss report names
+that context (Core II, *Round trip*).
+
+==== Implementation notes
+
+1. A conforming processor SHALL emit one JSON object whose `@context` binds
+   every loaded model's prefix to its namespace IRI and whose root members are
+   the root node's members.
+2. A conforming processor SHALL emit `@type` as the compact IRI of the node's
+   class, `@id` where the node carries an identifier and `@language` where it
+   carries a locale.
+3. A conforming processor SHALL emit `slots` in name order and `content` in
+   graph order, with the value forms of this clause.
+4. The output SHALL be deterministic: the same graph and options produce the
+   same JSON bytes.
+
 == Escaping
 
 === The projection escapes its syntax

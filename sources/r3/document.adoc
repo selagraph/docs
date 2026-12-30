@@ -242,6 +242,18 @@ and the lockfile, `SG-Schema` for data validated against a schema,
 | Verify the store; the content at the address is not the content the address names.
 | SG-Security-004 | A timed declassification is applied before its time.
 | Apply the declassification at or after the declared time.
+| SG-Security-005 | A protection, key derivation or escrow names an algorithm Extension 7 does not admit.
+| Use an algorithm of the admitted set: AES-256-GCM, AES-256-SIV, AES-256-GCM-SIV, SHA-3-256, SHA-3-512, Argon2id, Scrypt, PBKDF2, ML-DSA, a composite signature or ML-KEM.
+| SG-Security-006 | A capability the view or a policy rule requires is not granted to the holder.
+| Grant the capability to the holder, or project the protected or sanitized view.
+| SG-Security-007 | A chain anchor does not verify against its parents, signer, payload hash, signature or monotonic timestamp.
+| Re-anchor the document with a valid payload hash and signature, or correct the parent chain.
+| SG-Security-009 | A security declaration is incomplete or invalid (a missing name, an unadmitted key method, a threshold outside `1 <= k <= n`, a malformed address or instant).
+| Complete the declaration with the values Extension 7 admits.
+| SG-Security-010 | Cryptographic protection is not available in this build (the WebAssembly build classifies and validates only).
+| Run the protection pipeline in a native build with the enprot library.
+| SG-Security-011 | A protection operation failed or no key material is available for the content.
+| Supply the key material as an evaluation option and check the protection declaration.
 |===
 
 == Using the catalogue

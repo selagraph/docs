@@ -62,6 +62,11 @@ This specification:
 * defines the programmable model graph: expressions, rules, templates, views
   and assertions over the graph;
 * defines projection and flattening into configurable formats;
+* defines the processing pipeline: parse, check, evaluate, view and project,
+  and the laws every stage holds to;
+* states the correspondence between the model graph and semantic-web
+  representations (RDF, OWL, SHACL, JSON-LD), and why processing remains in
+  Selagraph;
 * states the position of Selagraph among model, markup and programming
   languages.
 
@@ -93,7 +98,11 @@ Where two documents of the series differ, this document governs.
 * [[[nr-ext-4,Extension 4]]] Selagraph Extension 4, Templates and views
 * [[[nr-ext-5,Extension 5]]] Selagraph Extension 5, Rules, derivation and validation
 * [[[nr-ext-6,Extension 6]]] Selagraph Extension 6, Types and values
+* [[[nr-ext-7,Extension 7]]] Selagraph Extension 7, Security, provenance and trust
 * [[[nr-ext-9,Extension 9]]] Selagraph Extension 9, Domain models
+* [[[nr-ext-10,Extension 10]]] Selagraph Extension 10, Change, diff and review
+* [[[nr-ext-11,Extension 11]]] Selagraph Extension 11, Collections
+* [[[nr-r3,R3]]] Selagraph R3, Diagnostics catalogue
 
 == Terms and definitions
 
@@ -127,6 +136,17 @@ representation.
 
 A projection of the graph to a flat format — JSON, YAML, XML, CSV or a text
 report — according to a declared mapping.
+
+=== node identity
+
+The identity of a node in the graph: its path from the document root, and its
+identifier (`id`) where the node declares one.
+
+=== view
+
+A pure function from a graph to a graph that selects or transforms what a
+projection sees, such as the output view of a type (Extension 4) or a
+materialization view of a protected document (Extension 7).
 
 === model-to-text programming
 
@@ -218,10 +238,58 @@ mass: 2.5 µg
 
 === Edges and identity
 
-The graph has four kinds of edge: containment, slot, reference and relation.
+The graph has four kinds of edge (Core I, *The edges*), each with a direction,
+a position and a meaning:
+
+[cols="1,2,3",options="header"]
+|===
+| Edge | Direction | Meaning
+
+| containment
+| a node to a node in its content, in content order
+| The parent owns the child's place, order and scope; a child stays with its parent when the graph is copied, transformed or projected.
+
+| slot
+| a node to the value or node held in one of its named slots
+| The slot is declared by the node's class and named by the slot name; a node-valued slot is a named edge, not content order.
+
+| reference
+| a reference value (`#id`, `#id.slot`, `#alias#anchor`) to the node it names
+| The reference is a value, not ownership: it points at a node elsewhere in the document or in a collection member and does not change that node's scope or position.
+
+| relation
+| a node to the node a model-declared relation names
+| The relation is a typed edge declared by a model (a `related` slot taking a reference, for example); it joins nodes of one or of different models.
+|===
+
 An edge may join nodes of different models: a concept to its bibliographic
 source, a requirement to the decision that mandates it, a term to the concept
-it designates.
+it designates. The models do not merge: each keeps its classes and
+constraints, and an edge is the only coupling between them.
+
+==== Identity and paths
+
+Every node has an identity in the graph. The *path* of a node is `document`
+for the root, then `.#id` for a node carrying an identifier or `.type-value`
+for a node without one, and `.slot` for a node held in a slot; repeated
+siblings of the same name are indexed `[n]` (Core II, *Round trip*). The path
+is the node's address in diagnostics, source maps and change reports.
+
+A node's `id` is the name by which references reach it. An identifier is
+scoped to its document; a collection member is reached as `#docid#anchor`
+(Extension 11). A reference value resolves to the node carrying the
+identifier and reports a diagnostic when no such node exists. A reference or
+relation edge does not make the target a child: removing the referencing node
+leaves the target in the graph.
+
+==== Graph equality and canonical form
+
+Two nodes are equal when their type value, identifier, locale, slots and
+content are equal; source spans, comments and whitespace are not part of the
+graph. Two graphs are equal when their roots are equal. A graph has one
+canonical serialization (Core II, *Canonical serialization of the graph*):
+two graphs are equal if and only if their canonical bytes are equal. The
+canonical form is the identity used by hashing, signing, diff and merge.
 
 == The programmable model graph
 
@@ -303,6 +371,90 @@ Evaluation is pure: it reads the document, the loaded models, the declared
 inputs and the options, and produces the graph. It reads no clock, no file, no
 network and no random source.
 
+== The processing model
+
+=== The pipeline
+
+A conforming processor is a composition of pure stages over typed values:
+
+[source,text]
+----
+source text ──parse──▶ model graph ──check──▶ model graph
+            ──evaluate──▶ evaluated graph ──view──▶ viewed graph
+            ──project──▶ output representation
+----
+
+[cols="1,2,2,3",options="header"]
+|===
+| Stage | Input | Output | Rule
+
+| parse
+| source text, model and schema imports, options
+| model graph or diagnostics
+| Reads the sealed grammar; model files are read only through declared `use`, registry and schema imports; source spans are kept on every node.
+
+| check
+| model graph
+| diagnostics
+| Static checking against the resolved vocabulary before evaluation; no evaluation and no side effect.
+
+| evaluate
+| model graph, declared inputs, options
+| evaluated graph or diagnostics
+| Pure, closed-world evaluation over the graph; every input, budget, locale and security option is explicit.
+
+| view
+| evaluated graph, view options
+| viewed graph
+| Pure selection or transformation before projection: the output view of a type (Extension 4), or the materialization view of a protected document (Extension 7).
+
+| project
+| viewed graph, target, options
+| output representation or instance
+| Pure, deterministic projection; materialization through the model's own mappings; flattening according to the declared mapping; the target escapes its own syntax.
+
+| change
+| two or three graphs
+| change set, conflict graph
+| Pure comparison over the canonical form; a conflict records both sides and is resolved only by a stated policy (Extension 10).
+|===
+
+=== Processing laws
+
+1. *Purity and determinism.* Every stage is a pure function of its declared
+   inputs: the same graph, options and inputs yield the same graph, diagnostic
+   codes and output bytes. Evaluation reads no clock, file, locale, environment
+   variable, network or random source; the locale, budgets, inputs, security
+   keys, capabilities, evaluation instant and content store are options.
+2. *Diagnostics are values.* A stage that rejects its input returns
+   diagnostics with stable codes (R3), the path of the node and, where the
+   source is known, its span; it does not fail silently or fall back to a
+   different meaning.
+3. *Composition and the projection law.* Every output of a conforming
+   processor is `project(view(evaluate(parse(source))))` for a declared view
+   and target. There is no output channel outside the pipeline, and a
+   projection never emits content the view excluded.
+4. *Graph identity.* Equal graphs have equal canonical bytes and equal graphs
+   are indistinguishable to diff, merge, hashing and signatures; nodes that
+   differ only in source spans are equal.
+5. *Model-driven filling.* A construct fills a class of a model: its type
+   value resolves to the class, its field lines fill the class's scalar slots,
+   nested constructs fill class-valued and collection slots, and a default is
+   applied at materialization and never written back into the graph.
+6. *Round trip.* A projection that writes the native syntax round-trips: parse,
+   project and parse again yield the same graph; a lossy flattening reports its
+   loss (Extension 3).
+7. *Refinement is conservative.* Incremental evaluation and streaming
+   projection return exactly the result of the batch pipeline; the chunks of a
+   stream concatenate to the batch projection and preserve graph order (Core
+   II, *Incremental and streaming evaluation*).
+8. *The security boundary.* A projection of a protected document names its
+   view and does not silently emit protected content: the `protected` view
+   keeps ciphertext, the `sanitized` view removes protected content, and the
+   `full` view is available only to a holder of the required capabilities; keys
+   and capabilities are options, never read from a file, a device or the
+   network during evaluation (Extension 7).
+
 == Projection and flattening
 
 === Projection
@@ -381,6 +533,89 @@ A projection that writes the native syntax round-trips: parse, render and parse
 again produce the same graph. A flattening is not required to round-trip; it is
 a view of the graph for a flat format.
 
+== Selagraph and the semantic web
+
+=== A graph that can be represented
+
+A Selagraph model graph is a typed attributed graph, so it can be represented
+in the vocabulary of the semantic web without changing its meaning. The
+correspondence is a projection, not a second semantics:
+
+[cols="2,3",options="header"]
+|===
+| Selagraph | Semantic-web representation
+
+| model namespace and prefix
+| an ontology IRI with a prefix binding
+| class and superclass
+| `owl:Class` / `rdfs:Class`, subclass chain as `rdfs:subClassOf`
+| slot
+| an object or datatype property under the model namespace
+| cardinality, enum, pattern and required slot
+| a SHACL shape (`sh:minCount`, `sh:maxCount`, `sh:in`, `sh:pattern`, `sh:datatype`)
+| node instance
+| a resource, or a blank node for a node without an identifier
+| node identifier `id`
+| the node's IRI, relative to the document base where not absolute
+| reference and relation
+| an object property linking the node to its target
+| slot and containment
+| a property from the parent to the value; content order as an ordered list
+| localized value
+| a language-tagged literal (or a JSON-LD language map)
+| quantity
+| a value with its unit and uncertainty
+| projection to `jsonld`
+| JSON-LD with the model namespaces in `@context`, `@type` as a compact IRI, `@id` for the identifier and `@language` for the locale (Extension 3, *The JSON-LD projection*)
+|===
+
+=== What processing adds
+
+RDF, OWL, SHACL and JSON-LD are representation and validation vocabularies:
+they describe facts and constraints and leave query, transformation and output
+to an external engine. Selagraph is an authoring language and an executable
+model:
+
+* *Closed-world evaluation.* Evaluation computes the document's own typed graph
+  as authored, without an open-world reasoner. A missing slot is absent or takes
+  its declared default; it is not an unknown fact. A model's declarations are
+  authoritative for the document that imports them, and an alignment
+  (`same-as`, Extension 1 and R6) is data, not an implicit entailment rule.
+* *Programmability.* Expressions, rules, templates, views and assertions are
+  written in the same file and over the same graph as the data. There is no
+  second program language between the model and the output.
+* *Projection.* One graph projects deterministically to HTML, PDF, SVG,
+  JSON-LD, flattened formats and materialized instances; the projection is a
+  pure function of the graph, its target and its options.
+* *Identity and change.* The canonical serialization gives nodes a stable
+  identity across revisions, which makes semantic diff, three-way merge,
+  change sets and review annotations operations on the graph rather than on
+  text (Extension 10).
+* *Trust.* Classification, protected content, chain anchors and the
+  materialization views are graph-level constructs with keys and capabilities as
+  options, so a protected document does not leak through a projection
+  (Extension 7).
+* *Execution guarantees.* Static checking before evaluation, diagnostics with
+  stable codes and source spans, budgets, and the same semantics in every
+  runtime through the one engine and conformance suite (R8).
+
+=== Interoperability rules
+
+A conforming processor that emits a semantic-web representation of a graph
+SHALL:
+
+1. bind every loaded model's namespace prefix to its declared namespace IRI,
+   and bind an undeclared model segment to the default namespace base
+   `https://www.selagraph.org/ns/<model>#`;
+2. carry a node's type value as the class IRI under its model's namespace and
+   its `id` as the node IRI or blank node;
+3. keep the graph's slot names, content order and localized values; a lossy
+   representation reports its loss as a projection loss; and
+4. treat the Selagraph graph, not the emitted representation, as the
+   authoritative form: parsing the representation back is a projection round
+   trip, and validation by an external SHACL or OWL processor is a check
+   outside the Selagraph pipeline.
+
 == The position of Selagraph
 
 [cols="1,3",options="header"]
@@ -392,6 +627,8 @@ a view of the graph for a flat format.
 | Quarto, Observable | The program is declarative and pure over the model graph, not a host-language script.
 | SysML v2, KerML | Any LML model is a vocabulary; adding a domain imports a model, not a grammar.
 | JSON, YAML, JSON-LD | Text is node content; slots and content models; projections and evaluation.
+| RDF, OWL, SHACL | A representation and validation vocabulary; Selagraph adds closed-world evaluation, deterministic projections, static checking, security views and canonical change.
+| Property graphs, knowledge graphs | Classes and relations are imported as models; authoring syntax, evaluation and projection are one graph.
 | MPS, Xtext | Plain text, readable in any editor, deterministic formatter.
 |===
 
@@ -405,6 +642,12 @@ A conforming Selagraph processor SHALL represent a document as one model graph
 containing the text model, LML models and imported models, and SHALL evaluate
 it as a pure function of the document, the loaded models, the declared inputs
 and the options.
+
+A conforming processor SHALL implement the processing pipeline as pure stages
+whose every output is a projection of a view of the evaluated graph; a
+conforming check SHALL report diagnostics without evaluating, and a conforming
+security view SHALL NOT emit protected content to a projection that names no
+view or a holder without the required capability.
 
 A conforming projection SHALL be a pure function of the graph, its target and
 its options; a conforming flattening SHALL project the graph to a flat format
@@ -421,4 +664,8 @@ according to a declared mapping.
 * [[[ext-4-templates,Extension 4]]] Selagraph Extension 4, Templates and views
 * [[[ext-5-rules,Extension 5]]] Selagraph Extension 5, Rules, derivation and validation
 * [[[ext-6-values,Extension 6]]] Selagraph Extension 6, Types and values
+* [[[ext-7-security,Extension 7]]] Selagraph Extension 7, Security, provenance and trust
 * [[[ext-9-domains,Extension 9]]] Selagraph Extension 9, Domain models
+* [[[ext-10-change,Extension 10]]] Selagraph Extension 10, Change, diff and review
+* [[[ext-11-collection,Extension 11]]] Selagraph Extension 11, Collections
+* [[[r3-diagnostics,R3]]] Selagraph R3, Diagnostics catalogue
