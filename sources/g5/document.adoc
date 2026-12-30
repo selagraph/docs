@@ -13,8 +13,9 @@
 
 .Foreword
 This guide describes the toolchain of Selagraph: the parser artifact, the
-formatter, the language server, the validator, the projector, the playground
-and the file conventions an author meets.
+formatter, the language server, the validator, the projector, the converter,
+the interactive and agent tools, the playground and the file conventions an
+author meets.
 
 == Introduction
 
@@ -23,7 +24,9 @@ one engine (Selagraph R6, *engine*), and the tools are surfaces of that engine:
 the parser artifact a runtime loads, the formatter that writes the canonical
 form, the language server that reports diagnostics as an author types, the
 validator that checks a document against its models, the projector that
-materializes a graph, and the playground that runs all of it in a browser.
+materializes a graph, the converter that reads and writes other surfaces, the
+interactive and agent tools, and the playground that runs all of it in a
+browser.
 
 This guide is informative: the normative requirements are in Core I, Core II
 and the Extension documents. It names the tools, what each does and the file
@@ -48,12 +51,20 @@ formatting a formatted document changes nothing.
 selagraph fmt document.sel
 ----
 
-A project may check the form without writing it:
+A project may check the form without writing it, or print the unified diff
+between the document and its canonical form:
 
 [source,sh]
 ----
 selagraph fmt --check document.sel
+selagraph fmt --diff document.sel
+selagraph fmt --diff --check document.sel
 ----
+
+A new project is scaffolded with `selagraph new <dir>` (a `document.sel` and
+`selagraph.lock`; `--model` adds a sample model and imports it), and shell
+completion scripts for `bash`, `zsh` and `fish` are printed with
+`selagraph completions <shell>`.
 
 The round trip through the canonical form (Core II, *Round trip*) is reported
 by the toolchain: a lossless round trip prints `lossless` and exits 0, and a
@@ -67,46 +78,55 @@ selagraph round-trip document.sel
 == The validator
 
 The validator checks a document against its loaded models and prints every
-diagnostic with its stable code, its path, its slot, its value and a suggestion
-(R3). Static checking (Core II, *static checking*) runs before evaluation: an
-unknown slot, an operand or argument of the wrong type, a non-boolean
-condition or a non-exhaustive `match` is reported without evaluating the
-document.
+diagnostic with its stable code, its path, its slot, its value, its source
+span and a suggestion (R3). A diagnostic carries the span of the offending
+token or value in the source; the text output prints the source line and
+underlines the range. Static checking (Core II, *static checking*) runs before
+evaluation: an unknown slot, an operand or argument of the wrong type, a
+non-boolean condition or a non-exhaustive `match` is reported without
+evaluating the document.
 
 [source,sh]
 ----
 selagraph check document.sel
+selagraph check --format json document.sel
+selagraph check --format sarif document.sel
+selagraph check --watch sources/
+selagraph check --locale ja document.sel
 ----
 
-== The model registry and the lockfile
-
-A model named without a path resolves through the model registry (Extension 1,
-*The model registry and the lockfile*). The toolchain reads the local registry
-directory named by the `SELAGRAPH_REGISTRY` environment variable, laid out as
-`<module>/<version>/model.lml`, and records the models a document resolved in
-`selagraph.lock` beside the document:
-
-[source,sh]
-----
-SELAGRAPH_REGISTRY=$HOME/.selagraph/registry selagraph lock document.sel
-----
-
-`selagraph lock` resolves every `use` declaration, verifies the checksums of
-an existing lockfile and writes `selagraph.lock`. Every later load verifies the
-locked model's `sha3-256` checksum before loading it; a mismatch is
-`SG-Model-002` and the model is not loaded.
+`--format json` prints one diagnostic object per line with `code`, `path`,
+`slot`, `value`, `message` and `span` (`start`, `end`, `line`, `column`);
+`--format sarif` prints a SARIF 2.1.0 report; `--watch` re-checks on change.
+Diagnostic messages are localized from the engine's message catalog by the
+document's `locale` or `--locale <tag>` (at least `en`, `ja` and `fr`); the
+code, path, slot and value stay locale-neutral.
 
 == The projector
 
 The projector materializes the graph through the mappings a model declares, or
-renders it to a target (Extension 3).
+renders it to a target (Extension 3). The targets are `json`, `yaml`, `xml`,
+`csv`, `text`, `jsonld`, `html`, `pdf` and `svg`; model descriptions and
+classes project to `json-schema`.
 
 [source,sh]
 ----
 selagraph materialize document.sel --to json
 selagraph materialize document.sel --to yaml --out out/
 selagraph render document.sel --target html --out out/
+selagraph render document.sel --target html --theme dark --highlight --out out/
+selagraph render document.sel --target pdf --out out/
+selagraph render document.sel --target html --out out/ --source-map
 ----
+
+The HTML target honours `--theme <default|light|dark|print>` and `--highlight`
+(or the document's `output { html { theme, highlight } }` directive). The PDF
+target lays out pages with page flow, running heads, page numbers, section
+outline and fonts from the document's `output { pdf { ... } }` declaration; an
+unresolved font is `SG-IO-004`. `--source-map` writes `<stem>.<ext>.map.json`
+beside the output, mapping output positions back to the source spans of the
+rendered nodes. Numbering, cross-reference labels and a table of contents are
+driven by the document's `output` directive (`numbering`, `toc`).
 
 The projection matrix a document's loaded models declare (R4, *The projection
 matrix*) is printed as a JSON array of `type`, `model`, `projection` and
@@ -117,7 +137,27 @@ matrix*) is printed as a JSON array of `type`, `model`, `projection` and
 selagraph matrix document.sel
 ----
 
-== The model registry
+== The converter
+
+The converter reads the surfaces the world uses and writes Selagraph, and
+projects a Selagraph document to another surface (Extension 2, *Surfaces and
+data*):
+
+[source,sh]
+----
+selagraph convert document.adoc --from asciidoc --to sel --out document.sel
+selagraph convert document.md --from markdown
+selagraph convert document.pandoc.json --from pandoc-json
+selagraph convert document.sel --from sel --to asciidoc
+selagraph convert document.sel --from sel --to markdown --round-trip
+----
+
+The surfaces are `sel`, `asciidoc`, `markdown` and `pandoc-json`. A conversion
+reports its loss on standard error (`loss: <path>: <reason>`) per Extension 2;
+`--round-trip` with `--from sel` projects the document, reads it back and
+prints every difference between the two graphs (`difference: <path>`).
+
+== The model registry and the lockfile
 
 A document imports a model by name through the model registry (Extension 1,
 *The model registry and the lockfile*). The registry is the directory named by
@@ -142,14 +182,43 @@ writes `selagraph.lock` next to the document with each resolved model's
 version, location and checksum, and every later load verifies the checksum
 before loading the model (`SG-Model-002` when it differs).
 
+== The interactive and agent tools
+
+The REPL evaluates expressions over an optionally loaded document, line by
+line, keeping the session alive after an error:
+
+[source,sh]
+----
+selagraph repl document.sel
+----
+
+The explain verb prints the steps of an expression, of the node or slot at a
+diagnostic path, or of the whole evaluation:
+
+[source,sh]
+----
+selagraph explain document.sel --expr "count(sections)"
+selagraph explain document.sel --slot "document.#scope"
+----
+
+The Model Context Protocol server exposes the engine to an authoring agent
+over stdio (newline-delimited JSON-RPC 2.0): tools for parse, check, evaluate,
+project, describe, matrix, round-trip and the conformance suite:
+
+[source,sh]
+----
+selagraph mcp
+----
+
 == The language server
 
 The language server implements the Language Server Protocol over the same
 engine. Its capabilities:
 
-* publish diagnostics as a document changes;
+* publish diagnostics as a document changes, with their exact source ranges
+  and a message localized by the `locale` setting of `initialize`;
 * hover: the type, the slot and the model that declare the node under the
-  cursor;
+  cursor, with a model's documentation comment and deprecation note;
 * go to definition: the declaration of a type value, a function or a region;
 * completion: the slots of the type at the cursor, the type values of the
   loaded vocabulary;
@@ -159,7 +228,10 @@ engine. Its capabilities:
 * code actions: the suggestion of a diagnostic.
 
 The server reads the same sealed parser artifact and the same model registry as
-the command line; a diagnostic in the editor is a diagnostic of the engine.
+the command line; a diagnostic in the editor is a diagnostic of the engine. It
+caches each document's parse and the loaded vocabularies, reusing them across
+hover, completion, symbols, formatting and code actions until the document or
+a model file changes.
 
 == The playground
 
@@ -170,6 +242,12 @@ loads the same models from the registry and shares the formatter.
 The playground is published at https://www.selagraph.org/playground/ and runs
 the release's WebAssembly build of the engine; no rule of the language is
 re-implemented in the browser.
+
+The engine is also bundled for the browser as `selagraph-wasm` (the ESM module
+`selagraph-wasm/browser.mjs` with its TypeScript declarations, over the raw
+`selagraph.wasm` C ABI) and as a WASI command line
+(`selagraph-cli.wasm`, built for `wasm32-wasip1`), attached alongside the
+engine wasm on each release.
 
 == File conventions
 
@@ -191,6 +269,10 @@ selagraph fmt --check sources/
 selagraph check sources/
 selagraph test --conformance selagraph-conformance/
 ----
+
+The published conformance suite, [selagraph/testsuite](https://github.com/selagraph/testsuite),
+carries 59 cases including the model-library cases and the 21 syntax-v2
+samples.
 
 == Where to go next
 
