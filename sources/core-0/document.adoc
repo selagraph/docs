@@ -606,7 +606,7 @@ SHALL:
 
 1. bind every loaded model's namespace prefix to its declared namespace IRI,
    and bind an undeclared model segment to the default namespace base
-   `https://www.selagraph.org/ns/<model>#`;
+   pass:q[`https://www.selagraph.org/ns/<model>#`];
 2. carry a node's type value as the class IRI under its model's namespace and
    its `id` as the node IRI or blank node;
 3. keep the graph's slot names, content order and localized values; a lossy

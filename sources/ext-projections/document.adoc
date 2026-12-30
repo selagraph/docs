@@ -414,7 +414,7 @@ A document with one typed node projects to one JSON-LD object.
 The context binds a prefix to a namespace IRI for every loaded model. The
 prefix is the model namespace's declared `prefix`, else its namespace name,
 else the module name; the IRI is its declared `uri`, else the default
-namespace base `https://www.selagraph.org/ns/<module>#`. A type value segment
+namespace base pass:q[`https://www.selagraph.org/ns/<module>#`]. A type value segment
 that names no loaded model binds the same way under its own name.
 
 A node's `@type` is the compact IRI `prefix:class-path`, where `class-path` is
