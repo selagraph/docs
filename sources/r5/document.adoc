@@ -29,7 +29,7 @@ library*, the repository
 link:https://github.com/selagraph/selagraph-models[selagraph/selagraph-models].
 It carries `iso-standard`, `relaton`, `glossarist`, `pubid`, `units` (the
 `unitsml` family), `edoxen` and `cham` as LML model files with namespaces
-(`https://www.selagraph.org/ns/<family>#`), classes, attributes, enums, key-value
+(pass:q[`https://www.selagraph.org/ns/<family>#`]), classes, attributes, enums, key-value
 mappings, regions (delegated titles with translations) and projection profiles.
 
 == Reading the catalogue
@@ -139,19 +139,19 @@ The standard model library ships a model per domain family:
 |===
 | Module | Namespace | Classes
 
-| `iso-standard` | `https://www.selagraph.org/ns/iso-standard#` | Document, Section, Section.Foreword, Section.Introduction, Section.Scope, Section.Normref, Section.Terms, Section.Clause, Section.Annex, Term, Requirement, Verification, Admonition, Media
+| `iso-standard` | pass:q[`https://www.selagraph.org/ns/iso-standard#`] | Document, Section, Section.Foreword, Section.Introduction, Section.Scope, Section.Normref, Section.Terms, Section.Clause, Section.Annex, Term, Requirement, Verification, Admonition, Media
 
-| `relaton` | `https://www.selagraph.org/ns/relaton#` | BibliographicItem, Citation, DocumentIdentifier, Contributor
+| `relaton` | pass:q[`https://www.selagraph.org/ns/relaton#`] | BibliographicItem, Citation, DocumentIdentifier, Contributor
 
-| `glossarist` | `https://www.selagraph.org/ns/glossarist#` | Concept, Designation, ExpressionDesignation, DetailedDefinition, ConceptSource, LocalizedConcept, RelatedConcept, ConceptSystem
+| `glossarist` | pass:q[`https://www.selagraph.org/ns/glossarist#`] | Concept, Designation, ExpressionDesignation, DetailedDefinition, ConceptSource, LocalizedConcept, RelatedConcept, ConceptSystem
 
-| `pubid` | `https://www.selagraph.org/ns/pubid#` | Identifier, Iso, Isbn, Pubid
+| `pubid` | pass:q[`https://www.selagraph.org/ns/pubid#`] | Identifier, Iso, Isbn, Pubid
 
-| `units`, `unitsml` | `https://www.selagraph.org/ns/unitsml#` | Quantity, Unit, Dimension, Prefix, UnitSystem, QuantityKind
+| `units`, `unitsml` | pass:q[`https://www.selagraph.org/ns/unitsml#`] | Quantity, Unit, Dimension, Prefix, UnitSystem, QuantityKind
 
-| `edoxen` | `https://www.selagraph.org/ns/edoxen#` | Meeting, Agenda, AgendaItem, Minutes, Motion, Voting, VoteCounts, VoteRecord, Decision, Action
+| `edoxen` | pass:q[`https://www.selagraph.org/ns/edoxen#`] | Meeting, Agenda, AgendaItem, Minutes, Motion, Voting, VoteCounts, VoteRecord, Decision, Action
 
-| `cham` | `https://www.selagraph.org/ns/cham#` | Book, Piece, Part, Frontmatter, AnnotationSection, Annotation, Reference, Registry, Marker, TextBlock
+| `cham` | pass:q[`https://www.selagraph.org/ns/cham#`] | Book, Piece, Part, Frontmatter, AnnotationSection, Annotation, Reference, Registry, Marker, TextBlock
 |===
 
 Each model declares its namespace and prefix, its classes with their slots,
