@@ -93,6 +93,8 @@ The reference document exercises:
 | `samples/annotation.sel` | CHAM: a piece with markers and annotation entries
 
 | `samples/collection.sel` | a collection manifest with member documents
+
+| `samples/schemas/` | the JSON Schema and XSD fixtures a data block names with its `schema:` slot (`sample.schema.json`, `sample.xsd`), as the data block cases of the conformance suite use them
 |===
 
 == Using the samples

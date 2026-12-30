@@ -157,6 +157,33 @@ reports its loss on standard error (`loss: <path>: <reason>`) per Extension 2;
 `--round-trip` with `--from sel` projects the document, reads it back and
 prints every difference between the two graphs (`difference: <path>`).
 
+== The change tools
+
+The change layer of Extension 10 is served by two verbs. The semantic diff of
+two documents names every added, removed and changed node and slot by path:
+
+[source,sh]
+----
+selagraph diff left.sel right.sel
+selagraph diff left.sel right.sel --format json
+selagraph diff left.sel right.sel --canonical
+----
+
+The diff exits 0 when the graphs are equal and 1 when they differ;
+`--canonical` compares the canonical serialization (Core II) and `--format
+json` prints the change operations as data. The three-way merge reads a base
+and two sides and never discards a side silently:
+
+[source,sh]
+----
+selagraph merge base.sel ours.sel theirs.sel --out merged.sel
+selagraph merge base.sel ours.sel theirs.sel --policy ours
+----
+
+A clean merge writes the merged document (`--out`, or standard output) and
+exits 0; a conflict prints the report naming both sides and exits 1, writing
+nothing. `--policy ours|theirs|both` resolves conflicts by the named policy.
+
 == The model registry and the lockfile
 
 A document imports a model by name through the model registry (Extension 1,
@@ -268,9 +295,13 @@ A repository checks its documents on every change:
 selagraph fmt --check sources/
 selagraph check sources/
 selagraph test --conformance selagraph-conformance/
+selagraph test --conformance selagraph-conformance/ --class reader
 ----
 
-The published conformance suite, [selagraph/testsuite](https://github.com/selagraph/testsuite),
+The classes of R8 are cumulative: `reader` runs the read and diagnose cases of
+Core I and R7, `evaluator` adds the evaluate cases of Core I and Core II,
+`validator` adds the validation cases, `projector` adds the projection cases,
+and `engine` (the default) runs every case. The published conformance suite, [selagraph/testsuite](https://github.com/selagraph/testsuite),
 carries 59 cases including the model-library cases and the 21 syntax-v2
 samples.
 
