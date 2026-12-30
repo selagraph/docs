@@ -22,18 +22,21 @@ text: The obligation should stay recommended.
 }
 
 review(name: ISO, date: 20170101) {
+  id: review-2
   target: #clause-7
   state: accepted
   text: The revised obligation is accepted.
 }
 
 review(name: ISO, date: 20170102) {
+  id: review-3
   target: #clause-7
   state: rejected
   text: The proposed method is rejected.
 }
 
 review(name: ISO, date: 20170103) {
+  id: review-4
   target: #clause-7
   state: resolved
   text: The obligation is resolved to normative.
