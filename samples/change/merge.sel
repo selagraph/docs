@@ -1,0 +1,25 @@
+use iso-standard
+
+// A three-way merge of clause 7 against its base. Our side tightened the
+// obligation to normative and named the method; their side relaxed the
+// obligation to may. The one-sided change to the method is applied; the
+// obligation was changed on both sides, so the merge keeps the base value
+// and records a conflict naming the node, the slot and both sides
+// (Extension 10).
+
+~~ Moisture content
+type: iso-standard.section.clause
+id: clause-7
+obligation: recommended
+method: ISO 712
+
+The moisture content shall be determined as specified in ISO 712.
+
+{
+type: conflict
+id: conflict-1
+target: document.#clause-7
+slot: obligation
+ours: normative
+theirs: may
+}
