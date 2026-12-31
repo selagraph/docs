@@ -1469,7 +1469,7 @@ models Widget {
   }
 }
 ----
-<1> A diagnostic (`SG-Profile-011`): the `primmel` namespace belongs to the Primmel profile
+<1> A diagnostic (a proposed diagnostic, not yet a shipped code): the `primmel` namespace belongs to the Primmel profile
 ====
 
 ==== Notes
@@ -1479,18 +1479,17 @@ only canonical LML constructs; adding a profile imports a model and changes no
 LML production and no LML keyword.
 
 A profile is resolved through the registry (Extension 1, *The model registry
-and the lockfile*) and recorded in the lockfile like any model. A capability a
-construct names that the manifest does not declare in `constructs` is
-`SG-Profile-005`.
+and the lockfile*) and recorded in the lockfile like any model. The manifest's
+`constructs` is the complete list of capability names the profile declares.
 
 ==== Implementation notes
 
 1. A conforming processor SHALL read a profile model as an imported model and
    its manifest as a canonical LML instance of `<prefix>::Profile`.
 2. A conforming processor SHALL report a model that declares a reserved
-   namespace it does not own as `SG-Profile-011`.
+   namespace it does not own (a proposed diagnostic; no shipped code).
 3. A conforming processor SHALL invalidate a profile manifest that is missing
-   or incomplete as `SG-Profile-003`.
+   or incomplete as `SG-Profile-001`.
 
 === The Selagraph profile model
 
@@ -1570,7 +1569,7 @@ model-extension declaration remains `SG-Model-004`.
 2. A conforming processor SHALL round-trip a `.selm` model file through
    canonical LML to the same model graph and canonical bytes.
 3. A conforming processor SHALL report a round trip that does not reach the
-   fixed point as `SG-Profile-010`.
+   fixed point (a proposed diagnostic; no shipped code).
 
 === External model libraries and the Primmel profile
 
@@ -1611,7 +1610,7 @@ type: primmel.conformance-test
 id: ct-001 <1>
 }
 ----
-<1> `SG-Profile-007`: preserved; executable semantics refused
+<1> `SG-Profile-004`: the construct is preserved and delegated to the external evaluator
 ====
 
 ==== Notes
@@ -1626,8 +1625,10 @@ Selagraph preserves every declaration and value of the Primmel profile through
 parse, check, evaluate, view and project. The executable semantics of the
 profile — requirements, limits, OCL constraints, conformance tests, verdicts,
 evidence, processes, state machines, forms and passports — are delegated to an
-optional evaluator adapter or refused with `SG-Profile-007`; Selagraph never
-reimplements them (Extension 12, *The evaluator delegation boundary*).
+external evaluator and reported as delegated with `SG-Profile-004`; when the
+evaluator is unavailable the outcome is degraded with `SG-Evaluator-001` and no
+verdict is fabricated. Selagraph never reimplements them (Extension 12, *The
+evaluator delegation boundary*).
 
 The registry entry of an external model library records its name, version,
 location and checksum; a checksum that differs is `SG-Model-002`.
@@ -1639,8 +1640,8 @@ location and checksum; a checksum that differs is `SG-Model-002`.
 2. A conforming processor SHALL preserve a `primmel:` construct without loss and
    SHALL NOT reinterpret it as a Selagraph construct.
 3. A conforming processor SHALL delegate the executable semantics of the Primmel
-   profile to an evaluator adapter or refuse them with `SG-Profile-007`; it
-   SHALL NOT reimplement them.
+   profile to the external evaluator and report the construct as delegated with
+   `SG-Profile-004`; it SHALL NOT reimplement them.
 
 == Importing the model
 
@@ -1862,35 +1863,37 @@ namespace primmel {
 <1> A profile requirement: the Selagraph profile, version `1.0`
 ====
 
-.A profile that is not available
+.A foreign profile
 [example]
 ====
 [source,text]
 ----
 require "other/1.0" <1>
 ----
-<1> `SG-Profile-001`: the profile is not available
+<1> `SG-Profile-003`: the foreign profile is preserved losslessly; its semantics are refused
 ====
 
 ==== Notes
 
 The profile requirement names a profile and the version requirement it admits:
 `1` admits every `1.x` version, `1.0` every `1.0.x` version and `1.0.0` is
-exact. A profile that is not available is `SG-Profile-001`; a version the
-profile does not satisfy is `SG-Profile-002`.
+exact. A foreign profile is `SG-Profile-003` (its data is preserved losslessly
+and its semantics are refused); a version the profile does not satisfy is
+`SG-Profile-002`; an invalid profile manifest is `SG-Profile-001`.
 
 The profile model resolves through the registry as a model package and is
 recorded in the lockfile. The `namespace` declaration of a required profile
-SHALL agree with the `namespace` and `uri` of the profile manifest
-(`SG-Profile-004`).
+SHALL agree with the `namespace` and `uri` of the profile manifest (a proposed
+diagnostic, not yet a shipped code — see the roadmap note in R3).
 
 ==== Implementation notes
 
 1. A conforming processor SHALL resolve every profile requirement through the
    registry and record the resolved profile model in the lockfile.
-2. A conforming processor SHALL report an unavailable profile as
-   `SG-Profile-001`, an unsatisfied version requirement as `SG-Profile-002` and
-   a namespace disagreement as `SG-Profile-004`.
+2. A conforming processor SHALL report a foreign profile as `SG-Profile-003`,
+   an unsatisfied version requirement as `SG-Profile-002` and an invalid
+   manifest as `SG-Profile-001`; it SHALL report a namespace disagreement (a
+   proposed diagnostic; no shipped code).
 
 == The model registry and the lockfile
 

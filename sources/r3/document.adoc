@@ -28,7 +28,8 @@ for names that resolve to nothing, `SG-Eval` for evaluation, `SG-Surface` for
 surfaces and data, `SG-IO` for files and resources, `SG-Model` for the model
 file, the registry and the lockfile, `SG-Schema` for data validated against a
 schema, `SG-Collection` for collections, `SG-Diff` for diff, merge and review,
-`SG-Profile` for canonical LML profiles and interchange, and `SG-Security` for
+`SG-Profile` for canonical LML profiles, `SG-Lml` for canonical LML parse and
+validation, `SG-Evaluator` for the evaluator boundary, and `SG-Security` for
 protection, keys and anchors.
 
 == Lexical and syntactic diagnostics
@@ -263,37 +264,50 @@ protection, keys and anchors.
 
 == Profile and interchange diagnostics
 
+The canonical LML interchange (Extension 12) reports the `SG-Lml`,
+`SG-Profile` and `SG-Evaluator` codes:
+
 [cols="1,2,3",options="header"]
 |===
 | Code | Meaning | Fix
 
-| SG-Profile-001 | A required canonical LML profile is not available.
-| Publish or install the profile model package, or correct the `require` name.
-| SG-Profile-002 | A profile version does not satisfy the version requirement.
-| Name a version the requirement admits (`1`, `1.0` or `1.0.0`).
-| SG-Profile-003 | A profile package has no valid `<prefix>::Profile` manifest, or the manifest misses a required member.
-| Supply a `Profile` instance with `name`, `version`, `namespace`, `uri`, `evaluator` and `constructs`.
-| SG-Profile-004 | A `namespace` declaration and the profile manifest disagree on the prefix or the namespace URI.
-| Bind the prefix to the URI the manifest declares.
-| SG-Profile-005 | A construct names a capability the profile manifest does not declare in `constructs`.
-| Declare the capability in the manifest, or use a declared construct.
-| SG-Profile-006 | A construct of a foreign profile cannot be interpreted by this processor; the data is preserved and its semantics are refused.
+| SG-Lml-001 | Canonical LML does not parse.
+| Correct the canonical LML text at the reported span; the message names the parse error.
+| SG-Lml-002 | Canonical LML validation failed.
+| Correct the declaration the message names to the canonical LML 1.0 contract.
+| SG-Profile-001 | A profile manifest is invalid: a required member is missing or invalid, the instance type is not `<prefix>::Profile`, an unknown construct is declared, or the package carries no `Profile` manifest instance. An empty `require` requirement is reported under this code too.
+| Supply a `<prefix>::Profile` instance with valid `name`, `version`, `namespace`, `uri`, `evaluator` and `constructs`.
+| SG-Profile-002 | A profile requirement cannot be resolved: the required profile version does not satisfy the version of the manifest (a version conflict).
+| Name a version the manifest admits (`1`, `1.0` or `1.0.0`).
+| SG-Profile-003 | A foreign profile is preserved losslessly and its semantics are refused.
 | Evaluate it in a processor that owns the profile, or supply an evaluator adapter.
-| SG-Profile-007 | No evaluator adapter is available for a foreign profile's executable semantics.
-| Supply the adapter as an evaluation option, or evaluate in the profile's own processor.
-| SG-Profile-008 | An evaluator adapter failed, or returned a value that is not an instance of the requested profile class.
-| Correct the adapter or its inputs; the result is refused.
-| SG-Profile-009 | A canonical LML export would drop a declaration without reporting a loss.
-| Export through the canonical LML mapping with its loss report, or correct the model.
-| SG-Profile-010 | Canonical LML import and export do not reach a fixed point: a second export differs from the first.
-| Report the declaration that changed; the canonical LML form must be a fixed point.
-| SG-Profile-011 | A profile declares a reserved namespace it does not own.
-| Use a reserved namespace only for its profile (`primmel`, `selm`); declare another namespace for a new profile.
+| SG-Profile-004 | A Primmel construct is preserved and delegated to the external evaluator.
+| Run the Primmel evaluator adapter (`selagraph evaluator`) to execute the construct.
+| SG-Evaluator-001 | The semantics evaluator is unavailable; execution is degraded and no verdict is fabricated.
+| Configure the evaluator (`SELAGRAPH_PRIMMEL_EVALUATOR` or `SELAGRAPH_EVALUATOR`, or a `primmel` executable on `PATH`).
+| SG-Evaluator-002 | The external evaluator failed or returned an invalid response.
+| Correct the evaluator or its inputs; no result is fabricated.
+| SG-Evaluator-003 | An evaluator path lies outside the configured roots.
+| Pass a path inside the configured root.
 |===
 
 A profile diagnostic is reported with the code of this catalogue and the path
 of the declaration it concerns; a refused construct stays in the graph, and the
 diagnostic concerns its semantics, not its data.
+
+[NOTE]
+.Roadmap: wider proposed profile diagnostics
+====
+Earlier drafts of Extension 12 proposed a wider set of profile diagnostics: a
+`namespace` declaration that disagrees with the profile manifest, a construct
+naming an undeclared capability, a missing or failing evaluator adapter, an
+adapter result that is not an instance of the requested profile class, a lossy
+canonical LML export, a canonical LML round trip that does not reach the fixed
+point, and a profile that declares a reserved namespace it does not own. Those
+checks are not yet implemented: they carry no shipped code, are not part of
+this edition of the catalogue, and are roadmap items. Where Extension 12 states
+the corresponding rule, it names the rule without a shipped code.
+====
 
 == Using the catalogue
 

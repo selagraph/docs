@@ -67,8 +67,8 @@ use primmel from "models/primmel/1.0.0/model.lml" <3>
 `require "<profile>/<version>"` names a profile and the version requirement
 the document admits (`1` admits every `1.x` version, `1.0` every `1.0.x`
 version, `1.0.0` is exact). The `namespace` declaration binds the prefix to the
-URI of the profile manifest; a `namespace` declaration that disagrees with the
-manifest is `SG-Profile-004`.
+URI of the profile manifest; keep the two in agreement (a disagreement is a
+proposed diagnostic, not yet a shipped code — see the roadmap note in R3).
 
 The Primmel profile model library is imported like any external model library:
 `use primmel` resolves through the registry, a `from` path names the file, and
@@ -152,20 +152,26 @@ outcome: pass
 ----
 
 The result joins the graph as data and projects like any other node. Where no
-adapter is supplied, the construct is preserved and its executable semantics
-are refused with `SG-Profile-007`. An adapter result that is not an instance of
-the requested profile class is `SG-Profile-008`. Selagraph never reimplements a
-Primmel semantic to produce a verdict.
+adapter is supplied, the construct is preserved and reported as delegated
+(`SG-Profile-004`); its executable semantics are never executed by Selagraph.
+Where the external evaluator is unavailable, the outcome is explicitly
+degraded with `SG-Evaluator-001` and no verdict is fabricated; an evaluator
+failure is `SG-Evaluator-002`, and a path outside the configured roots is
+`SG-Evaluator-003`. Selagraph never reimplements a Primmel semantic to produce
+a verdict.
 
 == Step 5 — Export canonical LML
 
-The canonical LML export is the materialization target `lml`:
+The canonical LML export is the `export` command and the LML interchange API:
 
-[source,text]
+[source,sh]
 ----
-project(document, target: "lml")
-materialize(sample, to: "lml")
+selagraph export document.sel
+selagraph import document.lml
 ----
+
+(`project --target lml` keeps the legacy-compatible instance-text wire form; it
+is not the canonical LML export.)
 
 It writes the prologue, the `require` declarations, the namespace declarations,
 the models and the instances in canonical order:
@@ -266,9 +272,8 @@ instance selm::DocumentProfile "rice" {
 
 The round trip preserves the LML part, the namespace and prefix, the regions
 and their localized titles, the document profile, the documentation comments
-and the annotations. A second export produces the same bytes; a round trip
-that does not reach the fixed point is `SG-Profile-010`, and an export that
-drops a declaration is `SG-Profile-009`.
+and the annotations. A second export produces the same bytes; an export
+reports every declaration it cannot carry (Extension 3).
 
 == Step 7 — Negotiate capabilities and read the diagnostics
 
@@ -285,26 +290,27 @@ refused: []
 }
 ----
 
-The diagnostics of the profile and interchange family are:
+The diagnostics of the canonical LML interchange are:
 
 [cols="1,2",options="header"]
 |===
 | Code | Meaning
 
-| SG-Profile-001 | A required profile is not available.
-| SG-Profile-002 | A profile version does not satisfy the requirement.
-| SG-Profile-003 | A profile package has no valid `Profile` manifest.
-| SG-Profile-004 | A `namespace` declaration disagrees with the manifest.
-| SG-Profile-005 | A construct names a capability the manifest does not declare.
-| SG-Profile-006 | A foreign profile construct is preserved; its semantics are refused.
-| SG-Profile-007 | No evaluator adapter is available for a foreign profile's semantics.
-| SG-Profile-008 | An evaluator adapter failed or returned a non-profile result.
-| SG-Profile-009 | An export would drop a declaration without reporting a loss.
-| SG-Profile-010 | Canonical LML import and export do not reach a fixed point.
-| SG-Profile-011 | A profile declares a reserved namespace it does not own.
+| SG-Lml-001 | Canonical LML does not parse.
+| SG-Lml-002 | Canonical LML validation failed.
+| SG-Profile-001 | A profile manifest is invalid (a missing or invalid member, a wrong instance type, an unknown construct, or no `Profile` manifest).
+| SG-Profile-002 | A profile requirement cannot be resolved: a version conflict with the manifest.
+| SG-Profile-003 | A foreign profile is preserved losslessly; its semantics are refused.
+| SG-Profile-004 | A Primmel construct is preserved and delegated to the external evaluator.
+| SG-Evaluator-001 | The semantics evaluator is unavailable; execution is degraded and no verdict is fabricated.
+| SG-Evaluator-002 | The external evaluator failed.
+| SG-Evaluator-003 | An evaluator path lies outside the configured roots.
 |===
 
-R3 is the normative catalogue.
+R3 is the normative catalogue. A wider set of profile diagnostics proposed in
+earlier drafts (a namespace/manifest disagreement, an undeclared capability, a
+lossy export, a failed fixed point, a reserved-namespace violation) is not yet
+implemented and carries no shipped code (see the roadmap note in R3).
 
 == Step 8 — Migrate an existing .selm file
 
