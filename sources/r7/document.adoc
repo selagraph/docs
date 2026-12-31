@@ -118,6 +118,8 @@ boolean    = "true" | "false" ;
 nil        = "nil" ;
 list       = "[" items? "]" ;
 map        = "{" entries? "}" ;
+entries    = entry ( "," entry )* ;
+entry      = key ":" value ;
 ----
 
 A decimal number uses the point; a locale decimal is a projection of the
@@ -129,15 +131,23 @@ locale profile (Core I). A string escape is `\"`, `\\`, `\n`, `\t`, `\r` or
 [source,text]
 ----
 doc        = preamble? title? block* ;
-preamble   = ( decl | use-decl | preamble-group )* ;
+preamble   = ( decl | use-decl | data-decl | preamble-group )* ;
 preamble-group = "preamble" "{" block-body "}" ;
 use-decl   = "use" name ( "from" string )? | "include" string ( "as" name )? ;
+data-decl  = "data" name "from" string ( "as" name )? ;
 title      = "=" " " line ;
-block      = heading | brace-block | code-fence | table | list | paragraph | verbatim ;
+block      = heading | brace-block | one-line-block | code-fence | table
+           | list | statement | paragraph | verbatim ;
+statement  = let-stmt | assert-stmt | data-decl ;
+let-stmt   = "let" name "=" expr ;
+assert-stmt = "assert" expr ;
 ----
 
 A preamble is the run of declarations before the title or the first block; a
-`preamble { … }` group writes the same declarations explicitly.
+`preamble { … }` group writes the same declarations explicitly. `data-decl`
+reads a data file and binds it (Extension 2, *Data from a file*); `let-stmt`
+binds a name to the value of an expression and `assert-stmt` states a property
+of the document (Core II, *Bindings: let and fn*, *Assertions*).
 
 == Headings
 
@@ -161,19 +171,23 @@ decl       = key ":" value | key group | key ":" "|" text-block | key ":" "=" ex
 key        = name ;
 value      = line-value ;
 line-value = phrase | literal | reference ;
-group      = "{" block-body "}" ;
+group      = "{" block-body "}" | one-line-group ;
+one-line-group = "{" decl ( "," decl )* "}" ;
 text-block = NEWLINE ( indented-line )+ ;
 ----
 
 The colon decides the form: `key: phrase` is a value, `key: { … }` is a map,
 `key: = expr` is an expression value, `key: |` is a text block, and
-`key { … }` with no colon is a group.
+`key { … }` with no colon is a group. The one-line forms are `key: { k: v }`
+(a map literal), `key { k: v }` (a one-line group) and `{ type: … | … }` (a
+one-line block at block position).
 
 == Blocks and components
 
 [source,text]
 ----
 brace-block = "{" NEWLINE block-body "}" ;
+one-line-block = "{" decl ( "," decl )* ( "|" inline-text? )? "}" ;
 block-body  = ( decl | block | component )* ;
 component   = name group ;
 code-fence  = "```" name? NEWLINE ... "```" ;
@@ -184,7 +198,9 @@ list-item   = ( "*" | "-" | digit+ "." ) " " line ;
 ----
 
 A component of a typed block is keyed by the class-valued slot name; a
-`type:` line inside it selects a union member.
+`type:` line inside it selects a union member. A one-line block is a brace
+block whose declaration list and content are on one line; its declaration list
+begins with `type:` and its content follows the bar.
 
 == Inline constructs and references
 
@@ -260,8 +276,6 @@ reading continues after the boundary.
 A conforming reader SHALL read every production of this grammar, recover at
 the boundaries of this document, and report every construct it could not read
 with a stable diagnostic code.
-
-== Bibliography
 
 [bibliography]
 == Bibliography

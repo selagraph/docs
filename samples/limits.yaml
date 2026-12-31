@@ -1,0 +1,9 @@
+# Data file declared by samples/data.sel and samples/data-structures.sel:
+#   data limits from "limits.yaml" as limit-set
+#
+# Maximum limits of defects in rice (percent by mass), corresponding to the
+# table of samples/data.sel.
+limits:
+  - defect: "Extraneous matter: organic"
+    husked-rice: 1.0
+    milled-rice: 0.5

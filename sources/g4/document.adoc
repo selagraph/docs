@@ -84,6 +84,8 @@ The reference document exercises:
 
 | `samples/data.sel` | a data block in the table format and a typed table, with data declared from a file
 
+| `samples/limits.yaml` | the data file `data.sel` and `data-structures.sel` declare with `data limits from "limits.yaml" as limit-set`
+
 | `samples/index.sel` | index terms, subterms, a range index term and the index section
 
 | `samples/security.sel` | classification, protected content and a chain anchor

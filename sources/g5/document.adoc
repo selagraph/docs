@@ -112,25 +112,28 @@ classes project to `json-schema`.
 [source,sh]
 ----
 selagraph materialize document.sel --to json
-selagraph materialize document.sel --to yaml --out out/
+selagraph materialize document.sel --to yaml > document.yaml
 selagraph render document.sel --target html --out out/
 selagraph render document.sel --target html --theme dark --highlight --out out/
 selagraph render document.sel --target pdf --out out/
 selagraph render document.sel --target html --out out/ --source-map
 selagraph render document.sel --target html --stream
+selagraph render document.sel --target html --out out/ --watch
 ----
 
 The HTML target honours `--theme <default|light|dark|print>` and `--highlight`
 (or the document's `output { html { theme, highlight } }` directive). The PDF
 target lays out pages with page flow, running heads, page numbers, section
 outline and fonts from the document's `output { pdf { ... } }` declaration; an
-unresolved font is `SG-IO-004`. `--source-map` writes `<stem>.<ext>.map.json`
+unresolved font is `SG-IO-004`. `materialize` prints its projection to standard
+output. `--source-map` writes `<stem>.<ext>.map.json`
 beside the output, mapping output positions back to the source spans of the
 rendered nodes. Numbering, cross-reference labels and a table of contents are
 driven by the document's `output` directive (`numbering`, `toc`). `--stream`
 emits the `text` and `html` targets node by node in graph order as they are
 produced — a live preview; concatenating the chunks equals the batch
-projection. The engine exposes the same streaming as
+projection. `--watch` renders the document again whenever its modification time
+changes, until interrupted. The engine exposes the same streaming as
 `projections::project_stream` and incremental evaluation as
 `eval::IncrementalEvaluator`.
 
@@ -222,7 +225,8 @@ Key material, capabilities and the evaluation instant are options; no key is
 read from a file, a device or the network during evaluation. The protection
 algorithms, the deterministic-encryption rule, the classification scoping and
 the diagnostics are those of Extension 7 and R3 (`SG-Type-009`,
-`SG-Security-001` to `SG-Security-011`). Muted content is moved to the declared
+`SG-Security-001` to `SG-Security-007` and `SG-Security-009` to
+`SG-Security-011`). Muted content is moved to the declared
 content-addressed store and produces no output; the views are selected with
 `--view` on `project`, `materialize` and `render` as described above.
 
@@ -233,7 +237,7 @@ A document imports a model by name through the model registry (Extension 1,
 the `SELAGRAPH_REGISTRY` environment variable, in the layout
 `<module>/<version>/model.selm`: each version of a model is a directory named
 for its version holding the model's `model.selm` file. The standard model
-library [selagraph-models](https://github.com/selagraph/selagraph-models)
+library link:https://github.com/selagraph/selagraph-models[selagraph/selagraph-models]
 provides the registry under `registry/`, with `registry/index.yaml` recording
 each model version's module, version, SHA3-256 checksum and description.
 
@@ -287,26 +291,42 @@ engine. Its capabilities:
 * publish diagnostics as a document changes, with their exact source ranges
   and a message localized by the `locale` setting of `initialize`;
 * hover: the type, the slot and the model that declare the node under the
-  cursor, with a model's documentation comment and deprecation note;
-* go to definition: the declaration of a type value, a function or a region;
-* completion: the slots of the type at the cursor, the type values of the
-  loaded vocabulary;
-* document symbols: the sections of the graph;
-* formatting and range formatting;
-* rename: an identifier and every reference to it;
-* code actions: the suggestion of a diagnostic.
+  cursor, a declaration's documentation comment and deprecation note, and the
+  type of the node a `#identifier` reference names;
+* go to definition: an identifier (`id:`, `#id` or `[[id]]`) to its
+  declaration in the document, a type value in a `type:` declaration to its
+  class declaration in the model file of a direct
+  `use <module> from "<path>"`, and a template name to its `template`
+  declaration. A type value imported through the model registry resolves to no
+  location, and functions and regions are not resolved;
+* completion: the slots of the type at the cursor, the structural keys at a
+  declaration position, and the type values of the loaded vocabulary after
+  `type:`;
+* document symbols: the sections of the document, nested by heading depth;
+* formatting: the canonical form of the document as a whole-document edit;
+  `textDocument/rangeFormatting` returns the same whole-document edit, not a
+  range-restricted one;
+* rename: an identifier and every reference to it (`id:`, `#id`, `[[id]]`);
+* code actions: a quick fix for a heading-depth diagnostic (`SG-Lex-008`) and
+  a `source.fixAll` action that formats the document.
 
-The server reads the same sealed parser artifact and the same model registry as
+The server reads the same sealed parser artifact and the same model imports as
 the command line; a diagnostic in the editor is a diagnostic of the engine. It
-caches each document's parse and the loaded vocabularies, reusing them across
-hover, completion, symbols, formatting and code actions until the document or
-a model file changes.
+caches each document's parse, vocabulary, diagnostics, outline and canonical
+form in a bounded least-recently-used cache keyed by the text, the document's
+base directory and the diagnostic locale. `didOpen` and `didChange` invalidate
+only the changed document, and a locale change rebuilds the open documents. The
+cache is not invalidated when a model file changes on disk; edit or reopen the
+document to re-read the model.
 
 == The playground
 
 The playground runs the engine compiled to WebAssembly in a browser: a document
-on the left, its diagnostics, its graph and its projections on the right. It
-loads the same models from the registry and shares the formatter.
+on the left, its diagnostics, its graph and its projections on the right. The
+page calls the engine's WebAssembly exports — check, evaluate and project, and
+the formatter, describe and types queries where the page offers those actions —
+over the vocabulary the WebAssembly build carries; it does not load models from
+the model registry.
 
 The playground is published at https://www.selagraph.org/playground/ and runs
 the release's WebAssembly build of the engine; no rule of the language is
@@ -337,14 +357,15 @@ A repository checks its documents on every change:
 ----
 selagraph fmt --check sources/
 selagraph check sources/
-selagraph test --conformance selagraph-conformance/
-selagraph test --conformance selagraph-conformance/ --class reader
+selagraph test --conformance testsuite/
+selagraph test --conformance testsuite/ --class reader
 ----
 
 The classes of R8 are cumulative: `reader` runs the read and diagnose cases of
 Core I and R7, `evaluator` adds the evaluate cases of Core I and Core II,
 `validator` adds the validation cases, `projector` adds the projection cases,
-and `engine` (the default) runs every case. The published conformance suite, [selagraph/testsuite](https://github.com/selagraph/testsuite),
+and `engine` (the default) runs every case. The published conformance suite,
+link:https://github.com/selagraph/testsuite[selagraph/testsuite],
 carries 61 cases including the model-library cases and the 21 syntax-v2
 samples.
 
