@@ -58,7 +58,7 @@ namespace primmel {
   prefix "primmel"
 }
 
-use primmel from "models/primmel/1.0.0/model.lml" <3>
+use primmel from "models/primmel/1.0/model.selm" <3>
 ----
 <1> The Selagraph profile
 <2> The Primmel profile
@@ -233,8 +233,8 @@ profile rice {
 }
 ----
 
-Its canonical LML form requires the Selagraph profile and writes the region
-and the document profile as `selm:` instances:
+Its canonical LML form requires the Selagraph profile and writes the profile
+block and the region as `selm:` instances:
 
 [source,lml]
 ----
@@ -243,13 +243,13 @@ lml "1.0"
 require "selm/1.0"
 
 namespace rice {
-  prefix "rice"
   uri "https://example.org/ns/rice#"
+  prefix rice
 }
 
 namespace selm {
-  prefix "selm"
   uri "https://www.selagraph.org/ns/selm#"
+  prefix selm
 }
 
 models rice {
@@ -258,15 +258,26 @@ models rice {
   }
 }
 
-instance selm::Region "rice.scope.title" {
-  name = "rice.scope.title"
-  title = { en = "Scope", fr = "Domaine d'application" }
-}
+instances {
+  instance selm::ProfileBlock {
+    name = "rice"
 
-instance selm::DocumentProfile "rice" {
-  model = "rice"
-  class = "Sample"
-  role = "section"
+    class = instance selm::Class {
+      name = "Sample"
+
+      role = "section"
+
+      content = instance selm::ContentModel {
+        title = "rice.scope.title"
+      }
+    }
+  }
+
+  instance selm::Region {
+    name = "rice.scope.title"
+
+    titles = { en = "Scope" fr = "Domaine d'application" }
+  }
 }
 ----
 
@@ -283,8 +294,8 @@ supports:
 [source,text]
 ----
 {
-version: "1.0.0"
-supported: ["document-profile", "region", "annotation"]
+version: "1.0"
+supported: ["profile", "region", "annotation"]
 delegated: ["requirement", "conformance-test", "verdict"]
 refused: []
 }
@@ -320,8 +331,9 @@ classes. To carry the file as canonical LML:
 
 1. add `require "selm/1.0"` and the `selm` namespace declaration;
 2. write each `region` block as an instance of `selm::Region`;
-3. write each document profile as an instance of `selm::DocumentProfile`, with
-   its class blocks as instances of the profile classes;
+3. write each profile as an instance of `selm::ProfileBlock`, with its class
+   blocks as instances of `selm::Class` and the other declarations as the
+   corresponding `selm:` classes;
 4. export, import and export again and confirm the bytes are equal.
 
 A `.lml` file that carries a bare Selagraph model-extension declaration
