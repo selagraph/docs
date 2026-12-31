@@ -366,8 +366,8 @@ Core I and R7, `evaluator` adds the evaluate cases of Core I and Core II,
 `validator` adds the validation cases, `projector` adds the projection cases,
 and `engine` (the default) runs every case. The published conformance suite,
 link:https://github.com/selagraph/testsuite[selagraph/testsuite],
-carries 61 cases including the model-library cases and the 21 syntax-v2
-samples.
+carries 175 cases across all 15 documents of the manifest, including the
+profile and model-library cases, and the 21 syntax-v2 samples.
 
 == Where to go next
 
