@@ -63,6 +63,8 @@ the normative statement of every construct.
 
 | `preamble` | the declarations before the title; `preamble { … }` writes them as a group
 | `use` | import a module; `from` a path
+| `require` | require a canonical LML profile: `require "<profile>/<version>"`
+| `namespace` | bind a profile prefix to its namespace URI
 | `nesting` | the nesting style of the current context
 | `prefixes` | prefix bindings
 | `include` | include a document; `as` a name

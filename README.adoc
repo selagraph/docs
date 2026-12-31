@@ -30,8 +30,14 @@ documents specify the points at which the language is extended: model import
 and vocabulary (Extension 1), surfaces and data (2), projections and output
 (3), templates and views (4), rules, derivation and validation (5), types and
 values (6), security, provenance and trust (7), annotation profiles (8), domain
-models (9), change, diff and review (10), and collections and multi-document
-composition (11). The references R1–R8 and the guides G1–G5 stand beside them.
+models (9), change, diff and review (10), collections and multi-document
+composition (11), and canonical LML profiles and interchange (12). The
+references R1–R8 and the guides G1–G6 stand beside them.
+
+Extension 12 specifies the canonical LML interchange interface: the `selm:`
+profile of Selagraph, the embedding of the Primmel profile as an external
+canonical LML model library, and the lossless preservation and evaluator
+delegation boundary between the two languages. Guide G6 is the worked path.
 
 * `TODO/00-programme.md` — the programme and the status of the documents
 
@@ -77,13 +83,15 @@ references and the guides, one directory per document.
 
 `sources/ext-collection/document.adoc`::: Selagraph Extension 11: Collections and multi-document composition
 
+`sources/ext-interchange/document.adoc`::: Selagraph Extension 12: Canonical LML profiles and interchange
+
 `sources/r1`–`sources/r8`::: the references R1–R8: syntax reference card,
 Rosetta, diagnostics catalogue, projection matrix, model library catalogue,
 glossary, grammar reference, conformance suite
 
-`sources/g1`–`sources/g5`::: the guides G1–G5: coming from AsciiDoc, Markdown
+`sources/g1`–`sources/g6`::: the guides G1–G6: coming from AsciiDoc, Markdown
 and RST; a document in ten minutes; authoring a model in LML; sample corpus;
-the toolchain
+the toolchain; canonical LML interchange and Primmel interoperability
 
 `samples/`::: the sample corpus, with `rice.sel` as the reference document
 

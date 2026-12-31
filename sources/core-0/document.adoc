@@ -102,6 +102,7 @@ Where two documents of the series differ, this document governs.
 * [[[nr-ext-9,Extension 9]]] Selagraph Extension 9, Domain models
 * [[[nr-ext-10,Extension 10]]] Selagraph Extension 10, Change, diff and review
 * [[[nr-ext-11,Extension 11]]] Selagraph Extension 11, Collections
+* [[[nr-ext-12,Extension 12]]] Selagraph Extension 12, Canonical LML profiles and interchange
 * [[[nr-r3,R3]]] Selagraph R3, Diagnostics catalogue
 
 == Terms and definitions
@@ -152,6 +153,31 @@ materialization view of a protected document (Extension 7).
 
 The use of the model graph as the source of text: the model is authored and
 computed, and every text is a projection of it.
+
+=== canonical LML
+
+LutaML LML 1.0 (RS 3001 and RS 3010): the model language of models, classes,
+attributes, enums, data types, instances, references, namespaces, mappings and
+views, in its deterministic canonical form. It is the interchange interface
+between Selagraph and other LML languages.
+
+=== canonical LML profile
+
+A versioned canonical LML model package in a reserved namespace that carries
+the constructs a language adds to canonical LML, with a profile manifest.
+Selagraph's profile is `selm:`; the Primmel profile is `primmel:`.
+
+=== profile manifest
+
+An instance of `<prefix>::Profile` declaring the profile's name, version,
+namespace, URI, evaluator and capabilities. It is also the capability manifest
+(Extension 12).
+
+=== foreign profile
+
+A canonical LML profile a processor does not own. A processor preserves its
+data losslessly and delegates or refuses its executable semantics; it never
+silently reinterprets it (Extension 12).
 
 == The model graph
 
@@ -371,6 +397,72 @@ Evaluation is pure: it reads the document, the loaded models, the declared
 inputs and the options, and produces the graph. It reads no clock, no file, no
 network and no random source.
 
+== The interchange interface
+
+=== Canonical LML is the common model language
+
+The models a document imports, the models that type the graph and the data a
+document exchanges with another LML language are canonical LutaML LML 1.0
+(RS 3001 and RS 3010). The core grammar is fixed: models, classes, attributes,
+enums, data types, instances, associations, namespaces, mappings, views and
+string formats. Neither Selagraph nor a language it exchanges with adds a
+keyword to it.
+
+Language-specific constructs are canonical LML profile models: versioned model
+packages in reserved namespaces, with a profile manifest. Selagraph's own
+profile is `selm:` in pass:q[`https://www.selagraph.org/ns/selm#`]; the Primmel
+profile is `primmel:` in `urn:primmel:vocab:`. A document declares the profiles
+it requires with `require "<profile>/<version>"` and binds their namespaces
+(Extension 12).
+
+=== Profiles are models, not keywords
+
+A profile uses only canonical LML to declare its constructs: classes, enums,
+data types, attributes, instances, references, namespaces, mappings and views.
+Adding a profile imports a model; it never changes the grammar of the language
+or the meaning of a value (Extension 1, *The extension contract*).
+
+=== No loss, no reimplementation
+
+Selagraph owns document and model-graph authoring, prose, localization,
+templates and views, evaluation and assertions, projections, and the agent and
+runtime surfaces. Primmel owns executable smart-standards semantics: subjects,
+requirements and limits, OCL constraints, conformance tests, verdicts,
+evidence, processes and state machines, forms and passports.
+
+The two languages share the interchange interface without taking over each
+other's semantics. A Selagraph processor imports Primmel profile models as
+external canonical LML model libraries, preserves Primmel-only constructs
+losslessly, and delegates Primmel's executable semantics to an optional
+evaluator adapter or refuses them with a diagnostic. It never reimplements
+Primmel semantics and never silently reinterprets a Primmel construct as a
+Selagraph construct (Extension 12).
+
+[example]
+====
+A document requires the Selagraph and Primmel profiles, imports the Primmel
+profile model library and fills a Primmel class.
+
+[source,text]
+----
+require "selm/1.0"
+require "primmel/1.0"
+
+namespace primmel {
+  uri "urn:primmel:vocab:"
+  prefix "primmel"
+}
+
+use primmel from "models/primmel/1.0.0/model.lml"
+
+{
+type: primmel.requirement
+id: req-001
+statement: "The mass fraction of moisture shall not exceed 15 %."
+}
+----
+====
+
 == The processing model
 
 === The pipeline
@@ -454,6 +546,12 @@ source text ──parse──▶ model graph ──check──▶ model graph
    `full` view is available only to a holder of the required capabilities; keys
    and capabilities are options, never read from a file, a device or the
    network during evaluation (Extension 7).
+9. *Interchange losslessness and the fixed point.* Canonical LML export is a
+   deterministic projection with a fixed point: export, import and export
+   again yield the same bytes, and import, export and import again yield the
+   same graph. The data of a foreign profile is preserved without loss; its
+   executable semantics are delegated to an evaluator adapter or refused with a
+   diagnostic, never silently reinterpreted (Extension 12).
 
 == Projection and flattening
 
@@ -630,6 +728,7 @@ SHALL:
 | RDF, OWL, SHACL | A representation and validation vocabulary; Selagraph adds closed-world evaluation, deterministic projections, static checking, security views and canonical change.
 | Property graphs, knowledge graphs | Classes and relations are imported as models; authoring syntax, evaluation and projection are one graph.
 | MPS, Xtext | Plain text, readable in any editor, deterministic formatter.
+| Primmel | The language-specific constructs of both are canonical LML profile models; Selagraph preserves Primmel data losslessly and delegates Primmel's executable semantics, never reimplementing them.
 |===
 
 Selagraph is the only language in this field that is simultaneously a model
@@ -653,6 +752,12 @@ A conforming projection SHALL be a pure function of the graph, its target and
 its options; a conforming flattening SHALL project the graph to a flat format
 according to a declared mapping.
 
+A conforming processor SHALL implement canonical LML 1.0 as the interchange
+interface: it SHALL preserve the data of a foreign canonical LML profile without
+loss, SHALL validate the profile manifest and negotiate its capabilities, and
+SHALL delegate or refuse the executable semantics of a foreign profile
+(Extension 12).
+
 [bibliography]
 == Bibliography
 
@@ -668,4 +773,5 @@ according to a declared mapping.
 * [[[ext-9-domains,Extension 9]]] Selagraph Extension 9, Domain models
 * [[[ext-10-change,Extension 10]]] Selagraph Extension 10, Change, diff and review
 * [[[ext-11-collection,Extension 11]]] Selagraph Extension 11, Collections
+* [[[ext-12-interchange,Extension 12]]] Selagraph Extension 12, Canonical LML profiles and interchange
 * [[[r3-diagnostics,R3]]] Selagraph R3, Diagnostics catalogue

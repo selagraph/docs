@@ -34,6 +34,13 @@ part (namespaces, pass:q[`https://www.selagraph.org/ns/<family>#`], classes,
 attributes, enums, key-value mappings) and the Selagraph model extension
 (regions — delegated titles with translations — and projection profiles).
 
+Two models of the catalogue are the profiles of the canonical LML interchange
+(Extension 12): the Selagraph profile `selm` in the namespace
+pass:q[`https://www.selagraph.org/ns/selm#`], specified by Extension 12 and
+published by selagraph-models#5; and the Primmel profile `primmel` in the
+namespace `urn:primmel:vocab:`, which Primmel owns and publishes and Selagraph
+embeds as an external canonical LML model library.
+
 == Reading the catalogue
 
 A model is named by the first segment of its type values. The catalogue gives
@@ -130,6 +137,43 @@ specification governs.
 
 | math | Formula | the formula value | 5 | —
 |===
+
+== Interchange profile models
+
+The canonical LML interchange (Extension 12) has two profile models. A profile
+model is a versioned canonical LML model package in a reserved namespace with a
+`<prefix>::Profile` manifest; a language-specific construct is a class of its
+profile model, not a keyword of LML.
+
+[cols="2,3,4,1,2",options="header"]
+|===
+| Model | Namespace | Root classes | Spec | Library
+
+| `selm` (Selagraph profile)
+| pass:q[`https://www.selagraph.org/ns/selm#`]
+| Profile, DocumentProfile, Region, ContentModel, Role, Function, Template, View, Surface, Projection, Config, Metadata, Shorthand, Annotation, DocComment, Rule, Assertion
+| Extension 12
+| selagraph-models#5 (to publish)
+
+| `primmel` (Primmel profile, external)
+| `urn:primmel:vocab:`
+| the Primmel profile classes: subjects, requirements and limits, conformance tests, verdicts, evidence, processes and state machines, forms, passports
+| Primmel specification
+| external, published by Primmel
+|===
+
+The `selm` profile carries the Selagraph model extension: its document profile,
+regions, documentation comments, annotations, functions, templates, views,
+surfaces, projections, configuration, metadata, shorthands, rules and
+assertions. A `.selm` model file that carries the Selagraph model-extension
+surface requires it with `require "selm/1.0"` and round-trips through canonical
+LML without loss.
+
+The `primmel` profile is owned and published by Primmel. Selagraph embeds it as
+an external canonical LML model library: a document imports it with
+`use primmel`, resolves it through the registry, preserves its constructs without
+loss, and delegates or refuses its executable semantics (Extension 12, *The
+Primmel profile as an external model library*).
 
 == The standard library
 
@@ -240,10 +284,17 @@ decision, a CHAM annotation piece and an iso-standard document clause, report
 their constraint violations, and report their declarations through
 `model.describe` and the JSON-LD projection.
 
+The interchange profile models are exercised by the canonical LML conformance
+and cross-profile interchange cases (selagraph/testsuite#17): core LML, the
+Selagraph profile and the Primmel profile, with foreign-profile preservation and
+capability negotiation.
+
 [bibliography]
 == Bibliography
 
 * [[[ext-1-vocabulary,Extension 1]]] Selagraph Extension 1, Model import and vocabulary
 * [[[ext-9-domains,Extension 9]]] Selagraph Extension 9, Domain models
 * [[[ext-8-annotation,Extension 8]]] Selagraph Extension 8, Annotation profiles
+* [[[ext-12-interchange,Extension 12]]] Selagraph Extension 12, Canonical LML profiles and interchange
+* [[[primmel-spec,Primmel specification]]] Primmel Specification, https://github.com/primmel/spec
 * [[[selagraph-models,selagraph-models]]] The Selagraph standard model library, https://github.com/selagraph/selagraph-models

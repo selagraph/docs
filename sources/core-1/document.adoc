@@ -84,7 +84,13 @@ Selagraph is closed to change in its grammar and open to extension through
 models. The extension points are: vocabulary (Selagraph Extension 1), surfaces
 and data (2), projections and output (3), templates and views (4), rules,
 derivation and validation (5), types and values (6), security (7), annotation
-profiles (8), and domain models (9). No extension changes the grammar.
+profiles (8), domain models (9) and canonical LML profiles (12). No extension
+changes the grammar.
+
+A profile is a versioned canonical LML model in a reserved namespace. A
+document declares the profiles it requires in its preamble with `require` and
+`namespace` (*Profile declarations*); the profile's classes become type values
+of the document's vocabulary.
 
 == Normative references
 
@@ -100,6 +106,7 @@ profiles (8), and domain models (9). No extension changes the grammar.
 * [[[nr-ext-5,Extension 5]]] Selagraph Extension 5, Rules, derivation and validation
 * [[[nr-ext-6,Extension 6]]] Selagraph Extension 6, Types and values
 * [[[nr-ext-9,Extension 9]]] Selagraph Extension 9, Domain models
+* [[[nr-ext-12,Extension 12]]] Selagraph Extension 12, Canonical LML profiles and interchange
 * [[[nr-r1,R1]]] Selagraph R1, Syntax reference card
 * [[[nr-r3,R3]]] Selagraph R3, Diagnostics catalogue
 
@@ -178,6 +185,16 @@ A left-to-right chain of operations joined by `|>`.
 
 A report of a violation: a code, a path, a slot, a value, a constraint, a
 message and a suggestion.
+
+=== profile requirement
+
+A preamble declaration `require "<profile>/<version>"` that requires a
+canonical LML profile and the version it admits (Extension 12).
+
+=== namespace declaration
+
+A preamble declaration binding the prefix of a required canonical LML profile to
+its namespace URI.
 
 == The model graph
 
@@ -708,8 +725,9 @@ The scope.
 ==== Purpose
 
 The preamble is the run of declarations and imports at the top of a document:
-imports, prefix bindings, module configuration, metadata, document settings,
-inputs and limits. It is a sequence of declarations without a marker.
+imports, profile requirements and namespace declarations, prefix bindings,
+module configuration, metadata, document settings, inputs and limits. It is a
+sequence of declarations without a marker.
 
 ==== Syntax
 
@@ -769,6 +787,103 @@ use is not an import here; it is text. <1>
    first block.
 2. A conforming reader SHALL read a `preamble { … }` group as the preamble.
 3. A conforming reader SHALL treat an import after the title as content.
+
+=== Profile declarations
+
+==== Purpose
+
+A document declares the canonical LML profiles it requires in its preamble: a
+profile requirement with `require` and, where it binds the prefix itself, a
+namespace declaration. A profile is a versioned canonical LML model; requiring
+it imports its profile model classes into the vocabulary and declares the
+version the document admits (Extension 12).
+
+==== Syntax
+
+.A profile requirement and its namespace declaration
+[example]
+====
+The document requires the Selagraph profile and the Primmel profile.
+
+[source,text]
+----
+require "selm/1.0" <1>
+require "primmel/1.0" <2>
+
+namespace primmel {
+  uri "urn:primmel:vocab:"
+  prefix "primmel"
+}
+----
+<1> The Selagraph profile requirement
+<2> The Primmel profile requirement
+====
+
+.A profile requirement in a preamble group
+[example]
+====
+[source,text]
+----
+preamble {
+  require "selm/1.0"
+  namespace selm {
+    uri "https://www.selagraph.org/ns/selm#"
+    prefix "selm"
+  }
+}
+----
+====
+
+.The inline namespace form
+[example]
+====
+[source,text]
+----
+namespace selm "https://www.selagraph.org/ns/selm#" prefix "selm"
+----
+====
+
+.A version the profile does not admit
+[example]
+====
+[source,text]
+----
+require "selm/2.0" <1>
+----
+<1> A diagnostic: the profile version does not satisfy the requirement
+====
+
+==== Notes
+
+`require "<profile>/<version>"` names a profile and the version requirement it
+admits: `1` admits every `1.x` version, `1.0` every `1.0.x` version and
+`1.0.0` is exact. A profile that is unavailable is `SG-Profile-001`; a version
+the profile does not satisfy is `SG-Profile-002`.
+
+The `namespace` declaration binds the prefix of a required profile to its
+namespace URI. The binding SHALL agree with the `namespace` and `uri` of the
+profile manifest; a disagreement is `SG-Profile-004`. Where a document declares
+no `namespace` declaration for a required profile, the manifest supplies the
+binding. The inline form `namespace <prefix> "<uri>" prefix "<prefix>"` is the
+canonical LML form.
+
+`require` is a preamble declaration. An occurrence after the title or the first
+block is content, not a profile requirement.
+
+==== Implementation notes
+
+1. A conforming reader SHALL read a `require "<profile>/<version>"` declaration
+   of the preamble as a profile requirement and a `namespace` declaration as
+   the prefix-URI binding of a required profile.
+2. A conforming reader SHALL report a profile that is not available as
+   `SG-Profile-001`, a version the profile does not satisfy as `SG-Profile-002`
+   and a `namespace` declaration that disagrees with the manifest as
+   `SG-Profile-004`.
+3. A conforming reader SHALL resolve the profile model of a required profile
+   into the document vocabulary, and SHALL NOT recognise a profile construct by
+   a keyword of the parser.
+4. A conforming reader SHALL treat a `require` or `namespace` declaration after
+   the title or the first block as content.
 
 === The document title
 
@@ -3327,6 +3442,9 @@ A conforming Selagraph reader SHALL:
 * require a boolean for every condition and an integer for every index;
 * preserve and report a construct whose type value, name, filter, reference or
   expression does not resolve;
+* read a profile requirement `require "<profile>/<version>"` and a `namespace`
+  declaration of the preamble, and resolve the profile model into the
+  vocabulary (Extension 12);
 * produce the same graph from the two nesting styles.
 
 [bibliography]
@@ -3341,5 +3459,6 @@ A conforming Selagraph reader SHALL:
 * [[[ext-5-rules,Extension 5]]] Selagraph Extension 5, Rules, derivation and validation
 * [[[ext-6-values,Extension 6]]] Selagraph Extension 6, Types and values
 * [[[ext-9-domains,Extension 9]]] Selagraph Extension 9, Domain models
+* [[[ext-12-interchange,Extension 12]]] Selagraph Extension 12, Canonical LML profiles and interchange
 * [[[r1-card,R1]]] Selagraph R1, Syntax reference card
 * [[[r3-diagnostics,R3]]] Selagraph R3, Diagnostics catalogue
