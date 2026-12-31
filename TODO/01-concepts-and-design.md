@@ -24,7 +24,8 @@ the conformance model, and how to read the series.
 7. Vocabulary is data — LML; the document profile; extensibility by model
 8. Surfaces and projections
 9. Design axioms
-10. The series — the 24 documents and how they fit
+10. The series — the 14 normative documents (Core 0, Core I, Core II and
+    Extensions 1–11) and how they fit
 11. Conformance classes
 12. Versioning
 13. Bibliography
@@ -56,4 +57,4 @@ the conformance model, and how to read the series.
 
 - final axiom numbering (A1–A12)
 - the exact conformance-class names (processor / evaluator / projection)
-- the reading-guide table for the 24-document series
+- the reading-guide table for the 14-document series

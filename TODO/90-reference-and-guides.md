@@ -1,10 +1,11 @@
 # References and guides (not numbered)
 
-Documents that are not part of the 24-document normative series: reference
-apparatus and learning material.
+Documents that are not part of the 14-document normative series (Core 0,
+Core I, Core II and Extensions 1–11): reference apparatus and learning
+material.
 
-**Status:** all drafted — R1–R6 in `sources/r1`–`sources/r6`, G1–G4 in
-`sources/g1`–`sources/g4`, and the sample corpus in `samples/`.
+**Status:** all drafted — R1–R8 in `sources/r1`–`sources/r8`, G1–G5 in
+`sources/g1`–`sources/g5`, and the sample corpus in `samples/`.
 
 ## Reference
 
@@ -17,6 +18,10 @@ apparatus and learning material.
 - **R5 — Model library catalogue** (~2,000 w): the domain models and their
   root classes.
 - **R6 — Glossary** (~1,500 w).
+- **R7 — Grammar reference**: the formal grammar of Core I and the error
+  recovery a conforming reader follows.
+- **R8 — Conformance suite**: the executable specification and the suite every
+  runtime runs.
 
 ## Guides
 
@@ -26,6 +31,9 @@ apparatus and learning material.
 - **G3 — Authoring a model in LML** (~2,000 w).
 - **G4 — Sample corpus**: one sample per feature; `rice.sel` as the
   reference document.
+- **G5 — The toolchain**: the parser artifact, formatter, language server,
+  validator, projector, converter, interactive and agent tools, playground and
+  file conventions.
 
 ## Inputs
 

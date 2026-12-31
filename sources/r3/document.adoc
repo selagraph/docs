@@ -87,9 +87,9 @@ and `SG-Security` for protection, keys and anchors.
 | SG-Type-012 | A template call names a slot the result type does not declare.
 | Use a slot of the result type.
 | SG-Type-013 | A deprecated class or slot is used.
+| Use the replacement named in the message; the use remains valid.
 | SG-Type-014 | A `match` over a closed type is not exhaustive.
 | Bring a pattern for every member of the type, or an `else`.
-| Use the replacement named in the message; the use remains valid.
 |===
 
 == Reference diagnostics
