@@ -21,8 +21,9 @@ reference and guide apparatus.
 | Extension 9: Domain models | `sources/ext-domains/document.adoc` | **drafted** |
 | Extension 10: Change, diff and review | `sources/ext-change/document.adoc` | **drafted** |
 | Extension 11: Collections and multi-document composition | `sources/ext-collection/document.adoc` | **drafted** |
+| Extension 12: Canonical LML profiles and interchange | `sources/ext-interchange/document.adoc` | **drafted** |
 | References R1–R8 | `sources/r1`–`sources/r8` | drafted |
-| Guides G1–G5 | `sources/g1`–`sources/g5` | drafted |
+| Guides G1–G6 | `sources/g1`–`sources/g6` | drafted |
 
 The first edition-5 draft series (documents 001–024) is preserved in
 `archive/edition-5-drafts/`; the edition-4 sources are preserved in

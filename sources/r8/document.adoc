@@ -216,6 +216,8 @@ evaluator   reads and evaluates; adds the evaluate cases of Core I and Core II
 validator   evaluates and validates; adds the validation cases of Core II and Extension 5
 projector   projects the graph; adds the project cases of Extension 3
 engine      the four classes together
+interchange the engine class plus the canonical LML, Selagraph profile and
+            Primmel profile interchange cases of Extension 12
 ----
 ====
 
@@ -231,6 +233,11 @@ engine      the four classes together
    classes are cumulative: each class includes every case of the class before
    it; the projector runs every `project` case of the suite, and `engine` runs
    every case.
+5. An interchange case exercises the canonical LML contract of Extension 12:
+   core LML import, materialize and export; the Selagraph profile `selm:` and
+   the lossless `.selm` round trip; the Primmel profile preservation; and
+   capability negotiation. The `interchange` class adds these cases to the
+   `engine` class.
 
 == Running the suite
 
@@ -321,5 +328,6 @@ fails.
 * [[[core-0-model-graph,Core 0]]] Selagraph Core 0, The model graph
 * [[[core-1-language,Core I]]] Selagraph Core I, The language
 * [[[core-2-models,Core II]]] Selagraph Core II, Models and evaluation
+* [[[ext-12-interchange,Extension 12]]] Selagraph Extension 12, Canonical LML profiles and interchange
 * [[[r3-diagnostics,R3]]] Selagraph R3, Diagnostics catalogue
 * [[[r7-grammar,R7]]] Selagraph R7, Grammar reference

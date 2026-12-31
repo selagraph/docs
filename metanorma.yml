@@ -16,6 +16,7 @@ metanorma:
       - sources/ext-domains/document.adoc
       - sources/ext-change/document.adoc
       - sources/ext-collection/document.adoc
+      - sources/ext-interchange/document.adoc
       - sources/r1/document.adoc
       - sources/r2/document.adoc
       - sources/r3/document.adoc
@@ -29,6 +30,7 @@ metanorma:
       - sources/g3/document.adoc
       - sources/g4/document.adoc
       - sources/g5/document.adoc
+      - sources/g6/document.adoc
 
   collection:
     organization: "Selagraph"

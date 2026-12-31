@@ -26,8 +26,8 @@ surfaces of the domain models — asciimath, asciiunits, asciichem, a pubid
 string, Mermaid, PlantUML — read compact text forms into model instances.
 
 Data enters a document in the same way: a data block declares its type and its
-format and is read into instances of the type from JSON, YAML, LML, TOML or a
-table. Inclusion brings the root instance of another document into the graph.
+format and is read into instances of the type from JSON, YAML, canonical LML,
+TOML or a table. Inclusion brings the root instance of another document into the graph.
 
 === Purpose and scope
 
@@ -35,7 +35,7 @@ This specification:
 
 * states the surface contract: a parse and a render bound to a type;
 * specifies the document surfaces and the ASCII surfaces;
-* specifies data blocks, their formats and the wire mappings;
+* specifies data blocks, their formats (including canonical LML 1.0) and the wire mappings;
 * specifies inclusion and embedding;
 * specifies identity: the identity a model instance may carry;
 * gives a worked example of a surface and a data block.
@@ -68,6 +68,7 @@ Implementation notes.
 * [[[nr-ext-3,Extension 3]]] Selagraph Extension 3, Projections and output
 * [[[nr-ext-6,Extension 6]]] Selagraph Extension 6, Types and values
 * [[[nr-ext-9,Extension 9]]] Selagraph Extension 9, Domain models
+* [[[nr-ext-12,Extension 12]]] Selagraph Extension 12, Canonical LML profiles and interchange
 * [[[nr-r1,R1]]] Selagraph R1, Syntax reference card
 * [[[nr-r3,R3]]] Selagraph R3, Diagnostics catalogue
 
@@ -661,6 +662,71 @@ id = sample-3
 
 1. A conforming processor SHALL read a data block in JSON, YAML, LML and TOML.
 2. A conforming processor SHALL report an unsupported format as a diagnostic.
+
+=== The canonical LML format
+
+==== Purpose
+
+A data block of `format: lml` is canonical LML 1.0 (Extension 12): instances of
+classes of the loaded models and of the required profiles, read through the
+canonical LML mapping.
+
+==== Syntax
+
+.A canonical LML data block
+[example]
+====
+The block declares its type and the `lml` format; its content is canonical LML.
+
+[source,text]
+----
+{
+type: rice.sample
+format: lml <1>
+
+instance rice::Sample "sample-1" {
+  mass = "2.5 µg"
+}
+}
+----
+<1> The content is read as canonical LML 1.0
+====
+
+.A profile instance in a data block
+[example]
+====
+An instance of a class of a required profile is read and preserved.
+
+[source,text]
+----
+{
+type: primmel.requirement
+format: lml
+
+instance primmel::Requirement "req-001" {
+  statement = "The mass fraction of moisture shall not exceed 15 %."
+}
+}
+----
+====
+
+==== Notes
+
+The canonical LML data block is the same form the canonical LML export writes
+(Extension 12, *Canonical LML export*): its import and export reach the fixed
+point. The manifest of every profile whose class the block names is validated,
+and a construct of a foreign profile is preserved losslessly; its executable
+semantics are delegated or refused (`SG-Profile-006`, `SG-Profile-007`).
+
+==== Implementation notes
+
+1. A conforming processor SHALL read a `format: lml` data block as canonical LML
+   1.0 and resolve the classes it names against the loaded vocabulary.
+2. A conforming processor SHALL validate the profile manifest of a profile whose
+   class the block names and SHALL preserve a foreign profile construct without
+   loss.
+3. A conforming processor SHALL report a canonical LML data block that does not
+   import to the same graph on a round trip as `SG-Profile-010`.
 
 === The table format
 
@@ -1299,7 +1365,8 @@ surfaces of this document, and the data formats JSON, YAML, LML, TOML and
 table.
 
 A conforming processor SHALL read a data block according to the wire mapping the
-model declares for its format.
+model declares for its format; a `format: lml` data block is canonical LML 1.0
+(Extension 12).
 
 A conforming processor SHALL resolve includes before evaluation, add included
 anchors under the include name, and report a missing include, an include cycle
@@ -1317,5 +1384,6 @@ format does not resolve, with its text, and report it.
 * [[[ext-3-projections,Extension 3]]] Selagraph Extension 3, Projections and output
 * [[[ext-6-values,Extension 6]]] Selagraph Extension 6, Types and values
 * [[[ext-9-domains,Extension 9]]] Selagraph Extension 9, Domain models
+* [[[ext-12-interchange,Extension 12]]] Selagraph Extension 12, Canonical LML profiles and interchange
 * [[[r1-syntax,R1]]] Selagraph R1, Syntax reference card
 * [[[r3-diagnostics,R3]]] Selagraph R3, Diagnostics catalogue

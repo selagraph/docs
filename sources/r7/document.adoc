@@ -27,13 +27,19 @@ The grammar is extended in two ways only: by a model that declares a type, a
 slot, a region or a function (Extension 1), and by a model that declares a
 surface (Extension 2). Neither changes a production of this grammar.
 
+A canonical LML profile (Extension 12) adds no production to this grammar and no
+keyword to the LML core: a language-specific construct is a canonical LML
+profile model in a reserved namespace. The preamble of a Selagraph document
+carries two profile declarations, `require` and `namespace`, specified in
+*Profile declarations*.
+
 === Purpose and scope
 
 This specification:
 
 * states the notation of the grammar;
 * gives the lexical grammar: characters, lines, names, literals, comments;
-* gives the grammar of the document: preamble, title, headings, blocks;
+* gives the grammar of the document: preamble (including the profile declarations), title, headings, blocks;
 * gives the grammar of declarations, values, typed constructs, components,
   inline constructs and references;
 * gives the grammar of expressions;
@@ -131,9 +137,11 @@ locale profile (Core I). A string escape is `\"`, `\\`, `\n`, `\t`, `\r` or
 [source,text]
 ----
 doc        = preamble? title? block* ;
-preamble   = ( decl | use-decl | data-decl | preamble-group )* ;
+preamble   = ( decl | use-decl | require-decl | namespace-decl | data-decl | preamble-group )* ;
 preamble-group = "preamble" "{" block-body "}" ;
 use-decl   = "use" name ( "from" string )? | "include" string ( "as" name )? ;
+require-decl   = "require" string ;
+namespace-decl = "namespace" name ( group | string ( "prefix" string )? ) ;
 data-decl  = "data" name "from" string ( "as" name )? ;
 title      = "=" " " line ;
 block      = heading | brace-block | one-line-block | code-fence | table
@@ -144,10 +152,45 @@ assert-stmt = "assert" expr ;
 ----
 
 A preamble is the run of declarations before the title or the first block; a
-`preamble { … }` group writes the same declarations explicitly. `data-decl`
-reads a data file and binds it (Extension 2, *Data from a file*); `let-stmt`
-binds a name to the value of an expression and `assert-stmt` states a property
-of the document (Core II, *Bindings: let and fn*, *Assertions*).
+`preamble { … }` group writes the same declarations explicitly. `require-decl`
+requires a canonical LML profile and `namespace-decl` binds its prefix to its
+namespace URI (Extension 12, *Profile declarations*); `data-decl` reads a data
+file and binds it (Extension 2, *Data from a file*); `let-stmt` binds a name to
+the value of an expression and `assert-stmt` states a property of the document
+(Core II, *Bindings: let and fn*, *Assertions*).
+
+== Profile declarations
+
+[source,text]
+----
+require-decl   = "require" string ;
+namespace-decl = "namespace" name group
+               | "namespace" name string ( "prefix" string )? ;
+----
+
+A `require` declaration of the preamble names a canonical LML profile and the
+version it admits: `require "selm/1.0"` (Extension 12). A `namespace`
+declaration binds the prefix of a required profile to its namespace URI; its
+group form holds `uri` and `prefix`, and its inline form is
+`namespace <prefix> "<uri>" prefix "<prefix>"`.
+
+[source,text]
+----
+require "selm/1.0"
+require "primmel/1.0"
+
+namespace primmel {
+  uri "urn:primmel:vocab:"
+  prefix "primmel"
+}
+----
+
+The profile is a versioned canonical LML model in a reserved namespace:
+`selm` in pass:q[`https://www.selagraph.org/ns/selm#`] and `primmel` in
+`urn:primmel:vocab:`. The profile adds no production to the LML grammar and no
+keyword to the LML core; its constructs are classes of its profile model. A
+`require` or `namespace` declaration after the title or the first block is
+content.
 
 == Headings
 
@@ -273,9 +316,13 @@ reading continues after the boundary.
 
 == Conformance
 
-A conforming reader SHALL read every production of this grammar, recover at
-the boundaries of this document, and report every construct it could not read
-with a stable diagnostic code.
+A conforming reader SHALL read every production of this grammar, including the
+`require` and `namespace` profile declarations of the preamble, recover at the
+boundaries of this document, and report every construct it could not read with
+a stable diagnostic code.
+
+A conforming reader SHALL NOT add a production to the canonical LML core for a
+profile construct: a profile is a model, not a keyword (Extension 12).
 
 [bibliography]
 == Bibliography
@@ -284,4 +331,5 @@ with a stable diagnostic code.
 * [[[core-2-models,Core II]]] Selagraph Core II, Models and evaluation
 * [[[ext-1-vocabulary,Extension 1]]] Selagraph Extension 1, Model import and vocabulary
 * [[[ext-2-surfaces,Extension 2]]] Selagraph Extension 2, Surfaces and data
+* [[[ext-12-interchange,Extension 12]]] Selagraph Extension 12, Canonical LML profiles and interchange
 * [[[r3-diagnostics,R3]]] Selagraph R3, Diagnostics catalogue

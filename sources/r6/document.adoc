@@ -358,6 +358,29 @@ a node attached to a target that states something about it (Extension 8)
 the data that defines the kinds, the natures and the named entities of a
 profile (Extension 8)
 
+== Interchange and profiles
+
+=== canonical LML
+LutaML LML 1.0 (RS 3001 and RS 3010): the interchange interface between Selagraph and other LML languages, in its deterministic canonical form (Extension 12)
+
+=== canonical LML profile
+a versioned canonical LML model package in a reserved namespace that carries the constructs a language adds to canonical LML, with a profile manifest (Extension 12)
+
+=== profile manifest
+an instance of `<prefix>::Profile` declaring the name, version, namespace, URI, evaluator and capabilities of a profile (Extension 12)
+
+=== capability negotiation
+the comparison of a required profile manifest with the profiles a processor supports, delegates and refuses (Extension 12)
+
+=== foreign profile
+a canonical LML profile a processor does not own; its data is preserved losslessly and its executable semantics are delegated or refused (Extension 12)
+
+=== evaluator adapter
+an optional pure function, supplied as an evaluation option, that delegates the executable semantics of a foreign profile (Extension 12)
+
+=== canonical LML export
+the materialization of a model graph to canonical LML 1.0 bytes, with a fixed point and a loss report (Extension 12)
+
 == Tooling
 
 === engine
@@ -390,4 +413,5 @@ the tool that writes a document in canonical form (G5)
 * [[[ext-9-domains,Extension 9]]] Selagraph Extension 9, Domain models
 * [[[ext-10-change,Extension 10]]] Selagraph Extension 10, Change, diff and review
 * [[[ext-11-collection,Extension 11]]] Selagraph Extension 11, Collections and multi-document composition
+* [[[ext-12-interchange,Extension 12]]] Selagraph Extension 12, Canonical LML profiles and interchange
 * [[[g5-toolchain,G5]]] Selagraph G5, The toolchain

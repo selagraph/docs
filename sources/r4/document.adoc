@@ -118,6 +118,10 @@ that document. The view of a type (Extension 4) selects the default projection
 of the type; the output directive may name another projection for the nodes it
 names.
 
+The `lml` target of any node is the canonical LML 1.0 export (Extension 12): it
+includes every class of every loaded model, including a class of a profile
+model, and exports a foreign profile instance unchanged.
+
 == Conformance
 
 A conforming processor SHALL generate the projection matrix from the
@@ -130,3 +134,4 @@ table.
 * [[[ext-3-projections,Extension 3]]] Selagraph Extension 3, Projections and output
 * [[[ext-4-templates,Extension 4]]] Selagraph Extension 4, Templates and views
 * [[[ext-9-domains,Extension 9]]] Selagraph Extension 9, Domain models
+* [[[ext-12-interchange,Extension 12]]] Selagraph Extension 12, Canonical LML profiles and interchange

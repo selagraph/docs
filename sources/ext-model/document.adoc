@@ -47,6 +47,9 @@ This specification:
   declarations, surface and projection declarations, configuration, metadata
   and shorthand;
 * specifies model import, resolution, conflicts and versioning;
+* specifies canonical LML profiles and external model libraries: the `selm:`
+  profile model, the Primmel profile embedded as an external model library and
+  profile requirements (Extension 12);
 * gives a worked example of a model authored from scratch;
 * specifies the testing and conformance of a model.
 
@@ -89,6 +92,7 @@ Implementation notes.
 * [[[nr-ext-3,Extension 3]]] Selagraph Extension 3, Projections and output
 * [[[nr-ext-4,Extension 4]]] Selagraph Extension 4, Templates and views
 * [[[nr-ext-5,Extension 5]]] Selagraph Extension 5, Rules, derivation and validation
+* [[[nr-ext-12,Extension 12]]] Selagraph Extension 12, Canonical LML profiles and interchange
 * [[[nr-r1,R1]]] Selagraph R1, Syntax reference card
 * [[[nr-r3,R3]]] Selagraph R3, Diagnostics catalogue
 
@@ -155,6 +159,25 @@ A declared transformation between two models.
 === model register
 
 The catalogue of models, their versions and their status.
+
+=== canonical LML profile
+
+A versioned canonical LML model package in a reserved namespace that carries the
+constructs a language adds to canonical LML, with a profile manifest. Selagraph's
+profile is `selm:` in pass:q[`https://www.selagraph.org/ns/selm#`]; the Primmel
+profile is `primmel:` in `urn:primmel:vocab:` (Extension 12).
+
+=== profile manifest
+
+An instance of `<prefix>::Profile` declaring the profile's name, version,
+namespace, URI, evaluator and capabilities. The manifest is the capability
+manifest of the profile.
+
+=== external model library
+
+A canonical LML model library a document or model imports as a model, such as
+Relaton, glossarist or the Primmel profile. It is resolved through the registry
+and treated as any imported model.
 
 == The extension contract
 
@@ -488,6 +511,12 @@ The extension adds no syntax to the LML part and changes no LML declaration.
 The extension constructs are the `profile` block (*The profile block*), the
 `region` block (*Region*), the `///` documentation comment (*Model documentation
 comments*) and the `@since` and `@deprecated` annotations (*Model annotations*).
+
+The model extension is the native surface of the Selagraph canonical LML profile
+`selm:` (Extension 12, *The Selagraph profile model*): each extension declaration
+is an instance of its `selm:` profile class in canonical LML form, and the two
+forms parse to the same model graph. A `.selm` model file that carries the
+extension requires the `selm` profile (`require "selm/1.0"`).
 
 A `.lml` file is the LML part alone and SHALL NOT carry any of these
 declarations; a `.lml` file that carries one is `SG-Model-004`.
@@ -1364,6 +1393,255 @@ An option a model does not declare is a diagnostic when a document sets it.
 2. A conforming processor SHALL report an option the model does not declare as
    a diagnostic (`SG-Unresolved-012`).
 
+== Canonical LML profiles and external model libraries
+
+=== Profiles are models
+
+==== Purpose
+
+The constructs a language adds to canonical LML are a canonical LML profile: a
+versioned model package in a reserved namespace, declared with standard LML
+constructs and accompanied by a `<prefix>::Profile` manifest. A profile is a
+model, not a keyword of the grammar (Extension 12).
+
+==== Syntax
+
+.A profile model and its manifest
+[example]
+====
+The Selagraph profile model declares its classes in the `selm` namespace and its
+manifest as an instance of `selm::Profile`.
+
+[source,lml]
+----
+namespace selm {
+  prefix "selm"
+  uri "https://www.selagraph.org/ns/selm#"
+}
+
+models Selm {
+  class Profile {
+    attribute name, String { cardinality 1 }
+    attribute version, String { cardinality 1 }
+    attribute namespace, String { cardinality 1 }
+    attribute uri, String { cardinality 1 }
+    attribute evaluator, String
+    attribute constructs, String { cardinality 0..n }
+  }
+}
+
+instance selm::Profile "selm/1.0.0" {
+  name = "selm"
+  version = "1.0.0"
+  namespace = "selm"
+  uri = "https://www.selagraph.org/ns/selm#"
+  evaluator = "selagraph"
+  constructs = ["document-profile", "region", "annotation"]
+}
+----
+====
+
+.Reserved namespaces
+[example]
+====
+[cols="1,3",options="header"]
+|===
+| Prefix | Namespace URI
+
+| `selm` | pass:q[`https://www.selagraph.org/ns/selm#`]
+| `primmel` | `urn:primmel:vocab:`
+|===
+====
+
+.A model that declares a reserved namespace it does not own
+[example]
+====
+[source,lml]
+----
+namespace primmel {
+  prefix "primmel"
+  uri "urn:primmel:vocab:" <1>
+}
+
+models Widget {
+  class Thing {
+    attribute name, String
+  }
+}
+----
+<1> A diagnostic (`SG-Profile-011`): the `primmel` namespace belongs to the Primmel profile
+====
+
+==== Notes
+
+The profile model declares one class per language construct. Its classes use
+only canonical LML constructs; adding a profile imports a model and changes no
+LML production and no LML keyword.
+
+A profile is resolved through the registry (Extension 1, *The model registry
+and the lockfile*) and recorded in the lockfile like any model. A capability a
+construct names that the manifest does not declare in `constructs` is
+`SG-Profile-005`.
+
+==== Implementation notes
+
+1. A conforming processor SHALL read a profile model as an imported model and
+   its manifest as a canonical LML instance of `<prefix>::Profile`.
+2. A conforming processor SHALL report a model that declares a reserved
+   namespace it does not own as `SG-Profile-011`.
+3. A conforming processor SHALL invalidate a profile manifest that is missing
+   or incomplete as `SG-Profile-003`.
+
+=== The Selagraph profile model
+
+==== Purpose
+
+The Selagraph profile `selm:` carries the Selagraph model-extension constructs
+as `selm:` classes: the document profile, regions, annotations, documentation
+comments, functions, templates, views, surfaces, projections, configuration,
+metadata, shorthands, rules and assertions. The native `.selm` model-extension
+surface and the canonical LML profile instances are two surfaces of the same
+declarations.
+
+==== Syntax
+
+.A region in the native surface and in canonical LML
+[example]
+====
+The native `region` block:
+
+[source,selm]
+----
+region rice.scope.title {
+  title: { en: "Scope", fr: "Domaine d'application" }
+}
+----
+
+Its canonical LML form, an instance of the `selm::Region` class:
+
+[source,lml]
+----
+require "selm/1.0"
+
+instance selm::Region "rice.scope.title" {
+  name = "rice.scope.title"
+  title = { en = "Scope", fr = "Domaine d'application" }
+}
+----
+====
+
+.A .selm file that requires the Selagraph profile
+[example]
+====
+[source,selm]
+----
+lml "1.0"
+
+require "selm/1.0" <1>
+
+namespace rice {
+  prefix "rice"
+  uri "https://example.org/ns/rice#"
+}
+
+models rice {
+  class Sample {
+    attribute mass, Quantity
+  }
+}
+----
+<1> The model-extension declarations are the native surface of the `selm:` profile
+====
+
+==== Notes
+
+The Selagraph model extension of a `.selm` file is the native surface of the
+`selm:` profile model (Extension 12, *The Selagraph profile model*). Its
+canonical LML form is the instance of the corresponding `selm:` class; both
+parse to the same model graph, and the `.selm` file round-trips through
+canonical LML without loss. A `.lml` file that carries a bare Selagraph
+model-extension declaration remains `SG-Model-004`.
+
+==== Implementation notes
+
+1. A conforming processor SHALL treat the native Selagraph model-extension
+   declaration and the canonical LML instance of its `selm` class as the same
+   declaration.
+2. A conforming processor SHALL round-trip a `.selm` model file through
+   canonical LML to the same model graph and canonical bytes.
+3. A conforming processor SHALL report a round trip that does not reach the
+   fixed point as `SG-Profile-010`.
+
+=== External model libraries and the Primmel profile
+
+==== Purpose
+
+Selagraph embeds the Primmel profile model library as an external canonical LML
+model library, as it embeds Relaton or glossarist. Primmel owns the profile's
+semantics; Selagraph preserves its constructs and delegates or refuses its
+executable semantics.
+
+==== Syntax
+
+.Importing the Primmel profile model library
+[example]
+====
+[source,text]
+----
+require "primmel/1.0" <1>
+use primmel from "models/primmel/1.0.0/model.lml" <2>
+
+{
+type: primmel.requirement
+id: req-001
+statement: "The mass fraction of moisture shall not exceed 15 %."
+}
+----
+<1> The profile requirement
+<2> The profile model library imported as an external model
+====
+
+.A foreign profile construct preserved without an evaluator
+[example]
+====
+[source,text]
+----
+{
+type: primmel.conformance-test
+id: ct-001 <1>
+}
+----
+<1> `SG-Profile-007`: preserved; executable semantics refused
+====
+
+==== Notes
+
+The Primmel profile model library is a canonical LML model package in the
+`primmel` namespace (`urn:primmel:vocab:`), resolved through the registry as
+`primmel/1.0.0`. Its classes, enums, attributes, instances, references,
+namespaces and mappings resolve into the document vocabulary as any imported
+model, and a `primmel` type value resolves to a class of the profile.
+
+Selagraph preserves every declaration and value of the Primmel profile through
+parse, check, evaluate, view and project. The executable semantics of the
+profile — requirements, limits, OCL constraints, conformance tests, verdicts,
+evidence, processes, state machines, forms and passports — are delegated to an
+optional evaluator adapter or refused with `SG-Profile-007`; Selagraph never
+reimplements them (Extension 12, *The evaluator delegation boundary*).
+
+The registry entry of an external model library records its name, version,
+location and checksum; a checksum that differs is `SG-Model-002`.
+
+==== Implementation notes
+
+1. A conforming processor SHALL import the Primmel profile model library as an
+   external model library and resolve its classes into the document vocabulary.
+2. A conforming processor SHALL preserve a `primmel:` construct without loss and
+   SHALL NOT reinterpret it as a Selagraph construct.
+3. A conforming processor SHALL delegate the executable semantics of the Primmel
+   profile to an evaluator adapter or refuse them with `SG-Profile-007`; it
+   SHALL NOT reimplement them.
+
 == Importing the model
 
 === Use by name and by path
@@ -1557,6 +1835,62 @@ uses it.
 3. A conforming processor SHALL parse and retain the `@since` and `@deprecated`
    annotations of a declaration, and SHALL report a malformed annotation as the
    diagnostic `SG-Model-004`.
+
+=== Profile requirements
+
+==== Purpose
+
+A document or model declares the canonical LML profiles it requires in its
+preamble with `require "<profile>/<version>"` and binds the profile namespace.
+Profile resolution is part of model resolution.
+
+==== Syntax
+
+.A profile requirement
+[example]
+====
+[source,text]
+----
+require "selm/1.0" <1>
+require "primmel/1.0"
+
+namespace primmel {
+  uri "urn:primmel:vocab:"
+  prefix "primmel"
+}
+----
+<1> A profile requirement: the Selagraph profile, version `1.0`
+====
+
+.A profile that is not available
+[example]
+====
+[source,text]
+----
+require "other/1.0" <1>
+----
+<1> `SG-Profile-001`: the profile is not available
+====
+
+==== Notes
+
+The profile requirement names a profile and the version requirement it admits:
+`1` admits every `1.x` version, `1.0` every `1.0.x` version and `1.0.0` is
+exact. A profile that is not available is `SG-Profile-001`; a version the
+profile does not satisfy is `SG-Profile-002`.
+
+The profile model resolves through the registry as a model package and is
+recorded in the lockfile. The `namespace` declaration of a required profile
+SHALL agree with the `namespace` and `uri` of the profile manifest
+(`SG-Profile-004`).
+
+==== Implementation notes
+
+1. A conforming processor SHALL resolve every profile requirement through the
+   registry and record the resolved profile model in the lockfile.
+2. A conforming processor SHALL report an unavailable profile as
+   `SG-Profile-001`, an unsatisfied version requirement as `SG-Profile-002` and
+   a namespace disagreement as `SG-Profile-004`.
 
 == The model registry and the lockfile
 
@@ -1866,6 +2200,11 @@ Extension 5).
 A conforming processor SHALL report a conflict, a deprecated declaration, an
 unknown option and an unresolved type value as diagnostics.
 
+A conforming processor SHALL resolve a profile requirement
+(`require "<profile>/<version>"`) through the registry, validate the profile manifest,
+negotiate its capabilities, preserve a foreign profile without loss and
+delegate or refuse its executable semantics (Extension 12).
+
 [bibliography]
 == Bibliography
 
@@ -1875,5 +2214,6 @@ unknown option and an unresolved type value as diagnostics.
 * [[[ext-3-projections,Extension 3]]] Selagraph Extension 3, Projections and output
 * [[[ext-4-templates,Extension 4]]] Selagraph Extension 4, Templates and views
 * [[[ext-5-validation,Extension 5]]] Selagraph Extension 5, Rules, derivation and validation
+* [[[ext-12-interchange,Extension 12]]] Selagraph Extension 12, Canonical LML profiles and interchange
 * [[[r1-syntax,R1]]] Selagraph R1, Syntax reference card
 * [[[r3-diagnostics,R3]]] Selagraph R3, Diagnostics catalogue

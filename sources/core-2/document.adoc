@@ -83,6 +83,7 @@ its listing that carry a callout `<1>` are explained below the listing.
 * [[[nr-ext-5,Extension 5]]] Selagraph Extension 5, Rules, derivation and validation
 * [[[nr-ext-6,Extension 6]]] Selagraph Extension 6, Types and values
 * [[[nr-ext-9,Extension 9]]] Selagraph Extension 9, Domain models
+* [[[nr-ext-12,Extension 12]]] Selagraph Extension 12, Canonical LML profiles and interchange
 * [[[nr-r1,R1]]] Selagraph R1, Syntax reference card
 * [[[nr-r3,R3]]] Selagraph R3, Diagnostics catalogue
 
@@ -155,6 +156,28 @@ within Metanorma. It is a Selagraph model-layer extension, not part of LutaML
 LML; it declares role, content model, function declarations, surface and
 projection declarations, configuration, metadata and shorthand, with titles
 delegated to regions.
+
+=== canonical LML profile
+
+A versioned canonical LML model package in a reserved namespace that carries
+the constructs a language adds to canonical LML, with a profile manifest. The
+Selagraph profile is `selm:`; the Primmel profile is `primmel:` (Extension 12).
+
+=== profile manifest
+
+An instance of `<prefix>::Profile` declaring the profile's name, version,
+namespace, URI, evaluator and capabilities. It is also the capability manifest.
+
+=== foreign profile
+
+A canonical LML profile a processor does not own. Its data is preserved
+losslessly; its executable semantics are delegated to an evaluator adapter or
+refused with a diagnostic.
+
+=== canonical LML export
+
+The materialization of a model graph to canonical LML 1.0 bytes: a
+deterministic projection with a fixed point and a loss report.
 
 === role
 
@@ -309,6 +332,11 @@ profile rice {
 The data model language is LutaML LML. Selagraph adopts LML semantics wholesale
 for classes, slots, constraints, instances, mappings and transforms; there is
 no Selagraph dialect of the data model.
+
+A model in a reserved namespace is a canonical LML profile model: the Selagraph
+profile `selm:` carries the Selagraph constructs and the Primmel profile
+`primmel:` carries Primmel's executable standard constructs (Extension 12).
+A profile is a model, not a keyword of the grammar.
 
 A Selagraph model file (`.selm`) adds the Selagraph model extension to the LML
 part: the document profile (`profile` blocks), `region` blocks, documentation
@@ -969,6 +997,294 @@ by hand; the import itself creates the LML part only.
    of a supported schema language.
 2. A conforming processor SHALL record information of the source schema that has
    no LML equivalent as a recorded note on the derived class.
+
+== Canonical LML profiles and interchange
+
+A language-specific construct — a Selagraph document profile, a Primmel
+requirement — is a canonical LML profile model in a reserved namespace, with a
+profile manifest. This section states the model-layer rules: the profile
+requirement of a document, the manifest and its capability negotiation, the
+lossless preservation of a foreign profile and the canonical LML export.
+Extension 12 is the normative statement of the profile contract.
+
+=== The profile requirement
+
+==== Purpose
+
+A document declares the canonical LML profiles it requires in its preamble: a
+profile requirement `require "<profile>/<version>"` and a `namespace`
+declaration binding the profile's prefix to its URI.
+
+==== Syntax
+
+.A profile requirement
+[example]
+====
+The document requires the Selagraph profile and the Primmel profile.
+
+[source,text]
+----
+require "selm/1.0" <1>
+require "primmel/1.0" <2>
+
+namespace primmel {
+  uri "urn:primmel:vocab:"
+  prefix "primmel"
+}
+----
+<1> The Selagraph profile, version `1.0`
+<2> The Primmel profile, version `1.0`
+====
+
+==== Notes
+
+The requirement names a profile and the version requirement it admits: `1`
+admits every `1.x` version, `1.0` every `1.0.x` version and `1.0.0` is exact.
+The profile is resolved through the registry (Extension 1) before evaluation;
+its profile model joins the document vocabulary and its classes become type
+values.
+
+An unavailable profile is `SG-Profile-001`; a version requirement the profile
+does not satisfy is `SG-Profile-002`; a `namespace` declaration that disagrees
+with the manifest is `SG-Profile-004`.
+
+==== Implementation notes
+
+1. A conforming processor SHALL resolve every profile requirement and compose
+   the profile model into the document vocabulary before evaluation.
+2. A conforming processor SHALL report an unavailable profile, an unsatisfied
+   version requirement and a namespace disagreement as `SG-Profile-001`,
+   `SG-Profile-002` and `SG-Profile-004`.
+3. A conforming processor SHALL NOT recognise a profile construct by a keyword
+   of the parser.
+
+=== The profile manifest
+
+==== Purpose
+
+A profile manifest is a canonical LML instance of `<prefix>::Profile`: the
+class `Profile` in the profile's own namespace. It declares the profile's
+name, version, namespace, URI, evaluator and capabilities.
+
+==== Syntax
+
+.The manifest of the Selagraph profile
+[example]
+====
+[source,lml]
+----
+instance selm::Profile "selm/1.0.0" {
+  name = "selm"
+  version = "1.0.0"
+  namespace = "selm"
+  uri = "https://www.selagraph.org/ns/selm#"
+  evaluator = "selagraph" <1>
+  constructs = ["document-profile", "region", "annotation"] <2>
+}
+----
+<1> The processor that owns the profile's executable semantics
+<2> The capability names the profile declares
+====
+
+==== Notes
+
+The manifest is also the capability manifest: `constructs` is the complete list
+of capability names the profile declares, and a construct naming a capability
+outside the list is `SG-Profile-005`. A profile package with no valid `Profile`
+instance is `SG-Profile-003`.
+
+`evaluator` is absent for a data-only profile. Where it names a processor that
+is not this one, the profile is foreign: its data is preserved losslessly and
+its executable semantics are delegated or refused.
+
+==== Implementation notes
+
+1. A conforming processor SHALL read the manifest of every required profile
+   and report a profile package with no valid manifest as `SG-Profile-003`.
+2. A conforming processor SHALL compare the capabilities a construct names with
+   `constructs` and report an undeclared capability as `SG-Profile-005`.
+3. A conforming processor SHALL preserve the manifest of a foreign profile
+   without loss.
+
+=== Capability negotiation
+
+==== Purpose
+
+Capability negotiation compares the profile manifest a document requires with
+the profiles a processor supports, its delegated capabilities and its refused
+capabilities.
+
+==== Syntax
+
+.Capability negotiation
+[example]
+====
+[source,text]
+----
+{
+version: "1.0.0"
+supported: ["document-profile", "region", "annotation"]
+delegated: ["requirement", "conformance-test", "verdict"]
+refused: []
+}
+----
+====
+
+.A refused construct
+[example]
+====
+A construct of a foreign profile with no evaluator adapter is preserved and its
+semantics refused.
+
+[source,text]
+----
+{
+type: primmel.conformance-test
+id: ct-001 <1>
+...
+}
+----
+<1> `SG-Profile-007`: preserved; evaluation refused
+====
+
+==== Notes
+
+Negotiation is data: its result names, for each required profile, the profile
+version, the supported capabilities, the delegated capabilities and the refused
+capabilities. A refused construct stays in the graph; the refusal concerns its
+semantics, not its data.
+
+Every capability of a processor's own profile is supported. A capability of a
+foreign profile is either delegated to an evaluator adapter (Extension 12) or
+refused.
+
+==== Implementation notes
+
+1. A conforming processor SHALL report the capability negotiation of every
+   required profile as a value.
+2. A conforming processor SHALL support every capability it declares in its own
+   profile manifest.
+3. A conforming processor SHALL delegate or refuse every capability of a
+   foreign profile and SHALL NOT report a capability it neither supports nor
+   delegates as supported.
+
+=== Foreign-profile preservation and delegation
+
+==== Purpose
+
+A processor that does not own a profile preserves its data losslessly, does
+not reinterpret it, and delegates its executable semantics to an evaluator
+adapter or refuses them with a diagnostic.
+
+==== Syntax
+
+.A foreign profile preserved
+[example]
+====
+A Selagraph processor preserves a Primmel requirement and its limit.
+
+[source,text]
+----
+{
+type: primmel.requirement
+id: req-001
+statement: "The mass fraction of moisture shall not exceed 15 %."
+limit { value: 15, unit: "%" }
+}
+----
+====
+
+.An evaluator adapter supplied as an option
+[example]
+====
+[source,text]
+----
+evaluate(document, evaluators: ["primmel"]) <1>
+----
+<1> The adapter delegates Primmel's executable semantics
+====
+
+==== Notes
+
+A processor preserves every declaration and value of a foreign profile — type
+value, identifier, slots, localized values, references, namespace binding — and
+re-emits it unchanged. It never renames the construct or flattens it into a
+construct of its own.
+
+The evaluator adapter is a pure function supplied as an evaluation option: it
+reads the profile instances, the declared inputs and the options, and returns
+instances of the profile's result classes. A result that is not an instance of
+the requested profile class is `SG-Profile-008`. Where no adapter is supplied,
+the executable semantics are refused with `SG-Profile-007` and the data is
+preserved. A processor SHALL NOT reimplement the semantics of a profile it does
+not own.
+
+==== Implementation notes
+
+1. A conforming processor SHALL preserve every declaration and value of a
+   foreign profile through parse, check, evaluate, view and project.
+2. A conforming processor SHALL NOT reinterpret a foreign profile construct as
+   a construct of its own.
+3. A conforming processor SHALL delegate or refuse the executable semantics of
+   a foreign profile and SHALL NOT reimplement them.
+
+=== Canonical LML export
+
+==== Purpose
+
+Canonical LML export materializes a model graph to canonical LML 1.0 bytes: a
+deterministic projection with a fixed point and a loss report.
+
+==== Syntax
+
+.A canonical LML export
+[example]
+====
+[source,text]
+----
+project(document, target: "lml") <1>
+materialize(sample, to: "lml") <2>
+----
+<1> The canonical LML export of the whole document
+<2> The canonical LML export of one instance
+====
+
+.An exported instance
+[example]
+====
+[source,lml]
+----
+instance grain::Sample "sample-1" {
+  id = "sample-1"
+  mass = "2.5 µg"
+}
+----
+====
+
+==== Notes
+
+The export writes the `lml "1.0"` prologue, the `require` and namespace
+declarations, the models the graph uses and the instances of the graph in
+canonical order. Every class of every loaded model, including a class of a
+profile model, materializes to canonical LML.
+
+The export reaches a fixed point: export, import and export again yield the
+same bytes, and import, export and import again yield the same graph. Source
+spans, insignificant whitespace and non-documentation comments are not part of
+the graph and are not exported; every declaration, value, localized value,
+reference and documentation the graph carries is preserved. A loss is reported
+as a projection loss; a round trip that does not reach the fixed point is
+`SG-Profile-010`, and an export that drops a declaration is `SG-Profile-009`.
+
+==== Implementation notes
+
+1. A conforming processor SHALL provide canonical LML export as the
+   materialization target `lml` and SHALL produce deterministic canonical
+   bytes.
+2. A conforming processor SHALL reach the fixed point: export, import and
+   export yield the same bytes.
+3. A conforming processor SHALL report a loss in the export and SHALL report a
+   round trip that does not reach the fixed point as `SG-Profile-010`.
 
 == Evaluation
 
@@ -2463,6 +2779,10 @@ A conforming Selagraph processor SHALL:
   slots and arity of the template;
 * resolve the view of a type and use its projection as the default projection of
   the type;
+* resolve every profile requirement and profile manifest, negotiate the
+  capabilities of the required profiles, preserve a foreign profile without
+  loss and delegate or refuse its executable semantics (Extension 12);
+* export the graph to canonical LML to the fixed point;
 * validate every node against its class and report every diagnostic with a
   code, a path, a slot, a value and a constraint.
 
@@ -2477,5 +2797,6 @@ A conforming Selagraph processor SHALL:
 * [[[ext-5-rules,Extension 5]]] Selagraph Extension 5, Rules, derivation and validation
 * [[[ext-6-values,Extension 6]]] Selagraph Extension 6, Types and values
 * [[[ext-9-domain,Extension 9]]] Selagraph Extension 9, Domain models
+* [[[ext-12-interchange,Extension 12]]] Selagraph Extension 12, Canonical LML profiles and interchange
 * [[[r1-reference,R1]]] Selagraph R1, Syntax reference card
 * [[[r3-catalogue,R3]]] Selagraph R3, Diagnostics catalogue
