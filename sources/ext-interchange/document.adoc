@@ -1092,7 +1092,7 @@ profile classes and the native Selagraph declaration each carries are:
 | the profile manifest instance
 
 | `ProfileBlock`
-| name, projection, class, function, template, view, assertion, surface, config, meta, shorthand, and the documentation attributes (description, since, deprecated_version, deprecated_replacement)
+| name, projection, class, function, template_decl, view, assertion, surface, config, meta, shorthand, and the documentation attributes (description, since, deprecated_version, deprecated_replacement)
 | `profile <name> { … }` block
 
 | `Class`
@@ -1195,7 +1195,9 @@ manifest (`document`, `node`, `slot`, `region`, `profile`, `template`, `view`,
 `table`, `row`, `cell`). The documentation attributes are `description` (the
 `///` documentation comment), `since` (`@since`), `deprecated_version` and
 `deprecated_replacement` (`@deprecated`). A view's `name` carries the type
-value the view binds; a region's `titles` carries its localized titles.
+value the view binds; a region's `titles` carries its localized titles. The
+profile block's template child attribute is `template_decl` because `template`
+is an LML instance block keyword.
 
 ===
 
