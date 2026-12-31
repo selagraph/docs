@@ -99,6 +99,10 @@ superseded by the Core and Extension series.
 
 `.github/workflows/generate.yml`:: the site build and deployment workflow.
 
+`.github/workflows/samples.yml`:: the sample corpus check: runs the G4
+commands (`check`, `evaluate`, `materialize`, `project`, `render`) on
+`samples/rice.sel` with the released Selagraph CLI.
+
 `_site/`:: the generated site, produced by a build and not committed.
 
 == Building the documentation

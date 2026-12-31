@@ -367,8 +367,9 @@ Core I and R7, `evaluator` adds the evaluate cases of Core I and Core II,
 and `engine` (the default) runs every case. The published conformance suite,
 link:https://github.com/selagraph/testsuite[selagraph/testsuite],
 carries 485 cases across all 15 documents of the manifest, including the
-profile, model-library and extension fixture cases, and the 21 syntax-v2
-samples.
+profile, model-library and extension fixture cases; its sample corpus mirrors
+`selagraph/docs` `samples/`: the 21 syntax-v2 samples, the reference document
+`rice.sel`, and the three change samples.
 
 == Where to go next
 
