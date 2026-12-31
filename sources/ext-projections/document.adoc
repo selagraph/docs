@@ -350,16 +350,18 @@ Canonical LML export is the materialization of a model graph to canonical LML
 .A canonical LML export
 [example]
 ====
-An instance or a whole document is exported to canonical LML.
+A whole document is exported to canonical LML through the LML interchange
+surface.
 
-[source,text]
+[source,sh]
 ----
-project(document, target: "lml") <1>
-materialize(sample, to: "lml") <2>
+selagraph export document.sel <1>
 ----
-<1> The canonical LML export of the whole document
-<2> The canonical LML export of one instance
+<1> The canonical LML export of the whole document; `selagraph import` reads it back
 ====
+
+The legacy-compatible `project --target lml` wire form stays available; it is
+not the canonical LML export.
 
 .An exported instance
 [example]
@@ -413,17 +415,20 @@ yield the same graph. Source spans, insignificant whitespace and
 non-documentation comments are not part of the graph and are not exported;
 every declaration, value, localized value, reference and documentation the
 graph carries is preserved. A loss is reported; a round trip that does not
-reach the fixed point is `SG-Profile-010`, and an export that drops a
-declaration is `SG-Profile-009`.
+reach the fixed point or an export that drops a declaration is reported by the
+round-trip and loss reports (proposed diagnostics, not yet shipped codes — see
+the roadmap note in R3).
 
 ==== Implementation notes
 
-1. A conforming processor SHALL provide canonical LML export as the
-   materialization target `lml`.
+1. A conforming processor SHALL provide canonical LML export through its LML
+   interchange surface (`selagraph export`, the LML interchange API and the C
+   ABI and wasm entry points); `project --target lml` keeps its legacy-compatible
+   instance-text form.
 2. A conforming processor SHALL emit the prologue, the `require` and namespace
    declarations, the models and the instances in canonical order.
 3. A conforming processor SHALL reach the fixed point of export, import and
-   export, and SHALL report a round trip that does not as `SG-Profile-010`.
+   export, and SHALL report a round trip that does not.
 4. A conforming processor SHALL report a loss in the export and SHALL NOT
    silently drop a declaration.
 
@@ -1062,10 +1067,10 @@ document; a screen projection SHALL ignore them.
 A conforming projection SHALL use the view of a type as the default projection
 of that type.
 
-A conforming processor SHALL provide canonical LML export as the
-materialization target `lml`, export every class of every loaded model
-including a profile model in canonical order, and reach the fixed point
-(Extension 12).
+A conforming processor SHALL provide canonical LML export through its LML
+interchange surface (`selagraph export`, the LML interchange API and the C ABI
+and wasm entry points), export every class of every loaded model including a
+profile model in canonical order, and reach the fixed point (Extension 12).
 
 [bibliography]
 == Bibliography

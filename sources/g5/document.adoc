@@ -255,6 +255,34 @@ writes `selagraph.lock` next to the document with each resolved model's
 version, location and checksum, and every later load verifies the checksum
 before loading the model (`SG-Model-002` when it differs).
 
+== The canonical LML interchange tools
+
+The canonical LML interchange of Extension 12 is served by four verbs:
+
+[source,sh]
+----
+selagraph import model.lml              # canonicalize an LML document or a .selm model file
+selagraph export document.sel           # canonical LML export; --json reports the fixed point
+selagraph profile list                  # list the built-in profiles (selm, primmel)
+selagraph profile validate manifest.lml # validate a profile manifest
+selagraph evaluator check document.lml  # delegate to the external Primmel evaluator
+----
+
+`selagraph import` reads canonical LML through `lutaml-rs` and prints its
+deterministic canonical form (or its construct coverage and diagnostics as
+JSON); `selagraph export` writes the canonical LML of a document (and of a
+`.selm` or `.lml` file). `selagraph profile` inspects the built-in `selm` and
+`primmel` profiles (`list`, `info`, `model`, `manifest`) and validates a
+profile manifest or a profile-aware document. `selagraph evaluator`
+(`check`, `coverage`, `verdict`, `evaluate`) delegates Primmel's executable
+semantics to the external evaluator; where the evaluator is unavailable the
+outcome is explicitly degraded with `SG-Evaluator-001` and no verdict is
+fabricated. The same surface is on the C ABI (`selagraph_import_lml`,
+`selagraph_export_lml`, `selagraph_lml_round_trip`, `selagraph_profile_info`,
+`selagraph_profile_validate`, `selagraph_evaluator_check`), the wasm browser
+build and the MCP server. The legacy-compatible `project --target lml` wire
+form is unchanged.
+
 == The interactive and agent tools
 
 The REPL evaluates expressions over an optionally loaded document, line by
@@ -275,8 +303,13 @@ selagraph explain document.sel --slot "document.#scope"
 ----
 
 The Model Context Protocol server exposes the engine to an authoring agent
-over stdio (newline-delimited JSON-RPC 2.0): tools for parse, check, evaluate,
-project, describe, matrix, round-trip and the conformance suite:
+over stdio (newline-delimited JSON-RPC 2.0, protocol versions `2025-11-25`,
+`2025-06-18`, `2025-03-26` and `2024-11-05`): 24 tools — the document, change,
+security, model, suite and agent verbs, plus canonical LML import and export,
+profile inspection and validation, and evaluator delegation — with resources
+for the specification index, the built-in models, types and diagnostics and the
+canonical LML profiles (`selm`, `primmel`), and prompts for the validate, fix,
+project, convert, protect and review workflows:
 
 [source,sh]
 ----
@@ -366,10 +399,12 @@ Core I and R7, `evaluator` adds the evaluate cases of Core I and Core II,
 `validator` adds the validation cases, `projector` adds the projection cases,
 and `engine` (the default) runs every case. The published conformance suite,
 link:https://github.com/selagraph/testsuite[selagraph/testsuite],
-carries 485 cases across all 15 documents of the manifest, including the
-profile, model-library and extension fixture cases; its sample corpus mirrors
-`selagraph/docs` `samples/`: the 21 syntax-v2 samples, the reference document
-`rice.sel`, and the three change samples.
+carries 508 cases across all 16 documents of the manifest, including the 23
+canonical LML and profile interchange cases of Extension 12, the profile and
+model-library cases and extension fixture cases; the cumulative classes stand
+at reader 18, evaluator 38, validator 101, projector 137 and engine 508. Its
+sample corpus mirrors `selagraph/docs` `samples/`: the 21 syntax-v2 samples,
+the reference document `rice.sel`, and the three change samples.
 
 == Where to go next
 

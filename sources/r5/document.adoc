@@ -37,9 +37,11 @@ attributes, enums, key-value mappings) and the Selagraph model extension
 Two models of the catalogue are the profiles of the canonical LML interchange
 (Extension 12): the Selagraph profile `selm` in the namespace
 pass:q[`https://www.selagraph.org/ns/selm#`], specified by Extension 12 and
-published by selagraph-models#5; and the Primmel profile `primmel` in the
-namespace `urn:primmel:vocab:`, which Primmel owns and publishes and Selagraph
-embeds as an external canonical LML model library.
+published by selagraph-models (`registry/selm/1.0/`); and the Primmel profile
+`primmel` in the namespace `urn:primmel:vocab:`, whose model package and
+manifest are published by selagraph-models (`registry/primmel/1.0/`) from the
+Primmel construct registry and which Selagraph embeds as an external canonical
+LML model library.
 
 == Reading the catalogue
 
@@ -153,13 +155,13 @@ profile model, not a keyword of LML.
 | pass:q[`https://www.selagraph.org/ns/selm#`]
 | Profile, DocumentProfile, Region, ContentModel, Role, Function, Template, View, Surface, Projection, Config, Metadata, Shorthand, Annotation, DocComment, Rule, Assertion
 | Extension 12
-| selagraph-models#5 (to publish)
+| published — selagraph-models `registry/selm/1.0/`
 
 | `primmel` (Primmel profile, external)
 | `urn:primmel:vocab:`
 | the Primmel profile classes: subjects, requirements and limits, conformance tests, verdicts, evidence, processes and state machines, forms, passports
 | Primmel specification
-| external, published by Primmel
+| published — selagraph-models `registry/primmel/1.0/`; embedded by Selagraph
 |===
 
 The `selm` profile carries the Selagraph model extension: its document profile,
@@ -285,9 +287,10 @@ their constraint violations, and report their declarations through
 `model.describe` and the JSON-LD projection.
 
 The interchange profile models are exercised by the canonical LML conformance
-and cross-profile interchange cases (selagraph/testsuite#17): core LML, the
-Selagraph profile and the Primmel profile, with foreign-profile preservation and
-capability negotiation.
+and cross-profile interchange cases of the `interchange` document in
+selagraph/testsuite (23 cases in 7 clause files): core LML, the canonical
+form, the Selagraph profile and the Primmel profile, with foreign-profile
+preservation and capability negotiation.
 
 [bibliography]
 == Bibliography

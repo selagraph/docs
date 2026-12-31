@@ -716,7 +716,7 @@ The canonical LML data block is the same form the canonical LML export writes
 (Extension 12, *Canonical LML export*): its import and export reach the fixed
 point. The manifest of every profile whose class the block names is validated,
 and a construct of a foreign profile is preserved losslessly; its executable
-semantics are delegated or refused (`SG-Profile-006`, `SG-Profile-007`).
+semantics are delegated or refused (`SG-Profile-004`, `SG-Profile-003`).
 
 ==== Implementation notes
 
@@ -726,7 +726,8 @@ semantics are delegated or refused (`SG-Profile-006`, `SG-Profile-007`).
    class the block names and SHALL preserve a foreign profile construct without
    loss.
 3. A conforming processor SHALL report a canonical LML data block that does not
-   import to the same graph on a round trip as `SG-Profile-010`.
+   import to the same graph on a round trip (a proposed diagnostic; no shipped
+   code).
 
 === The table format
 

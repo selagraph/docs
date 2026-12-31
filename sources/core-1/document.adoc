@@ -857,15 +857,17 @@ require "selm/2.0" <1>
 
 `require "<profile>/<version>"` names a profile and the version requirement it
 admits: `1` admits every `1.x` version, `1.0` every `1.0.x` version and
-`1.0.0` is exact. A profile that is unavailable is `SG-Profile-001`; a version
-the profile does not satisfy is `SG-Profile-002`.
+`1.0.0` is exact. A foreign profile is `SG-Profile-003` (its data is preserved
+losslessly and its semantics are refused); a version the profile does not
+satisfy is `SG-Profile-002`; an invalid profile manifest is `SG-Profile-001`.
 
 The `namespace` declaration binds the prefix of a required profile to its
 namespace URI. The binding SHALL agree with the `namespace` and `uri` of the
-profile manifest; a disagreement is `SG-Profile-004`. Where a document declares
-no `namespace` declaration for a required profile, the manifest supplies the
-binding. The inline form `namespace <prefix> "<uri>" prefix "<prefix>"` is the
-canonical LML form.
+profile manifest (a disagreement is a proposed diagnostic, not yet a shipped
+code — see the roadmap note in R3). Where a document declares no `namespace`
+declaration for a required profile, the manifest supplies the binding. The
+inline form `namespace <prefix> "<uri>" prefix "<prefix>"` is the canonical LML
+form.
 
 `require` is a preamble declaration. An occurrence after the title or the first
 block is content, not a profile requirement.
@@ -875,10 +877,11 @@ block is content, not a profile requirement.
 1. A conforming reader SHALL read a `require "<profile>/<version>"` declaration
    of the preamble as a profile requirement and a `namespace` declaration as
    the prefix-URI binding of a required profile.
-2. A conforming reader SHALL report a profile that is not available as
-   `SG-Profile-001`, a version the profile does not satisfy as `SG-Profile-002`
-   and a `namespace` declaration that disagrees with the manifest as
-   `SG-Profile-004`.
+2. A conforming reader SHALL report a foreign profile as `SG-Profile-003`, a
+   version the profile does not satisfy as `SG-Profile-002` and an invalid
+   profile manifest as `SG-Profile-001`; it SHALL report a `namespace`
+   declaration that disagrees with the manifest (a proposed diagnostic; no
+   shipped code).
 3. A conforming reader SHALL resolve the profile model of a required profile
    into the document vocabulary, and SHALL NOT recognise a profile construct by
    a keyword of the parser.

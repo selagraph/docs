@@ -281,9 +281,9 @@ declares a class, a type value or an instance in either.
 | Primmel
 |===
 
-A profile that declares a reserved namespace it does not own is the diagnostic
-`SG-Profile-011`. A new profile declares its own namespace and its own
-`<prefix>::Profile` manifest.
+A profile declares its own namespace and its own `<prefix>::Profile` manifest;
+a model that declares a reserved namespace it does not own is rejected (a
+proposed diagnostic, not yet a shipped code — see the roadmap note in R3).
 
 === The asymmetry
 
@@ -348,8 +348,10 @@ The four rules of the interchange are:
 2. *Lossless preservation.* A foreign profile's data is preserved and re-emitted
    without loss; a processor never drops a construct it does not interpret.
 3. *Explicit delegation.* The executable semantics of a foreign profile are
-   delegated to its evaluator through an evaluator adapter, or refused with a
-   diagnostic (`SG-Profile-006`, `SG-Profile-007`).
+   delegated to its evaluator through an evaluator adapter or refused: a
+   foreign profile requirement is reported as `SG-Profile-003` (its data is
+   preserved losslessly and its semantics are refused), and a preserved
+   Primmel construct delegated to the external evaluator is `SG-Profile-004`.
 4. *No reimplementation.* A processor does not reimplement the semantics of a
    profile it does not own.
 
@@ -463,7 +465,7 @@ required member, is reported.
 instance primmel::Profile "primmel/1.0.0" {
   name = "primmel"
   version = "1.0.0"
-  // no namespace, uri, evaluator or constructs: SG-Profile-003
+  // no namespace, uri, evaluator or constructs: SG-Profile-001
 }
 ----
 ====
@@ -472,25 +474,24 @@ instance primmel::Profile "primmel/1.0.0" {
 
 The manifest is a canonical LML instance, serialized by the profile model's
 own mapping. It is also the capability manifest: `constructs` is the complete
-list of capability names the profile declares, and a construct outside the list
-is `SG-Profile-005`.
+list of capability names the profile declares.
 
 `evaluator` is absent for a data-only profile. Its presence names the
 processor that owns the profile's executable semantics (`selagraph`,
-`primmel`); a processor that is not that evaluator delegates or refuses them
-(`SG-Profile-006`, `SG-Profile-007`).
+`primmel`); a processor that is not that evaluator delegates them to the
+external evaluator or refuses them (`SG-Profile-003`, `SG-Profile-004`).
 
 ==== Implementation notes
 
 1. A conforming processor SHALL read the manifest of every profile a document
    requires and SHALL report a profile package with no valid `Profile`
-   instance, or a manifest with a missing required member, as `SG-Profile-003`.
-2. A conforming processor SHALL compare a capability a construct names with
-   the `constructs` of the manifest and report an undeclared capability as
-   `SG-Profile-005`.
+   instance, or a manifest with a missing or invalid required member, as
+   `SG-Profile-001`.
+2. A conforming processor SHALL read `constructs` as the complete list of
+   capability names the profile declares.
 3. A conforming processor SHALL read the `evaluator` of the manifest and SHALL
    NOT execute the profile's semantics where the evaluator is not this
-   processor and no adapter is supplied.
+   processor.
 4. A conforming processor SHALL preserve a manifest it does not own without
    loss.
 
@@ -573,9 +574,9 @@ version, `1.0` every `1.0.x` version, and `1.0.0` is exact.
 
 The `namespace` declaration binds the prefix of a required profile to its URI.
 The binding SHALL agree with the `namespace` and `uri` of the profile manifest;
-a disagreement is `SG-Profile-004`. Where a document declares no `namespace`
-declaration for a required profile, the manifest of the profile supplies the
-binding.
+a disagreement is a proposed diagnostic, not yet a shipped code (see the
+roadmap note in R3). Where a document declares no `namespace` declaration for a
+required profile, the manifest of the profile supplies the binding.
 
 A `require` declaration in a Selagraph document preamble is a profile
 requirement; a `require` declaration in a model file that names a model
@@ -588,12 +589,13 @@ those of its imported models alone.
 ==== Implementation notes
 
 1. A conforming processor SHALL resolve every `require "<profile>/<version>"`
-   before evaluation and SHALL report a profile that is not available as
-   `SG-Profile-001` and a version requirement it does not satisfy as
-   `SG-Profile-002`.
+   before evaluation and SHALL report a foreign profile as `SG-Profile-003`
+   (its data preserved losslessly and its semantics refused), a version
+   requirement it does not satisfy as `SG-Profile-002` and an invalid manifest
+   as `SG-Profile-001`.
 2. A conforming processor SHALL read the `namespace` declaration of a profile
-   and report a prefix or URI that differs from the manifest as
-   `SG-Profile-004`.
+   and SHALL report a prefix or URI that differs from the manifest (a proposed
+   diagnostic; no shipped code).
 3. A conforming processor SHALL bind the prefix of a required profile from the
    manifest where the document declares no `namespace` declaration.
 4. A conforming processor SHALL NOT require a profile that a document does not
@@ -626,11 +628,11 @@ refused: []
 ----
 ====
 
-.A refused construct
+.A preserved Primmel construct
 [example]
 ====
-A construct of a profile the processor does not own, with no evaluator
-adapter, is preserved and refused with a diagnostic.
+A construct of a profile the processor does not own is preserved and its
+executable semantics are delegated to the external evaluator.
 
 [source,text]
 ----
@@ -640,7 +642,7 @@ id: ct-001 <1>
 ...
 }
 ----
-<1> `SG-Profile-007`: the construct is preserved; its evaluation is refused
+<1> `SG-Profile-004`: the construct is preserved and delegated to the external evaluator
 ====
 
 ==== Notes
@@ -688,7 +690,7 @@ how it exports.
 | written for each resolved requirement in declaration order
 
 | `namespace` (block and inline forms), `prefix`, `uri`
-| read; prefix-URI binding; a reserved namespace is checked (`SG-Profile-011`)
+| read; prefix-URI binding; a reserved namespace is checked (proposed diagnostic, not yet a shipped code)
 | —
 | written once per namespace in block form
 
@@ -772,7 +774,8 @@ instance grain::Sample "sample-1" {
 2. A conforming processor SHALL materialize an instance of any class of any
    loaded model, including a class of a profile model, to canonical LML.
 3. A conforming processor SHALL export every construct it imported; it SHALL
-   NOT silently omit a construct it does not interpret (`SG-Profile-009`).
+   NOT silently omit a construct it does not interpret (a loss is reported in
+   the loss report).
 4. A conforming processor SHALL read canonical LML through the LML parser of
    the canonical core and SHALL NOT add a language keyword to it.
 
@@ -823,7 +826,8 @@ Source spans, insignificant whitespace and non-documentation comments are not
 part of the graph and are not preserved by export. Every declaration, value,
 localized value, reference and documentation the graph carries is preserved.
 A loss is reported as a projection loss (Extension 3); a round trip that does
-not reach the fixed point is `SG-Profile-010`.
+not reach the fixed point is reported by the round-trip report (a proposed
+diagnostic, not yet a shipped code — see the roadmap note in R3).
 
 ==== Implementation notes
 
@@ -833,9 +837,9 @@ not reach the fixed point is `SG-Profile-010`.
    export yield the same bytes, and import, export and import yield the same
    graph.
 3. A conforming processor SHALL report a round trip that does not reach the
-   fixed point as `SG-Profile-010`.
-4. A conforming processor SHALL NOT silently drop a declaration in export; an
-   export that loses a declaration is `SG-Profile-009`.
+   fixed point.
+4. A conforming processor SHALL NOT silently drop a declaration in export; a
+   loss is reported in the loss report.
 
 === Preservation of a foreign profile
 
@@ -931,6 +935,12 @@ A processor declares the interchange conformance class it satisfies.
 4. A conformance suite SHALL exercise each class with core LML cases, own
    profile round-trip cases, foreign profile preservation cases and
    capability negotiation cases (R8).
+
+The conformance suite (`selagraph/testsuite`) carries the `interchange`
+document: 23 cases in 7 clause files (core LML, the canonical form, the `selm`
+profile, the `primmel` profile, the mixed profile, an unknown profile and the
+profile manifest), with the capability outcomes and the `SG-Profile-001`,
+`SG-Profile-002` and `SG-Profile-003` cases.
 
 == The Selagraph profile (selm:)
 
@@ -1198,8 +1208,10 @@ its localized titles, the document profile and its class blocks, the
 documentation comments and the annotations. The order of declarations in the
 export is canonical; a second export produces the same bytes.
 
-A round-trip failure is `SG-Profile-010`; an export that drops a declaration is
-`SG-Profile-009`. The round-trip projection of Extension 3 drops nothing.
+A round-trip failure or an export that drops a declaration is reported by the
+round-trip and loss reports (a proposed diagnostic, not yet a shipped code —
+see the roadmap note in R3). The round-trip projection of Extension 3 drops
+nothing.
 
 ==== Implementation notes
 
@@ -1208,8 +1220,8 @@ A round-trip failure is `SG-Profile-010`; an export that drops a declaration is
 2. A conforming Selagraph processor SHALL preserve the LML part, the namespace
    and prefix, the regions and their localized titles, the document profile,
    the documentation comments and the annotations of a `.selm` file.
-3. A conforming Selagraph processor SHALL report a round-trip failure as
-   `SG-Profile-010` and a lossy export as `SG-Profile-009`.
+3. A conforming Selagraph processor SHALL report a round-trip failure and a
+   lossy export in its round-trip and loss reports.
 
 == The Primmel profile as an external model library
 
@@ -1392,7 +1404,7 @@ The boundary is fixed:
 | materializes the adapter's result as profile instances and projects it
 | owns the result shapes
 
-| refuses a construct with no adapter, preserving it (`SG-Profile-007`)
+| delegates or refuses a Primmel construct, preserving it (`SG-Profile-004`, `SG-Profile-003`)
 | decides the semantics it would compute
 |===
 
@@ -1401,25 +1413,29 @@ and the capabilities of Core 0. It is a pure function: it reads no clock, file,
 network or random source, and the same profile instances, inputs and options
 yield the same result. The adapter declares the profile name, version and
 capabilities it serves; a mismatch is refused. A result that is not an
-instance of the requested profile class is `SG-Profile-008`.
+instance of the requested profile class is refused (a proposed diagnostic, not
+yet a shipped code — see the roadmap note in R3).
 
 Where no adapter is supplied, a construct of the Primmel profile is preserved
-and its executable semantics are refused with `SG-Profile-007`. A processor
-SHALL NOT approximate, reinterpret or reimplement a Primmel semantic to
-produce a result.
+and reported as delegated with `SG-Profile-004`. Where the external evaluator
+is unavailable, the outcome is explicitly degraded with `SG-Evaluator-001` and
+no verdict is fabricated; an evaluator failure is `SG-Evaluator-002` and a path
+outside the configured roots is `SG-Evaluator-003`. A processor SHALL NOT
+approximate, reinterpret or reimplement a Primmel semantic to produce a result.
 
 ==== Implementation notes
 
 1. A conforming Selagraph processor SHALL delegate the executable semantics of
    the Primmel profile through an evaluator adapter where one is supplied.
-2. A conforming Selagraph processor SHALL refuse the executable semantics of
-   the Primmel profile with `SG-Profile-007` where no adapter is supplied, and
-   SHALL preserve the construct.
+2. A conforming Selagraph processor SHALL preserve a Primmel construct and
+   report it as delegated (`SG-Profile-004`) where no adapter is supplied; it
+   SHALL report an unavailable evaluator as `SG-Evaluator-001` (degraded, no
+   verdict fabricated), an evaluator failure as `SG-Evaluator-002` and a path
+   outside the configured roots as `SG-Evaluator-003`.
 3. A conforming Selagraph processor SHALL NOT reimplement the executable
    semantics of the Primmel profile.
 4. A conforming Selagraph processor SHALL accept an adapter result only as an
-   instance of the requested profile class and SHALL report any other result as
-   `SG-Profile-008`.
+   instance of the requested profile class and SHALL refuse any other result.
 
 == Foreign profiles
 
@@ -1446,7 +1462,7 @@ id: w-001
 label: "Widget"
 }
 ----
-<1> `SG-Profile-001` when the profile is not available; the data is preserved
+<1> `SG-Profile-003`: the foreign profile is preserved losslessly; its semantics are refused
 ====
 
 .Preserve and refuse
@@ -1468,20 +1484,24 @@ label: "Widget"
 ==== Notes
 
 A processor that knows the profile model but not its semantics preserves the
-data and delegates or refuses the executable semantics (`SG-Profile-006`,
-`SG-Profile-007`). A processor that does not have the profile model at all
-cannot resolve the type value: it reports `SG-Profile-001` (or
+data and delegates or refuses the executable semantics: a foreign profile
+requirement is `SG-Profile-003` (the data is preserved losslessly and the
+semantics are refused), and a preserved Primmel construct is delegated with
+`SG-Profile-004`. A processor that does not have the profile model at all
+cannot resolve the type value: it reports `SG-Profile-003` (or
 `SG-Unresolved-001`) and preserves the construct as written.
 
 ==== Implementation notes
 
 1. A conforming processor SHALL validate the manifest of every required
-   profile and SHALL report an unavailable profile as `SG-Profile-001`.
+   profile and SHALL report a foreign profile as `SG-Profile-003`, an invalid
+   manifest as `SG-Profile-001` and an unsatisfied version requirement as
+   `SG-Profile-002`.
 2. A conforming processor SHALL preserve the data of an unknown or foreign
    profile through every stage.
 3. A conforming processor SHALL delegate or refuse the executable semantics of
-   a foreign profile and SHALL report the refusal as `SG-Profile-006` or
-   `SG-Profile-007`.
+   a foreign profile and SHALL report a foreign profile requirement as
+   `SG-Profile-003` and a delegated Primmel construct as `SG-Profile-004`.
 
 === No silent reinterpretation
 
@@ -1518,24 +1538,28 @@ loss report.
 .A canonical LML export
 [example]
 ====
-[source,text]
+[source,sh]
 ----
-project(document, target: "lml") <1>
-materialize(sample, to: "lml") <2>
+selagraph export document.sel <1>
 ----
-<1> The canonical LML export of the whole document
-<2> The canonical LML export of one instance
+<1> The canonical LML export of the whole document, through the LML interchange surface
 ====
+
+The canonical LML export is available through the `export` command and the LML
+interchange API (the C ABI `selagraph_export_lml` and its wasm binding). The
+`project --target lml` projection stays legacy-compatible: it writes the
+instance-text wire form of the graph, not the canonical LML export.
 
 .An export with a loss report
 [example]
 ====
 A projection that cannot carry a non-exportable value reports the loss.
 
-[source,text]
+[source,sh]
 ----
-project(document, target: "lml", report: loss)
+selagraph export document.sel --json <1>
 ----
+<1> The JSON form reports the canonical text and whether the round trip is a fixed point
 ====
 
 ==== Notes
@@ -1551,8 +1575,10 @@ are specified in *The fixed point*.
 
 ==== Implementation notes
 
-1. A conforming processor SHALL provide the canonical LML export as the
-   materialization target `lml`.
+1. A conforming processor SHALL provide the canonical LML export through its
+   LML interchange surface (`selagraph export`, the LML interchange API and the
+   C ABI and wasm entry points); `project --target lml` keeps its
+   legacy-compatible instance-text form.
 2. A conforming processor SHALL emit the prologue, the `require` declarations,
    the namespaces, the models and the instances in canonical order.
 3. A conforming processor SHALL report a loss in the export with its loss
@@ -1623,7 +1649,9 @@ A conforming Selagraph processor SHALL:
   it with `use`, resolve it through the registry, preserve its constructs
   losslessly, and never reimplement or silently reinterpret its semantics;
 * validate the profile manifest of every required profile and negotiate its
-  capabilities (`SG-Profile-001` to `SG-Profile-011`);
+  capabilities (`SG-Profile-001` to `SG-Profile-004`; `SG-Lml-001`–`002` for
+  canonical LML parse and validation, and `SG-Evaluator-001`–`003` for the
+  evaluator boundary);
 * delegate the executable semantics of a foreign profile to an evaluator
   adapter where one is supplied and refuse them with a diagnostic where none
   is;

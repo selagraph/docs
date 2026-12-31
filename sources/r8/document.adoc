@@ -34,7 +34,8 @@ conforms to a clause when every test case of that clause passes.
 This specification:
 
 * specifies a test case: its fields, its identifier and its clause reference;
-* specifies the four kinds of test case: read, diagnose, evaluate, project;
+* specifies the five kinds of test case: read, diagnose, evaluate, project,
+  canonical;
 * specifies the suite repository and its layout;
 * specifies the gate that keeps a case well-formed before any runtime runs it;
 * specifies the runner and its exit status;
@@ -95,21 +96,26 @@ expect:
 ----
 <1> The test identifier: document, clause, number
 <2> The clause the case tests
-<3> One of read, diagnose, evaluate, project
+<3> One of read, diagnose, evaluate, project, canonical
 ====
 
 ==== Notes
 
-The four kinds differ only in `expect`:
+The five kinds differ only in `expect`:
 
 * `read` expects the graph, or the part of the graph the case names;
 * `diagnose` expects the diagnostic codes, in order, with the path;
 * `evaluate` expects a value: an expression with `input` as the graph;
-* `project` expects the output of a projection to a target.
+* `project` expects the output of a projection to a target;
+* `canonical` expects the canonical LML bytes of an LML document: `input` or
+  `input_file`, and `expect.text` or `expect.file` with `expect.fixed_point:
+  true` (Extension 12).
 
-A test case may carry `modules` (the models loaded for the case), `inputs`
-(values bound for the evaluation) and `base` (the graph a diff or a merge
-compares against).
+A test case may carry `modules` (the models loaded for the case), `profiles`
+(the profile manifest files a canonical LML case loads), `input_file` (an LML
+fixture document), `schemas` (the schema files a case names), `inputs` (values
+bound for the evaluation) and `base` (the graph a diff or a merge compares
+against).
 
 ==== Implementation notes
 
@@ -128,6 +134,7 @@ kind: read       # the graph the reader builds
 kind: diagnose   # the diagnostics a processor reports
 kind: evaluate   # the value of an expression
 kind: project    # the bytes of a projection
+kind: canonical  # the canonical LML bytes of an LML document
 ----
 ====
 
@@ -136,6 +143,14 @@ kind: project    # the bytes of a projection
 1. A conforming runner SHALL report a `diagnose` case that expects no
    diagnostic when the implementation reports none, and the codes in order when
    it reports them.
+2. A conforming runner SHALL compare a `canonical` case's output with the
+   expected canonical LML bytes, and SHALL verify `expect.fixed_point: true`
+   when it is stated.
+3. A `diagnose` case may state `expect.capabilities`, a mapping of a required
+   profile name to `native`, `delegated` or `refused` (Extension 12); a
+   conforming runner SHALL compare it with the processor's capability outcome.
+4. A `canonical` case may name `profiles`, the profile manifest files the case
+   loads.
 
 == The suite
 
@@ -145,8 +160,8 @@ kind: project    # the bytes of a projection
 
 The suite is one repository, `selagraph/testsuite`: a directory tree with one
 directory per document of the series and one file per clause, the syntax-v2
-sample corpus of G4, the schema of a case, the schemas the data cases load, and
-the gate that validates them.
+sample corpus of G4, the model library and interchange fixtures, the schema of
+a case, the schemas the data cases load, and the gate that validates them.
 
 ==== Syntax
 
@@ -163,11 +178,17 @@ selagraph/testsuite/
       validation.yaml
     ext-surfaces/
       data.yaml
+    interchange/
+      core-lml.yaml      the canonical LML and profile interchange cases (Extension 12)
+      ...
     ...
+  models/                the standard model library and the selm and primmel profile models
+  fixtures/              the files cases name, including fixtures/interchange/
   samples/               the syntax-v2 sample corpus of G4 (one sample per feature)
   schema/case.schema.json
   schemas/               the schemas the data cases validate against
   tools/validate.py      the gate
+  tools/canonical_lml.py the canonical LML and profile manifest checks of the gate
 ----
 
 ==== Notes
@@ -175,10 +196,12 @@ selagraph/testsuite/
 A runtime includes the suite as a submodule at `testsuite/` and never copies a
 case: a behaviour change updates the case in the suite, and every runtime sees
 it. The gate (`tools/validate.py`) checks the manifest, the layout, every case
-against the schema, the uniqueness and the prefix of every identifier, and the
-schemas a case names; a runtime's CI runs it before its runner. The suite
-also carries the syntax-v2 sample corpus (`samples/`, G4): every runtime parses
-every sample green.
+against the schema, the uniqueness and the prefix of every identifier, the
+schemas and fixtures a case names, the model index checksums, the canonical LML
+interchange fixtures (canonicalization, the fixed point, the valid manifests
+and the malformed and mismatched manifests) and the schemas a case names; a
+runtime's CI runs it before its runner. The suite also carries the syntax-v2
+sample corpus (`samples/`, G4): every runtime parses every sample green.
 
 ==== Implementation notes
 
@@ -200,7 +223,7 @@ suite: selagraph-conformance
 edition: 5
 documents: [core-0, core-1, core-2, ext-model, ext-surfaces, ext-projections,
   ext-templates, ext-rules, ext-types, ext-security, ext-annotation, ext-domains,
-  ext-change, ext-collection, r7]
+  ext-change, ext-collection, r7, interchange]
 ----
 ====
 
@@ -215,11 +238,15 @@ reader      reads documents; passes every read and diagnose case of Core I and R
 evaluator   reads and evaluates; adds the evaluate cases of Core I and Core II
 validator   evaluates and validates; adds the validation cases of Core II and Extension 5
 projector   projects the graph; adds the project cases of Extension 3
-engine      the four classes together
-interchange the engine class plus the canonical LML, Selagraph profile and
-            Primmel profile interchange cases of Extension 12
+engine      the four classes together; every case of the suite, including the
+            canonical LML and profile interchange cases of Extension 12
 ----
 ====
+
+At the time of this edition the suite holds 508 cases across the 16 documents
+of the manifest, including 23 interchange cases in 7 clause files; the
+cumulative classes stand at reader 18, evaluator 38, validator 101, projector
+137 and engine 508.
 
 ==== Implementation notes
 
@@ -233,11 +260,13 @@ interchange the engine class plus the canonical LML, Selagraph profile and
    classes are cumulative: each class includes every case of the class before
    it; the projector runs every `project` case of the suite, and `engine` runs
    every case.
-5. An interchange case exercises the canonical LML contract of Extension 12:
-   core LML import, materialize and export; the Selagraph profile `selm:` and
-   the lossless `.selm` round trip; the Primmel profile preservation; and
-   capability negotiation. The `interchange` class adds these cases to the
-   `engine` class.
+5. The canonical LML interchange cases of the `interchange` document exercise
+   the canonical LML contract of Extension 12: core LML import, materialize and
+   export; the canonical form and its fixed point; the Selagraph profile
+   `selm:` and the lossless `.selm` round trip; the Primmel profile
+   preservation; and capability negotiation. They are `canonical` and
+   interchange `diagnose` cases; the `canonical` kind belongs to the `engine`
+   class alone, which runs every case of the suite.
 
 == Running the suite
 
