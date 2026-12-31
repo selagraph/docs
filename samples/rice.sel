@@ -86,15 +86,13 @@ bibdata {
 // An assertion states a property of the document; it produces no content.
 assert count(sections[? type ~= "*.section.scope"]) == 1
 assert count(sections[? type ~= "*.section.terms"]) == 1
-assert count(terms) > 0
+assert count(sections[? type ~= "*.section.terms"].*) > 0
 
 
 ~~
 type: iso-standard.section.foreword
 title-from: iso-standard.foreword
 unnumbered: true
-
-{ iso-standard.foreword.boilerplate }
 
 This document was prepared by Technical Committee
 ISO/TC { root.bibdata.ext.editorialGroup.technicalCommittee.number },
@@ -142,18 +140,18 @@ constituent and can therefore affect the storage behaviour.
 
 Rice is a permanent host to a considerable microflora; most of these
 microorganisms are cosmopolitan, the majority are innocuous, but some produce
-harmful by-products. Microflora communities present on freshly harvested rice
-include many types of bacteria, moulds and yeasts. While the rice is ripening
-and its moisture content is falling, the number of field microorganisms, mainly
-bacteria, diminishes. When the rice is harvested, it is invaded by storage
-microorganisms and the field microflora gradually dies out. If the mass
-fraction of moisture (formerly expressed as moisture content) is less than 18 %,
-the microflora does not multiply, whereas above 18 % it does so rapidly.
-Thus, at harvest, the qualitative and the quantitative composition of the
-microflora depends more upon ecological factors than upon the variety of the
-rice. During transport and storage, additions to the microfloral population
-occur. Microorganisms on the rice at harvest tend to die out during storage and
-are replaced by microorganisms adapted to storage conditions.
+harmful by-products. Microflora communities present on freshly harvested
+rice include many types of bacteria, moulds and yeasts. While the rice is
+ripening and its moisture content is falling, the number of field
+microorganisms, mainly bacteria, diminishes. When the rice is harvested, it is
+invaded by storage microorganisms and the field microflora gradually dies out.
+If the mass fraction of moisture (formerly expressed as moisture content) is
+less than 18 %, the microflora does not multiply, whereas above 18 % it does
+so rapidly. Thus, at harvest, the qualitative and the quantitative composition
+of the microflora depends more upon ecological factors than upon the variety
+of the rice. During transport and storage, additions to the microfloral
+population occur. Microorganisms on the rice at harvest tend to die out during
+storage and are replaced by microorganisms adapted to storage conditions.
 
 Storage losses have been estimated as being an average of 5 %, and as much as
 30 %, especially in countries with climates favourable to the rapid development
@@ -209,8 +207,7 @@ It is not applicable to cooked rice products.
 ~~
 type: iso-standard.section.normref
 title-from: iso-standard.normref
-
-{ iso-standard.normref.boilerplate(only: below) }
+references: The following documents are referred to in the text in such a way that some or all of their content constitutes requirements of this document. For dated references, only the edition cited applies. For undated references, the latest edition of the referenced document (including any amendments) applies.
 
 {
 type: relaton.bibliographic-item
@@ -273,8 +270,7 @@ assert count(sections[? type ~= "*.section.normref"]) == 1
 ~~
 type: iso-standard.section.terms
 title-from: iso-standard.terms
-
-{ iso-standard.terms.boilerplate(only: below) }
+statement: For the purposes of this document, the following terms and definitions apply.
 
 {
 type: glossarist.concept
@@ -617,8 +613,8 @@ designations {
   normativeStatus: preferred
 }
 designations {
-  type: glossarist.letter-symbol-designation
-  text: = { type: math.formula, surface: asciimath | t_90 }
+  type: glossarist.expression-designation
+  text: = math("t_90")
   language: eng
   normativeStatus: preferred
 }
@@ -813,7 +809,7 @@ where
 
 {
 type: definition
-term: = { type: math.formula, surface: asciimath | r }
+term: = math("r")
 definition: is the repeatability limit.
 }
 
@@ -837,7 +833,7 @@ where
 
 {
 type: definition
-term: = { type: math.formula, surface: asciimath | R }
+term: = math("R")
 definition: is the reproducibility limit.
 }
 
@@ -952,8 +948,9 @@ considered to be retained by the sieve.
 type: figure
 id: figureA-1
 title: Split-it-right sample divider
+alt: Split-it-right sample divider
 
-{ type: image, path: "rice_images/rice_image1.png" }
+{ type: image, path: "rice_images/rice_image1.png", alt: "Split-it-right sample divider" }
 }
 
 ~~~ Determination
@@ -985,19 +982,19 @@ where
 
 {
 type: definition
-term: = { type: math.formula, surface: asciimath | w }
+term: = math("w")
 definition: is the mass fraction of grains with a particular defect in the test sample;
 }
 
 {
 type: definition
-term: = { type: math.formula, surface: asciimath | m_D }
+term: = math("m_D")
 definition: is the mass, in grams, of grains with that defect;
 }
 
 {
 type: definition
-term: = { type: math.formula, surface: asciimath | m_S }
+term: = math("m_S")
 definition: is the mass, in grams, of the test sample.
 }
 
@@ -1151,13 +1148,13 @@ where
 
 {
 type: definition
-term: = { type: math.formula, surface: asciimath | m_1 }
+term: = math("m_1")
 definition: is the mass, expressed in grams, of the waxy rice portion;
 }
 
 {
 type: definition
-term: = { type: math.formula, surface: asciimath | m_2 }
+term: = math("m_2")
 definition: is the mass, expressed in grams, of the non-waxy rice portion.
 }
 
@@ -1179,8 +1176,9 @@ obligation: informative
 type: figure
 id: figureC-1
 title: Typical gelatinization curve
+alt: Typical gelatinization curve
 
-{ type: image, path: "rice_images/rice_image2.png" }
+{ type: image, path: "rice_images/rice_image2.png", alt: "Typical gelatinization curve of rice kernels" }
 
 { type: footnote | The time { type: math.formula, surface: asciimath | t_90 } was estimated to be 18,2 min for this example. }
 }
@@ -1189,19 +1187,19 @@ title: Typical gelatinization curve
 
 {
 type: definition
-term: = { type: math.formula, surface: asciimath | w }
+term: = math("w")
 definition: mass fraction of gelatinized kernels, expressed in per cent
 }
 
 {
 type: definition
-term: = { type: math.formula, surface: asciimath | t }
+term: = math("t")
 definition: cooking time, expressed in minutes
 }
 
 {
 type: definition
-term: = { type: math.formula, surface: asciimath | t_90 }
+term: = math("t_90")
 definition: time required to gelatinize 90 % of the kernels
 }
 
@@ -1223,26 +1221,30 @@ kernel.
 type: figure
 id: figureC-2
 title: Stages of gelatinization
+alt: Stages of gelatinization
 
 {
 type: figure
 title: "Initial stages: No grains are fully gelatinized (ungelatinized starch granules are visible inside the kernels)"
+alt: "Initial stages of gelatinization"
 
-{ type: image, path: "rice_images/rice_image3_1.png" }
+{ type: image, path: "rice_images/rice_image3_1.png", alt: "Rice kernels in the initial stage, with no grains fully gelatinized" }
 }
 
 {
 type: figure
 title: "Intermediate stages: Some fully gelatinized kernels are visible"
+alt: "Intermediate stages of gelatinization"
 
-{ type: image, path: "rice_images/rice_image3_2.png" }
+{ type: image, path: "rice_images/rice_image3_2.png", alt: "Rice kernels in the intermediate stage, with some fully gelatinized kernels" }
 }
 
 {
 type: figure
 title: "Final stages: All kernels are fully gelatinized"
+alt: "Final stages of gelatinization"
 
-{ type: image, path: "rice_images/rice_image3_3.png" }
+{ type: image, path: "rice_images/rice_image3_3.png", alt: "Rice kernels in the final stage, all fully gelatinized" }
 }
 }
 
@@ -1306,7 +1308,9 @@ puts "Hello, world."
 }
 
 ~~
-type: iso-standard.section.bibliography
+type: iso-standard.section.clause
+id: bibliography
+unnumbered: true
 title-from: iso-standard.bibliography
 
 {

@@ -1,0 +1,40 @@
+# Exercise the worked commands of G4 on the sample corpus with the released
+# Selagraph CLI: check, evaluate, materialize, project and render rice.sel.
+name: samples
+
+on:
+  push:
+    branches: [ main ]
+  pull_request:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ${{ github.workflow }}-${{ github.event.pull_request.number || github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  samples:
+    name: Sample corpus commands
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Install the Selagraph CLI
+        run: |
+          curl -sSL -o selagraph.tar.gz \
+            https://github.com/selagraph/selagraph-rs/releases/download/selagraph-cli-v0.0.19/selagraph-x86_64-unknown-linux-musl.tar.gz
+          tar xzf selagraph.tar.gz
+          sudo mv selagraph /usr/local/bin/selagraph
+          selagraph --version
+
+      - name: Run the G4 commands on rice.sel
+        run: |
+          selagraph check samples/rice.sel
+          selagraph evaluate samples/rice.sel > /dev/null
+          selagraph materialize samples/rice.sel --to json > /dev/null
+          selagraph project samples/rice.sel --target jsonld > /dev/null
+          selagraph render samples/rice.sel --target html --out out/
+          test -s out/rice.html
