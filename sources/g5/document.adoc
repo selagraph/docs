@@ -293,7 +293,7 @@ engine. Its capabilities:
 * hover: the type, the slot and the model that declare the node under the
   cursor, a declaration's documentation comment and deprecation note, and the
   type of the node a `#identifier` reference names;
-* go to definition: an identifier (`id:`, `#id` or `[[id]]`) to its
+* go to definition: an identifier (`id:`, `#id` or `pass:q[[[id]]]`) to its
   declaration in the document, a type value in a `type:` declaration to its
   class declaration in the model file of a direct
   `use <module> from "<path>"`, and a template name to its `template`
@@ -306,7 +306,7 @@ engine. Its capabilities:
 * formatting: the canonical form of the document as a whole-document edit;
   `textDocument/rangeFormatting` returns the same whole-document edit, not a
   range-restricted one;
-* rename: an identifier and every reference to it (`id:`, `#id`, `[[id]]`);
+* rename: an identifier and every reference to it (`id:`, `#id`, `pass:q[[[id]]]`);
 * code actions: a quick fix for a heading-depth diagnostic (`SG-Lex-008`) and
   a `source.fixAll` action that formats the document.
 
