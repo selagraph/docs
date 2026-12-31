@@ -130,7 +130,7 @@ namespace — declaring the profile's `name`, `version`, `namespace`, `uri`,
 === capability
 
 A named construct of a profile, listed in the `constructs` of its manifest, such
-as `document-profile`, `region` or `requirement`.
+as `profile`, `region` or `requirement`.
 
 === capability negotiation
 
@@ -237,28 +237,56 @@ of `Profile`; no new LML keyword is introduced.
 [source,lml]
 ----
 namespace selm {
-  prefix "selm"
+  prefix selm
   uri "https://www.selagraph.org/ns/selm#"
 }
 
-models Selm {
+models Selm version "1.0" {
   class Profile {
-    attribute name, String { cardinality 1 }
-    attribute version, String { cardinality 1 }
-    attribute namespace, String { cardinality 1 }
-    attribute uri, String { cardinality 1 }
-    attribute evaluator, String
-    attribute constructs, String { cardinality 0..n }
+    attribute name {
+      type String
+      cardinality 1
+    }
+
+    attribute version {
+      type String
+      cardinality 1
+    }
+
+    attribute namespace {
+      type String
+      cardinality 1
+    }
+
+    attribute uri {
+      type String
+      cardinality 1
+    }
+
+    attribute evaluator {
+      type String
+      cardinality 1
+    }
+
+    attribute constructs {
+      type ConstructKind
+      cardinality 0..n
+    }
   }
 }
 
-instance selm::Profile "selm/1.0.0" {
+selm::Profile "selm" {
   name = "selm"
-  version = "1.0.0"
+
+  version = "1.0"
+
   namespace = "selm"
+
   uri = "https://www.selagraph.org/ns/selm#"
+
   evaluator = "selagraph"
-  constructs = ["document-profile", "region"]
+
+  constructs = ["profile", "region"]
 }
 ----
 ====
@@ -389,18 +417,41 @@ The class `Profile` is declared in the profile's profile model.
 [source,lml]
 ----
 namespace selm {
-  prefix "selm"
+  prefix selm
   uri "https://www.selagraph.org/ns/selm#"
 }
 
-models Selm {
+models Selm version "1.0" {
   class Profile {
-    attribute name, String { cardinality 1 } <1>
-    attribute version, String { cardinality 1 } <2>
-    attribute namespace, String { cardinality 1 } <3>
-    attribute uri, String { cardinality 1 } <4>
-    attribute evaluator, String <5>
-    attribute constructs, String { cardinality 0..n } <6>
+    attribute name {
+      type String
+      cardinality 1
+    } <1>
+
+    attribute version {
+      type String
+      cardinality 1
+    } <2>
+
+    attribute namespace {
+      type String
+      cardinality 1
+    } <3>
+
+    attribute uri {
+      type String
+      cardinality 1
+    } <4>
+
+    attribute evaluator {
+      type String
+      cardinality 1
+    } <5>
+
+    attribute constructs {
+      type ConstructKind
+      cardinality 0..n
+    } <6>
   }
 }
 ----
@@ -417,16 +468,21 @@ models Selm {
 ====
 [source,lml]
 ----
-instance selm::Profile "selm/1.0.0" {
+selm::Profile "selm" {
   name = "selm"
-  version = "1.0.0"
+
+  version = "1.0"
+
   namespace = "selm"
+
   uri = "https://www.selagraph.org/ns/selm#"
+
   evaluator = "selagraph"
+
   constructs = [
-    "document-profile", "region", "doc-comment", "annotation",
-    "function", "template", "view", "surface", "projection",
-    "config", "metadata", "shorthand", "rule", "assertion"
+    "document", "node", "slot", "region", "profile", "template",
+    "view", "rule", "assertion", "surface", "projection", "data",
+    "security", "evaluation", "annotation"
   ]
 }
 ----
@@ -440,12 +496,17 @@ Primmel; the instance below shows the shape of the manifest only.
 
 [source,lml]
 ----
-instance primmel::Profile "primmel/1.0.0" {
+primmel::Profile "primmel" {
   name = "primmel"
-  version = "1.0.0"
+
+  version = "1.0"
+
   namespace = "primmel"
+
   uri = "urn:primmel:vocab:"
+
   evaluator = "primmel"
+
   constructs = [
     "subject", "requirement", "limit", "conformance-test", "verdict",
     "evidence", "process", "state-machine", "form", "passport"
@@ -462,9 +523,10 @@ required member, is reported.
 
 [source,lml]
 ----
-instance primmel::Profile "primmel/1.0.0" {
+primmel::Profile "primmel" {
   name = "primmel"
-  version = "1.0.0"
+
+  version = "1.0"
   // no namespace, uri, evaluator or constructs: SG-Profile-001
 }
 ----
@@ -526,7 +588,7 @@ namespace primmel {
   prefix "primmel"
 }
 
-use primmel from "models/primmel/1.0.0/model.lml" <3>
+use primmel from "models/primmel/1.0/model.selm" <3>
 
 ~~ Scope
 type: primmel.section.scope
@@ -620,8 +682,8 @@ it implements and the capabilities it delegates or refuses.
 [source,text]
 ----
 {
-version: "1.0.0"
-supported: ["document-profile", "region", "annotation"]
+version: "1.0"
+supported: ["profile", "region", "annotation"]
 delegated: ["requirement", "conformance-test", "verdict"]
 refused: []
 }
@@ -966,7 +1028,7 @@ assertions.
 | name | `selm`
 | namespace | `selm`
 | namespace URI | pass:q[`https://www.selagraph.org/ns/selm#`]
-| version | `1.0.0`
+| version | `1.0`
 | evaluator | `selagraph`
 |===
 ====
@@ -976,16 +1038,21 @@ assertions.
 ====
 [source,lml]
 ----
-instance selm::Profile "selm/1.0.0" {
+selm::Profile "selm" {
   name = "selm"
-  version = "1.0.0"
+
+  version = "1.0"
+
   namespace = "selm"
+
   uri = "https://www.selagraph.org/ns/selm#"
+
   evaluator = "selagraph"
+
   constructs = [
-    "document-profile", "region", "doc-comment", "annotation",
-    "function", "template", "view", "surface", "projection",
-    "config", "metadata", "shorthand", "rule", "assertion"
+    "document", "node", "slot", "region", "profile", "template",
+    "view", "rule", "assertion", "surface", "projection", "data",
+    "security", "evaluation", "annotation"
   ]
 }
 ----
@@ -994,7 +1061,7 @@ instance selm::Profile "selm/1.0.0" {
 ==== Notes
 
 The profile is a canonical LML model package in the registry (Extension 1,
-*The model registry and the lockfile*) under `selm/1.0.0`. A document that uses
+*The model registry and the lockfile*) under `selm/1.0`. A document that uses
 a Selagraph construct requires the profile with `require "selm/1.0"`; a `.selm`
 model file that carries Selagraph model-extension declarations requires it as
 well.
@@ -1016,7 +1083,7 @@ decision.
 The `selm` profile model declares one class per Selagraph construct. The
 profile classes and the native Selagraph declaration each carries are:
 
-[cols="2,3,3",options="header"]
+[cols="2,4,3",options="header"]
 |===
 | Class | Carries | Native surface
 
@@ -1024,70 +1091,113 @@ profile classes and the native Selagraph declaration each carries are:
 | name, version, namespace, uri, evaluator, constructs
 | the profile manifest instance
 
-| `DocumentProfile`
-| model, class, role, content (requires, allows, title), fn, template, view, surface, projection, config, meta, shorthand, assertion
-| `profile <model> { … }` block
+| `ProfileBlock`
+| name, projection, class, function, template, view, assertion, surface, config, meta, shorthand, and the documentation attributes (description, since, deprecated_version, deprecated_replacement)
+| `profile <name> { … }` block
 
-| `Region`
-| name, title (localized)
-| `region <name> { title { … } }` block
-
-| `Role`
-| role value: section, block, inline, list, table, row, cell
-| `role:` of a profile class block
+| `Class`
+| name, parent, role, content, kind, nature, layer, attributes, and the documentation attributes
+| `class <name> { … }` block of a profile
 
 | `ContentModel`
 | requires, allows, title
 | `content:` of a profile class block
 
+| `Param`
+| name, type_name, default
+| a parameter of a `fn` or `template` declaration
+
 | `Function`
-| name, parameters, result type, body
+| name, body, returns, param, and the documentation attributes
 | `fn` declaration
 
 | `Template`
-| name, parameters, result type, body
+| name, target, slots, body, returns, param, and the documentation attributes
 | `template` declaration
 
 | `View`
-| type, show
+| name, show, and the documentation attributes
 | `view` declaration
 
+| `Assertion`
+| expression, message, and the documentation attributes
+| `assert` declaration
+
 | `Surface`
-| name, parse, render
+| name, parse, render, member, and the documentation attributes
 | `surface` declaration
 
+| `SurfaceMember`
+| name, value
+| a member of a `surface` declaration
+
 | `Projection`
-| name, target
+| name, target, and the documentation attributes
 | `projection` declaration
 
-| `Config`
-| name, default
-| `config` declaration
+| `Region`
+| name, title, locale, titles, and the documentation attributes
+| `region <name> { title { … } }` block
 
-| `Metadata`
-| name, type
-| `meta` declaration
+| `Config`
+| option, and the documentation attributes
+| `config` block
+
+| `ConfigOption`
+| key, value, default
+| an option of a `config` block
+
+| `Meta`
+| slot, and the documentation attributes
+| `meta` block
+
+| `MetaSlot`
+| name, type_name
+| a slot of a `meta` block
 
 | `Shorthand`
-| name, token
+| name, value, and the documentation attributes
 | `shorthand` declaration
 
-| `Annotation`
-| since, deprecated, replacement
-| `@since`, `@deprecated`
+| `Node`
+| type, id, title, locale, role, slots, parent
+| a document node
 
-| `DocComment`
-| text
-| `///` documentation comment
+| `Slot`
+| name, value
+| a node slot
 
 | `Rule`
-| body
+| name, expression
 | `rule` declaration
 
-| `Assertion`
-| expression
-| `assert` declaration
+| `Data`
+| name, format, schema, source
+| a data block
+
+| `Security`
+| classification, algorithm
+| a security directive
+
+| `Evaluation`
+| mode, budget
+| an evaluation directive
+
+| `Annotation`
+| target, kind, text
+| an annotation
 |===
+
+The model also declares the `ConstructKind` enum, the construct names of the
+manifest (`document`, `node`, `slot`, `region`, `profile`, `template`, `view`,
+`rule`, `assertion`, `surface`, `projection`, `data`, `security`, `evaluation`,
+`annotation`), and the `Role` enum (`section`, `block`, `inline`, `list`,
+`table`, `row`, `cell`). The documentation attributes are `description` (the
+`///` documentation comment), `since` (`@since`), `deprecated_version` and
+`deprecated_replacement` (`@deprecated`). A view's `name` carries the type
+value the view binds; a region's `titles` carries its localized titles.
+
+===
 
 [example]
 ====
@@ -1095,10 +1205,26 @@ The `Region` class of the Selagraph profile model.
 
 [source,lml]
 ----
-models Selm {
+models Selm version "1.0" {
   class Region {
-    attribute name, String { cardinality 1 }
-    attribute title, String { cardinality 0..n }
+    attribute name {
+      type String
+      cardinality 1
+    }
+
+    attribute title, String
+
+    attribute locale, String
+
+    attribute titles, String
+
+    attribute description, String
+
+    attribute since, String
+
+    attribute deprecated_version, String
+
+    attribute deprecated_replacement, String
   }
 }
 ----
@@ -1173,13 +1299,13 @@ lml "1.0"
 require "selm/1.0"
 
 namespace rice {
-  prefix "rice"
   uri "https://example.org/ns/rice#"
+  prefix rice
 }
 
 namespace selm {
-  prefix "selm"
   uri "https://www.selagraph.org/ns/selm#"
+  prefix selm
 }
 
 models rice {
@@ -1188,15 +1314,26 @@ models rice {
   }
 }
 
-instance selm::Region "rice.scope.title" {
-  name = "rice.scope.title"
-  title = { en = "Scope", fr = "Domaine d'application" }
-}
+instances {
+  instance selm::ProfileBlock {
+    name = "rice"
 
-instance selm::DocumentProfile "rice" {
-  model = "rice"
-  class = "Sample"
-  role = "section"
+    class = instance selm::Class {
+      name = "Sample"
+
+      role = "section"
+
+      content = instance selm::ContentModel {
+        title = "rice.scope.title"
+      }
+    }
+  }
+
+  instance selm::Region {
+    name = "rice.scope.title"
+
+    titles = { en = "Scope" fr = "Domaine d'application" }
+  }
 }
 ----
 ====
@@ -1204,8 +1341,8 @@ instance selm::DocumentProfile "rice" {
 ==== Notes
 
 The round trip preserves the LML part, the namespace and prefix, the region and
-its localized titles, the document profile and its class blocks, the
-documentation comments and the annotations. The order of declarations in the
+its localized titles, the profile block and its class blocks, the documentation
+comments and the annotations. The order of declarations in the
 export is canonical; a second export produces the same bytes.
 
 A round-trip failure or an export that drops a declaration is reported by the
@@ -1260,7 +1397,7 @@ the Selagraph vocabulary.
 ----
 require "primmel/1.0"
 
-use primmel from "models/primmel/1.0.0/model.lml"
+use primmel from "models/primmel/1.0/model.selm"
 
 {
 type: primmel.requirement
@@ -1302,10 +1439,10 @@ with `use`, resolved through the registry, locked and versioned.
 [source,text]
 ----
 require "primmel/1.0"
-use primmel from "models/primmel/1.0.0/model.lml"
-use primmel@1.0.0 <1>
+use primmel from "models/primmel/1.0/model.selm"
+use primmel@1.0 <1>
 ----
-<1> Resolution through the registry: `<registry>/primmel/1.0.0/model.lml`
+<1> Resolution through the registry: `<registry>/primmel/1.0/model.selm`
 ====
 
 .A Primmel class filled by a Selagraph document

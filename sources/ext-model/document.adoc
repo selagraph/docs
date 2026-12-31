@@ -1415,28 +1415,60 @@ manifest as an instance of `selm::Profile`.
 [source,lml]
 ----
 namespace selm {
-  prefix "selm"
+  prefix selm
   uri "https://www.selagraph.org/ns/selm#"
 }
 
-models Selm {
+models Selm version "1.0" {
   class Profile {
-    attribute name, String { cardinality 1 }
-    attribute version, String { cardinality 1 }
-    attribute namespace, String { cardinality 1 }
-    attribute uri, String { cardinality 1 }
-    attribute evaluator, String
-    attribute constructs, String { cardinality 0..n }
+    attribute name {
+      type String
+      cardinality 1
+    }
+
+    attribute version {
+      type String
+      cardinality 1
+    }
+
+    attribute namespace {
+      type String
+      cardinality 1
+    }
+
+    attribute uri {
+      type String
+      cardinality 1
+    }
+
+    attribute evaluator {
+      type String
+      cardinality 1
+    }
+
+    attribute constructs {
+      type ConstructKind
+      cardinality 0..n
+    }
   }
 }
 
-instance selm::Profile "selm/1.0.0" {
+selm::Profile "selm" {
   name = "selm"
-  version = "1.0.0"
+
+  version = "1.0"
+
   namespace = "selm"
+
   uri = "https://www.selagraph.org/ns/selm#"
+
   evaluator = "selagraph"
-  constructs = ["document-profile", "region", "annotation"]
+
+  constructs = [
+    "document", "node", "slot", "region", "profile", "template",
+    "view", "rule", "assertion", "surface", "projection", "data",
+    "security", "evaluation", "annotation"
+  ]
 }
 ----
 ====
@@ -1496,9 +1528,12 @@ and the lockfile*) and recorded in the lockfile like any model. The manifest's
 ==== Purpose
 
 The Selagraph profile `selm:` carries the Selagraph model-extension constructs
-as `selm:` classes: the document profile, regions, annotations, documentation
-comments, functions, templates, views, surfaces, projections, configuration,
-metadata, shorthands, rules and assertions. The native `.selm` model-extension
+as `selm:` classes: the profile declaration (`ProfileBlock`, with its
+`Class`, `ContentModel`, `Param`, `Function`, `Template`, `View`, `Assertion`,
+`Surface`, `SurfaceMember`, `Projection`, `Config`, `ConfigOption`, `Meta`,
+`MetaSlot` and `Shorthand` classes), regions, documentation and annotations,
+and the shared extension classes (`Node`, `Slot`, `Region`, `Rule`, `Data`,
+`Security`, `Evaluation` and `Annotation`). The native `.selm` model-extension
 surface and the canonical LML profile instances are two surfaces of the same
 declarations.
 
@@ -1522,9 +1557,10 @@ Its canonical LML form, an instance of the `selm::Region` class:
 ----
 require "selm/1.0"
 
-instance selm::Region "rice.scope.title" {
+selm::Region "rice.scope.title" {
   name = "rice.scope.title"
-  title = { en = "Scope", fr = "Domaine d'application" }
+
+  titles = { en = "Scope", fr = "Domaine d'application" }
 }
 ----
 ====

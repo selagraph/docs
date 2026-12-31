@@ -1075,13 +1075,22 @@ name, version, namespace, URI, evaluator and capabilities.
 ====
 [source,lml]
 ----
-instance selm::Profile "selm/1.0.0" {
+selm::Profile "selm" {
   name = "selm"
-  version = "1.0.0"
+
+  version = "1.0"
+
   namespace = "selm"
+
   uri = "https://www.selagraph.org/ns/selm#"
+
   evaluator = "selagraph" <1>
-  constructs = ["document-profile", "region", "annotation"] <2>
+
+  constructs = [
+    "document", "node", "slot", "region", "profile", "template",
+    "view", "rule", "assertion", "surface", "projection", "data",
+    "security", "evaluation", "annotation"
+  ] <2>
 }
 ----
 <1> The processor that owns the profile's executable semantics
@@ -1124,8 +1133,8 @@ capabilities.
 [source,text]
 ----
 {
-version: "1.0.0"
-supported: ["document-profile", "region", "annotation"]
+version: "1.0"
+supported: ["profile", "region", "annotation"]
 delegated: ["requirement", "conformance-test", "verdict"]
 refused: []
 }
