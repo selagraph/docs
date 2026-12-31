@@ -56,6 +56,8 @@ The reference document exercises:
 
 | `samples/fill-in.sel` | filling an imported model schema: a typed section and typed blocks, slots, components, an attachment and a bibliographic item
 
+| `samples/data/annex-a.csv` | the CSV data file `fill-in.sel` declares as its attachment with `path: "data/annex-a.csv"`
+
 | `samples/repeats.sel` | procedural repeats: `for` with a limit, `repeat` with a loop object, `if`
 
 | `samples/introspection.sel` | introspection: `this.path`, `this.type`, `modules.loaded`, `types.available`, `model.describe`
