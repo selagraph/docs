@@ -274,7 +274,7 @@ The model's projections are the targets of its instances:
 
 [source,sh]
 ----
-selagraph materialize document.sel --to jsonld
+selagraph project document.sel --target jsonld
 ----
 
 The JSON-LD projection types every node by the IRI of its class under the

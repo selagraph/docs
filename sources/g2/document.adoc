@@ -226,7 +226,7 @@ output (Selagraph Extension 3). Project the document to JSON-LD:
 
 [source,sh]
 ----
-selagraph materialize rice.sel --to jsonld
+selagraph project rice.sel --target jsonld
 ----
 
 The JSON-LD projection generates the `@context` from the loaded namespaces
