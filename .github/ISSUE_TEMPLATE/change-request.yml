@@ -1,0 +1,53 @@
+name: Change request
+description: Propose a change to a Selagraph specification, model, conformance case, C ABI, CLI or artifact.
+title: "change-request: "
+labels: ["change-request"]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        A change request is classified by Selagraph P1, *Change classes*
+        (editorial, erratum, additive, breaking). A breaking change needs a new
+        edition and the maintainers' approval.
+  - type: input
+    id: document
+    attributes:
+      label: Document and clause
+      description: The document id and clause path, or the artifact (model, conformance case, C ABI, CLI, artifact)
+    validations:
+      required: true
+  - type: textarea
+    id: problem
+    attributes:
+      label: Problem
+      description: What is missing or wrong, and who it affects.
+    validations:
+      required: true
+  - type: textarea
+    id: proposal
+    attributes:
+      label: Proposed change
+      description: The change, with an example or a clause sketch.
+    validations:
+      required: true
+  - type: dropdown
+    id: change_class
+    attributes:
+      label: Change class
+      options:
+        - editorial
+        - erratum
+        - additive (backwards-compatible, next 1.x revision)
+        - breaking (new edition)
+    validations:
+      required: true
+  - type: textarea
+    id: artifacts
+    attributes:
+      label: Affected artifacts
+      description: Language, model, conformance suite case, C ABI, CLI, machine-readable artifact
+  - type: textarea
+    id: conformance
+    attributes:
+      label: Conformance case
+      description: The test case (R8) that would exercise the change, where the change adds a behaviour

@@ -1,0 +1,41 @@
+# SPDX-License-Identifier: CC-BY-4.0
+# Submission record of the Selagraph IANA media type and structured syntax
+# suffix registration. The dossiers are submission-ready; the registration is
+# not submitted. Submitting to IANA is a maintainer action (P1).
+registration: selagraph-iana
+edition: "1.0"
+prepared: 2027-01-01
+status: not-submitted
+license: CC-BY-4.0
+submitted: false
+submitted_date: null
+iana_reference: null
+owner_approval_required: true
+required_before_submission:
+  - owner approval to submit
+  - named primary contact person and monitored email address (IANA requires an
+    individual contact; the dossiers name the maintainer group and public
+    tracker until one is supplied)
+  - confirm the published specification URLs resolve (the Edition 1.0 tag
+    docs-v1.0 is a maintainer-created tag)
+submission:
+  channel: iana@iana.org
+  review_list: media-types@iana.org
+  procedure: RFC 6838 section 5.6 (media type) and RFC 6839 section 3 (suffix)
+registrations:
+  - kind: media-type
+    name: application/selagraph
+    file: iana/application-selagraph.txt
+    object: a Selagraph document (.sel)
+  - kind: structured-syntax-suffix
+    name: "+sel"
+    file: iana/suffix-sel.txt
+    object: a Selagraph document carried under another media type
+file_extensions: [".sel", ".selm", ".lml"]
+published_specification:
+  document: Selagraph Core I, The language (syntax v2)
+  edition: "1.0"
+  revdate: "2027-01-01"
+  source_url: https://github.com/selagraph/docs/blob/docs-v1.0/sources/core-1/document.adoc
+  site_url: https://www.selagraph.org/docs/
+grammar_artifact: https://github.com/selagraph/docs/tree/main/artifacts/grammar/

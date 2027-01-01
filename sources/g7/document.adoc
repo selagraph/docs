@@ -1,0 +1,292 @@
+// SPDX-License-Identifier: CC-BY-4.0
+= Selagraph G7: Learning paths
+:docnumber: G7
+:edition: 1.0
+:revdate: 2027-01-01
+:copyright-year: 2027
+:language: en
+:title-main-en: Learning paths
+:doctype: standard
+:status: published
+:mn-document-class: ribose
+:mn-output-extensions: xml,html,pdf,rxl
+:local-cache-only:
+
+.Foreword
+This guide gives a guided entry point into the Selagraph specification series
+for each of the audiences the series serves: the standards author, the
+regulated documentation team, the knowledge model author, the agent builder
+and the developer-docs migrator. Each path names what to read first, what to
+try first and where to go next.
+
+== Introduction
+
+The series has one core and its extension points, a reference apparatus and
+a set of guides. A reader does not have to read it from the first page to the
+last: the subject is the same model graph, seen from the angle of the task at
+hand.
+
+Each learning path below is a short ordered sequence: a first document, a first
+worked example, a first command, and the documents to read when the task
+grows. Every path starts from the same first step: *the model graph is the
+document* (Core 0) and *the text is a surface over it* (Core I).
+
+== The series at a glance
+
+[cols="1,3,2",options="header"]
+|===
+| Series | Documents | Answers
+
+| Core
+| Core 0 (the model graph), Core I (the language), Core II (models and
+  evaluation)
+| what a document is, how to write it, how it is evaluated
+| Extensions
+| Extension 1–12: vocabulary, surfaces and data, projections, templates and
+  views, rules and validation, types and values, security, annotation
+  profiles, domain models, change and review, collections, canonical LML
+  interchange
+| one extension point each; read the one your task needs
+| References
+| R1 syntax card, R2 Rosetta, R3 diagnostics catalogue, R4 projection matrix,
+  R5 model library catalogue, R6 glossary, R7 grammar reference, R8 conformance
+  suite
+| the compact lookups and the executable specification
+| Guides
+| G1 coming from AsciiDoc, Markdown and RST; G2 a document in ten minutes;
+  G3 authoring a model; G4 sample corpus; G5 the toolchain; G6 canonical LML
+  interchange; G7 this guide; G8 coming from DITA and S1000D; G9 security;
+  G10 accessibility; G11 localization
+| the worked paths
+| Policy and alignment
+| P1 versioning, stability and change control; A1 standards alignment and
+  roadmap
+| the freeze, the stability promise, the target ecosystems and the roadmap
+|===
+
+== Standards author
+
+A standards author writes a standard or a specification that must be
+structured, strongly typed, multilingual and machine-checkable.
+
+.Reading path
+[cols="1,3",options="header"]
+|===
+| Step | Read
+
+| 1 | Selagraph Core 0, The model graph — what a document is
+| 2 | Selagraph G2, A document in ten minutes — write a first document
+| 3 | Selagraph Core I, The language — headings, blocks, declarations and the
+  expression language
+| 4 | Selagraph Extension 9, Domain models — the ISO document model, its
+  sections, terms and bibliography
+| 5 | Selagraph R1, Syntax reference card and R2, Rosetta — the quick lookups
+| 6 | Selagraph G3, Authoring a model in LML — declare a domain vocabulary
+| 7 | Selagraph G11, Localization guide — titles, terms and messages in every
+  language
+|===
+
+.Try first
+[example]
+====
+[source,sh]
+----
+selagraph new my-standard
+selagraph check my-standard/document.sel
+selagraph render my-standard/document.sel --target html --out out/
+----
+The reference document `samples/rice.sel` is a complete international standard
+written as a model fill-in; read it as the worked model of a standard.
+====
+
+Read next: Extension 5 (rules, derivation and validation), Extension 11
+(collections), R8 (conformance suite) and P1 (the edition and its stability
+policy).
+
+== Regulated documentation team
+
+A regulated manufacturer or its documentation team produces technical
+documentation, procedures and safety-critical instructions where provenance,
+control and review are part of the record.
+
+.Reading path
+[cols="1,3",options="header"]
+|===
+| Step | Read
+
+| 1 | Selagraph Core 0, The model graph — the typed graph of a document
+| 2 | Selagraph G8, Coming from DITA and S1000D — what imports, what is lost,
+  what remains XML-only
+| 3 | Selagraph Extension 7, Security, provenance and trust — classification,
+  protection, chain anchors and views, with Selagraph G9, Security guide
+| 4 | Selagraph Extension 5, Rules, derivation and validation — rules,
+  assertions and diagnostics
+| 5 | Selagraph Extension 10, Change, diff and review — semantic diff, merge
+  and review annotations
+| 6 | Selagraph Extension 3, Projections and output; Selagraph G10,
+  Accessibility guide — accessible projections (WCAG 2.2 AA, PDF/UA)
+| 7 | Selagraph R3, Diagnostics catalogue — every code and its fix
+|===
+
+.Try first
+[example]
+====
+[source,sh]
+----
+selagraph check samples/security.sel
+selagraph project samples/security.sel --target json --view sanitized
+selagraph diff samples/change/diff.sel samples/change/merge.sel --format json
+----
+The guide examples under `samples/guides/` are the runnable examples of the
+security and accessibility guides (G9 and G10).
+====
+
+Read next: Extension 11 (collections of documents) and P1 (the stability
+promise for a controlled document set).
+
+== Knowledge model author
+
+A knowledge model author maintains a domain vocabulary: concepts, relations,
+quantity systems, identifiers and the rules that connect them.
+
+.Reading path
+[cols="1,3",options="header"]
+|===
+| Step | Read
+
+| 1 | Selagraph Core 0, The model graph — nodes, slots and edges
+| 2 | Selagraph Extension 1, Model import and vocabulary — declare classes,
+  constraints, regions and the document profile
+| 3 | Selagraph G3, Authoring a model in LML — author a model file `.selm`
+| 4 | Selagraph Extension 12, Canonical LML profiles and interchange and
+  Selagraph G6 — canonical LML, profiles and the `.selm` round trip
+| 5 | Selagraph Extension 6, Types and values — quantities, dates, localized
+  values, messages, transliteration
+| 6 | Selagraph Extension 9, Domain models and R5, Model library catalogue —
+  the models of the series and how they are declared
+| 7 | Selagraph Extension 8, Annotation profiles — annotation layers and
+  registries
+|===
+
+.Try first
+[example]
+====
+[source,sh]
+----
+selagraph check samples/fill-in.sel
+selagraph matrix samples/fill-in.sel
+selagraph project samples/relations.sel --target jsonld
+----
+Author a model with `use <module> from "<path>.selm"` and fill it in a
+document; `samples/models/rice.selm` is the model of the rice sample corpus.
+====
+
+Read next: Extension 2 (data with a schema, wire mappings and inclusion), R4
+(projection matrix) and the JSON Schema of model files
+(`artifacts/selm.schema.json`).
+
+== Agent builder
+
+An agent builder integrates a language engine into an authoring agent: tools
+for validation, type description, projection and conversion, with stable
+diagnostics and no invented semantics.
+
+.Reading path
+[cols="1,3",options="header"]
+|===
+| Step | Read
+
+| 1 | Selagraph G5, The toolchain — the CLI, the language server, the MCP
+  server and the file conventions
+| 2 | Selagraph R3, Diagnostics catalogue — stable codes, fields and fixes
+| 3 | Selagraph Core II, Models and evaluation — static checking, evaluation
+  and machine-readable model descriptions
+| 4 | Selagraph Extension 5, Rules, derivation and validation — the diagnostic
+  fields and conformance checks
+| 5 | Selagraph Extension 12, Canonical LML profiles and interchange — profile
+  capability negotiation and delegation
+| 6 | The machine-readable artifacts: `artifacts/docs-index.json`,
+  `artifacts/diagnostics.json`, `artifacts/projection-matrix.json`,
+  `artifacts/selm.schema.json`, `artifacts/grammar/`, `llms.txt`, `AGENTS.md`
+  and the installable skill in `skills/selagraph/`
+|===
+
+.Try first
+[example]
+====
+[source,sh]
+----
+selagraph check --format json samples/rice.sel
+selagraph project samples/rice.sel --target jsonld > /dev/null
+selagraph mcp
+----
+The skill `skills/selagraph/SKILL.md` carries the same workflows — check,
+describe, project and convert — for an agent that has the `selagraph` CLI.
+====
+
+Read next: Extension 3 (projections and output), Extension 2 (surfaces and
+data), R7 (grammar reference) and G6 (canonical LML interchange).
+
+== Developer-docs migrator
+
+A team moving existing developer documentation from AsciiDoc, Markdown or
+reStructuredText — or from a topic-authoring system — into Selagraph needs a
+mapping of constructs, a conversion command and an honest account of the loss.
+
+.Reading path
+[cols="1,3",options="header"]
+|===
+| Step | Read
+
+| 1 | Selagraph G1, Coming from AsciiDoc, Markdown, and RST — the shared
+  syntax, the changes and the migration walkthrough
+| 2 | Selagraph R2, Rosetta — one row per construct, with its AsciiDoc,
+  Markdown, RST and Selagraph form
+| 3 | Selagraph Extension 2, Surfaces and data — document surfaces, the loss
+  report and round trip
+| 4 | Selagraph G5, The toolchain — `selagraph convert` and the loss report
+| 5 | Selagraph G8, Coming from DITA and S1000D — the migration path for
+  topic-based content
+| 6 | Selagraph G4, Sample corpus — one sample per feature (`samples/rice.sel`, `samples/data.sel`, `samples/guides/dita-migration.sel`)
+| 7 | Selagraph R1, Syntax reference card — the sigils and keywords
+|===
+
+.Try first
+[example]
+====
+[source,sh]
+----
+selagraph convert document.adoc --from asciidoc --to sel --out document.sel
+selagraph convert document.sel --from sel --to markdown --round-trip
+selagraph check document.sel
+----
+A conversion reports its loss on standard error as `loss: <path>: <reason>`
+(Extension 2); a round trip prints every difference between the two graphs.
+====
+
+Read next: Extension 4 (templates and views), Extension 11 (collections) and
+the sample corpus in G4.
+
+== Where to go next
+
+* Selagraph G2, A document in ten minutes — the common first step.
+* Selagraph G3, Authoring a model in LML — the vocabulary side.
+* Selagraph G5, The toolchain — the commands every path uses.
+* Selagraph G4, Sample corpus — the corpus every guide refers to.
+* Selagraph P1, Versioning, stability and change control — the edition policy.
+
+[bibliography]
+== Bibliography
+
+* [[[core-0-model-graph,Core 0]]] Selagraph Core 0, The model graph
+* [[[core-1-language,Core I]]] Selagraph Core I, The language
+* [[[core-2-models,Core II]]] Selagraph Core II, Models and evaluation
+* [[[ext-1-vocabulary,Extension 1]]] Selagraph Extension 1, Model import and vocabulary
+* [[[ext-2-surfaces,Extension 2]]] Selagraph Extension 2, Surfaces and data
+* [[[ext-5-rules,Extension 5]]] Selagraph Extension 5, Rules, derivation and validation
+* [[[ext-7-security,Extension 7]]] Selagraph Extension 7, Security, provenance and trust
+* [[[ext-10-change,Extension 10]]] Selagraph Extension 10, Change, diff and review
+* [[[ext-12-interchange,Extension 12]]] Selagraph Extension 12, Canonical LML profiles and interchange
+* [[[g5-toolchain,G5]]] Selagraph G5, The toolchain
+* [[[policy-versioning,P1]]] Selagraph P1, Versioning, stability and change control
+* [[[alignment-standards,A1]]] Selagraph A1, Standards alignment and roadmap

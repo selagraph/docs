@@ -1,0 +1,10 @@
+= Moisture content
+
+== Scope
+
+This topic specifies the maximum moisture content of milled rice.
+
+NOTE: Paddy is rice in the husk.
+
+* organic extraneous matter;
+* inorganic extraneous matter.

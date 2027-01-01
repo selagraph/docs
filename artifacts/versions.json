@@ -1,0 +1,312 @@
+{
+  "schema_version": "1.0",
+  "generator": "tools/build_artifacts.py",
+  "name": "selagraph-specifications",
+  "edition": "1.0",
+  "revdate": "2027-01-01",
+  "status": "published",
+  "license": "CC-BY-4.0",
+  "tags": {
+    "docs": "docs-v1.0",
+    "testsuite": "testsuite-v1.0",
+    "models": "models-v1.0"
+  },
+  "urls": {
+    "site": "https://www.selagraph.org/docs/",
+    "edition_snapshot": "https://www.selagraph.org/docs/1.0/",
+    "errata_register": "https://github.com/selagraph/docs/blob/main/ERRATA.adoc",
+    "source_at_edition": "https://github.com/selagraph/docs/blob/docs-v1.0/sources/{id}/document.adoc",
+    "artifacts_at_edition": "https://github.com/selagraph/docs/tree/docs-v1.0/artifacts/",
+    "policy": "https://www.selagraph.org/docs/policy/"
+  },
+  "documents": [
+    {
+      "id": "core-0",
+      "docnumber": "Core 0",
+      "edition": "1.0",
+      "revdate": "2027-01-01",
+      "status": "published",
+      "source": "sources/core-0/document.adoc"
+    },
+    {
+      "id": "core-1",
+      "docnumber": "Core I",
+      "edition": "1.0",
+      "revdate": "2027-01-01",
+      "status": "published",
+      "source": "sources/core-1/document.adoc"
+    },
+    {
+      "id": "core-2",
+      "docnumber": "Core II",
+      "edition": "1.0",
+      "revdate": "2027-01-01",
+      "status": "published",
+      "source": "sources/core-2/document.adoc"
+    },
+    {
+      "id": "ext-model",
+      "docnumber": "Extension 1",
+      "edition": "1.0",
+      "revdate": "2027-01-01",
+      "status": "published",
+      "source": "sources/ext-model/document.adoc"
+    },
+    {
+      "id": "ext-surfaces",
+      "docnumber": "Extension 2",
+      "edition": "1.0",
+      "revdate": "2027-01-01",
+      "status": "published",
+      "source": "sources/ext-surfaces/document.adoc"
+    },
+    {
+      "id": "ext-projections",
+      "docnumber": "Extension 3",
+      "edition": "1.0",
+      "revdate": "2027-01-01",
+      "status": "published",
+      "source": "sources/ext-projections/document.adoc"
+    },
+    {
+      "id": "ext-templates",
+      "docnumber": "Extension 4",
+      "edition": "1.0",
+      "revdate": "2027-01-01",
+      "status": "published",
+      "source": "sources/ext-templates/document.adoc"
+    },
+    {
+      "id": "ext-rules",
+      "docnumber": "Extension 5",
+      "edition": "1.0",
+      "revdate": "2027-01-01",
+      "status": "published",
+      "source": "sources/ext-rules/document.adoc"
+    },
+    {
+      "id": "ext-types",
+      "docnumber": "Extension 6",
+      "edition": "1.0",
+      "revdate": "2027-01-01",
+      "status": "published",
+      "source": "sources/ext-types/document.adoc"
+    },
+    {
+      "id": "ext-security",
+      "docnumber": "Extension 7",
+      "edition": "1.0",
+      "revdate": "2027-01-01",
+      "status": "published",
+      "source": "sources/ext-security/document.adoc"
+    },
+    {
+      "id": "ext-annotation",
+      "docnumber": "Extension 8",
+      "edition": "1.0",
+      "revdate": "2027-01-01",
+      "status": "published",
+      "source": "sources/ext-annotation/document.adoc"
+    },
+    {
+      "id": "ext-domains",
+      "docnumber": "Extension 9",
+      "edition": "1.0",
+      "revdate": "2027-01-01",
+      "status": "published",
+      "source": "sources/ext-domains/document.adoc"
+    },
+    {
+      "id": "ext-change",
+      "docnumber": "Extension 10",
+      "edition": "1.0",
+      "revdate": "2027-01-01",
+      "status": "published",
+      "source": "sources/ext-change/document.adoc"
+    },
+    {
+      "id": "ext-collection",
+      "docnumber": "Extension 11",
+      "edition": "1.0",
+      "revdate": "2027-01-01",
+      "status": "published",
+      "source": "sources/ext-collection/document.adoc"
+    },
+    {
+      "id": "ext-interchange",
+      "docnumber": "Extension 12",
+      "edition": "1.0",
+      "revdate": "2027-01-01",
+      "status": "published",
+      "source": "sources/ext-interchange/document.adoc"
+    },
+    {
+      "id": "r1",
+      "docnumber": "R1",
+      "edition": "1.0",
+      "revdate": "2027-01-01",
+      "status": "published",
+      "source": "sources/r1/document.adoc"
+    },
+    {
+      "id": "r2",
+      "docnumber": "R2",
+      "edition": "1.0",
+      "revdate": "2027-01-01",
+      "status": "published",
+      "source": "sources/r2/document.adoc"
+    },
+    {
+      "id": "r3",
+      "docnumber": "R3",
+      "edition": "1.0",
+      "revdate": "2027-01-01",
+      "status": "published",
+      "source": "sources/r3/document.adoc"
+    },
+    {
+      "id": "r4",
+      "docnumber": "R4",
+      "edition": "1.0",
+      "revdate": "2027-01-01",
+      "status": "published",
+      "source": "sources/r4/document.adoc"
+    },
+    {
+      "id": "r5",
+      "docnumber": "R5",
+      "edition": "1.0",
+      "revdate": "2027-01-01",
+      "status": "published",
+      "source": "sources/r5/document.adoc"
+    },
+    {
+      "id": "r6",
+      "docnumber": "R6",
+      "edition": "1.0",
+      "revdate": "2027-01-01",
+      "status": "published",
+      "source": "sources/r6/document.adoc"
+    },
+    {
+      "id": "r7",
+      "docnumber": "R7",
+      "edition": "1.0",
+      "revdate": "2027-01-01",
+      "status": "published",
+      "source": "sources/r7/document.adoc"
+    },
+    {
+      "id": "r8",
+      "docnumber": "R8",
+      "edition": "1.0",
+      "revdate": "2027-01-01",
+      "status": "published",
+      "source": "sources/r8/document.adoc"
+    },
+    {
+      "id": "g1",
+      "docnumber": "G1",
+      "edition": "1.0",
+      "revdate": "2027-01-01",
+      "status": "published",
+      "source": "sources/g1/document.adoc"
+    },
+    {
+      "id": "g2",
+      "docnumber": "G2",
+      "edition": "1.0",
+      "revdate": "2027-01-01",
+      "status": "published",
+      "source": "sources/g2/document.adoc"
+    },
+    {
+      "id": "g3",
+      "docnumber": "G3",
+      "edition": "1.0",
+      "revdate": "2027-01-01",
+      "status": "published",
+      "source": "sources/g3/document.adoc"
+    },
+    {
+      "id": "g4",
+      "docnumber": "G4",
+      "edition": "1.0",
+      "revdate": "2027-01-01",
+      "status": "published",
+      "source": "sources/g4/document.adoc"
+    },
+    {
+      "id": "g5",
+      "docnumber": "G5",
+      "edition": "1.0",
+      "revdate": "2027-01-01",
+      "status": "published",
+      "source": "sources/g5/document.adoc"
+    },
+    {
+      "id": "g6",
+      "docnumber": "G6",
+      "edition": "1.0",
+      "revdate": "2027-01-01",
+      "status": "published",
+      "source": "sources/g6/document.adoc"
+    },
+    {
+      "id": "g7",
+      "docnumber": "G7",
+      "edition": "1.0",
+      "revdate": "2027-01-01",
+      "status": "published",
+      "source": "sources/g7/document.adoc"
+    },
+    {
+      "id": "g8",
+      "docnumber": "G8",
+      "edition": "1.0",
+      "revdate": "2027-01-01",
+      "status": "published",
+      "source": "sources/g8/document.adoc"
+    },
+    {
+      "id": "g9",
+      "docnumber": "G9",
+      "edition": "1.0",
+      "revdate": "2027-01-01",
+      "status": "published",
+      "source": "sources/g9/document.adoc"
+    },
+    {
+      "id": "g10",
+      "docnumber": "G10",
+      "edition": "1.0",
+      "revdate": "2027-01-01",
+      "status": "published",
+      "source": "sources/g10/document.adoc"
+    },
+    {
+      "id": "g11",
+      "docnumber": "G11",
+      "edition": "1.0",
+      "revdate": "2027-01-01",
+      "status": "published",
+      "source": "sources/g11/document.adoc"
+    },
+    {
+      "id": "policy",
+      "docnumber": "P1",
+      "edition": "1.0",
+      "revdate": "2027-01-01",
+      "status": "published",
+      "source": "sources/policy/document.adoc"
+    },
+    {
+      "id": "alignment",
+      "docnumber": "A1",
+      "edition": "1.0",
+      "revdate": "2027-01-01",
+      "status": "published",
+      "source": "sources/alignment/document.adoc"
+    }
+  ]
+}

@@ -1,12 +1,13 @@
+// SPDX-License-Identifier: CC-BY-4.0
 = Selagraph G2: A document in ten minutes
 :docnumber: G2
-:edition: 1
-:revdate: 2026-12-26
-:copyright-year: 2026
+:edition: 1.0
+:revdate: 2027-01-01
+:copyright-year: 2027
 :language: en
 :title-main-en: A document in ten minutes
 :doctype: standard
-:status: working-draft
+:status: published
 :mn-document-class: ribose
 :mn-output-extensions: xml,html,pdf,rxl
 :local-cache-only:

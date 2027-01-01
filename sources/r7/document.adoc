@@ -1,12 +1,13 @@
+// SPDX-License-Identifier: CC-BY-4.0
 = Selagraph R7: Grammar reference
 :docnumber: R7
-:edition: 1
-:revdate: 2026-12-27
-:copyright-year: 2026
+:edition: 1.0
+:revdate: 2027-01-01
+:copyright-year: 2027
 :language: en
 :title-main-en: Grammar reference
 :doctype: standard
-:status: working-draft
+:status: published
 :mn-document-class: ribose
 :mn-output-extensions: xml,html,pdf,rxl
 :local-cache-only:
@@ -313,6 +314,30 @@ reading continues after the boundary.
 2. A conforming reader SHALL continue reading after recovery and report every
    further error.
 3. A conforming reader SHALL preserve the text of an unreadable construct.
+
+== Standalone grammar artifact
+
+The EBNF productions of this document are also published as a standalone
+machine-readable grammar artifact, generated from the `[source,text]` grammar
+blocks of this document and checked by CI:
+
+* `artifacts/grammar/selagraph.ebnf` — the EBNF productions of this document,
+  normalized;
+* `artifacts/grammar/selagraph.abnf` — the same grammar in ABNF (RFC 5234, with
+  RFC 7405 case-sensitive literals), over Unicode scalar values;
+* `artifacts/grammar/selagraph.grammar.json` — the grammar as a tree-sitter
+  shaped JSON grammar, with the terminal table and the abstract terminals of
+  this document.
+
+Where the grammar artifact and this document differ, this document governs. A
+nonterminal that this document describes in prose rather than by a production
+(such as `text`, `characters`, `cell`, `paragraph`, `verbatim`, `phrase`,
+`step`, `slot`, `inline-text`, `indented-line`, `pattern` or
+`non-ASCII-letter`) is carried in the artifact as an abstract terminal: the
+lexical layer of the reader resolves it. A change to a production of this
+document is made here, in the source, and the artifact is regenerated
+(`python3 tools/build_artifacts.py`); the checked-in artifact and its source
+are verified to match (`--check`).
 
 == Conformance
 

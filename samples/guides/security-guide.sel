@@ -1,0 +1,33 @@
+use security
+
+security {
+  classification: internal
+  levels: [public, internal, confidential, secret]
+}
+
+security.key {
+  name: alice
+  method: passphrase
+  kdf: argon2id
+}
+
+security.key {
+  name: bob
+  method: passphrase
+  kdf: argon2id
+}
+
+~~ Restricted clause
+type: demo.section
+
+{
+type: clause
+classification: confidential
+security.protected {
+  recipients: [alice, bob]
+  algorithm: aes-256-gcm
+}
+id: secret-1
+
+The moisture content shall not exceed 15 %.
+}

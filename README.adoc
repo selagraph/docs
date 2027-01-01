@@ -23,6 +23,9 @@ LutaML Model Language (LML); a document imports the models it uses, evaluates
 over the graph, and every output is a projection and flattening of the same
 graph into a configurable format.
 
+New to the series? Start with Selagraph G7, *Learning paths*
+(`sources/g7/document.adoc`), which gives a reading path per audience.
+
 The collection is organized around one core and its extension points. The
 *Core* specifies the language and its evaluation: Core 0, *The model graph*;
 Core I, *The language*; and Core II, *Models and evaluation*. The *Extension*
@@ -32,7 +35,9 @@ and vocabulary (Extension 1), surfaces and data (2), projections and output
 values (6), security, provenance and trust (7), annotation profiles (8), domain
 models (9), change, diff and review (10), collections and multi-document
 composition (11), and canonical LML profiles and interchange (12). The
-references R1–R8 and the guides G1–G6 stand beside them.
+references R1–R8, the guides G1–G11, the policy P1 (versioning, stability and
+change control) and the alignment statement A1 (standards alignment and
+roadmap) stand beside them.
 
 Extension 12 specifies the canonical LML interchange interface: the `selm:`
 profile of Selagraph, the embedding of the Primmel profile as an external
@@ -93,6 +98,56 @@ glossary, grammar reference, conformance suite
 and RST; a document in ten minutes; authoring a model in LML; sample corpus;
 the toolchain; canonical LML interchange and Primmel interoperability
 
+`sources/g7`::: Selagraph G7: Learning paths — guided entry points for the
+standards author, regulated documentation, knowledge model author, agent
+builder and developer-docs migrator
+
+`sources/g8`::: Selagraph G8: Coming from DITA and S1000D — the migration
+guide for topic-based content
+
+`sources/g9`::: Selagraph G9: Security guide — classification, protection,
+views and chain anchors (Extension 7)
+
+`sources/g10`::: Selagraph G10: Accessibility guide — accessible projections,
+WCAG 2.2 AA and PDF/UA
+
+`sources/g11`::: Selagraph G11: Localization guide — locale, localized values,
+messages, XLIFF 2.2 and MF2
+
+`sources/policy`::: Selagraph P1: Versioning, stability and change control —
+editions, revisions, status, stability policy, C ABI policy, errata and change
+requests
+
+`sources/alignment`::: Selagraph A1: Standards alignment and roadmap — the
+target ecosystems and the interoperability commitments
+
+`samples/guides/`::: the worked examples of the guides (`security-guide.sel`,
+`accessibility-guide.sel`, `localization-guide.sel`, `dita-migration.sel`,
+`s1000d-migration.sel`)
+
+`artifacts/`::: the generated machine-readable artifacts: `docs-index.json`,
+`versions.json`, `diagnostics.json` and `.yaml`, `projection-matrix.json`,
+`selm.schema.json`, `grammar/` (EBNF, ABNF, tree-sitter-shaped JSON) and
+`docs/` (the Markdown twin of every specification document)
+
+`llms.txt` and `llms-full.txt`::: the agent-readable index and the full text of
+the series, generated from the same sources
+
+`AGENTS.md` and `skills/selagraph/SKILL.md`::: the agent instructions and the
+installable agent skill for the check, describe, project and convert workflows
+
+`iana/`::: the IANA registration dossier for `application/selagraph` and `+sel`,
+the submission record (`submission-record.yaml`) and the submission procedure
+
+`ERRATA.adoc`::: the errata register of Edition 1.0
+
+`LICENSE`, `LICENSE-MIT`, `NOTICE`::: the licenses (CC BY 4.0 for prose,
+samples and schemas; MIT for scripts) and the attribution and provenance
+notice
+
+`tools/`::: the artifact generator (`build_artifacts.py`, `selm_json.py`) and
+the repository validator (`check_docs.py`)
+
 `samples/`::: the sample corpus, with `rice.sel` as the reference document
 
 `selagraph/testsuite`::: the conformance suite of R8 — the executable
@@ -109,7 +164,14 @@ superseded by the Core and Extension series.
 
 `.github/workflows/samples.yml`:: the sample corpus check: runs the G4
 commands (`check`, `evaluate`, `materialize`, `project`, `render`) on
-`samples/rice.sel` with the released Selagraph CLI.
+`samples/rice.sel` with the released Selagraph CLI, and checks the guide
+examples under `samples/guides/`.
+
+`.github/workflows/artifacts.yml`:: the specification artifact check: verifies
+the machine-readable artifacts and Markdown twins are current
+(`tools/build_artifacts.py --check`), validates the JSON Schema and grammar
+artifacts, and runs the repository validation (`tools/check_docs.py`:
+metadata, licenses, guides, examples and links).
 
 `_site/`:: the generated site, produced by a build and not committed.
 
@@ -155,6 +217,109 @@ The build process generates each specification in multiple formats:
 * XML -- Machine-readable format
 * RXL -- Relaton XML bibliographic format
 
-== License
+== Machine-readable artifacts
 
-Copyright Selagraph.
+The specification series is also published as machine-readable artifacts under
+`artifacts/`, generated deterministically from the sources by
+`tools/build_artifacts.py` and verified in CI (`--check`):
+
+[cols="1,3",options="header"]
+|===
+| Artifact | Content
+
+| `artifacts/docs-index.json` | the documents of Edition 1.0 with edition,
+  revision date, status, source path, Markdown twin and clause headings and
+  anchors
+| `artifacts/versions.json` | the edition, revision date, status, tags and
+  versioned URLs
+| `artifacts/diagnostics.json`, `artifacts/diagnostics.yaml` | the R3
+  diagnostics catalogue: code, family, meaning and fix
+| `artifacts/projection-matrix.json` | the R4 projection matrix: type, model,
+  projection and target rows
+| `artifacts/selm.schema.json` | the JSON Schema (draft 2020-12) for a `.selm`
+  model file's JSON model-document form, with `selm.example.json` (the `rice`
+  sample model)
+| `artifacts/grammar/` | the standalone grammar: `selagraph.ebnf`,
+  `selagraph.abnf`, `selagraph.grammar.json`
+| `artifacts/docs/*.md` | the Markdown twin of every specification document
+| `llms.txt`, `llms-full.txt` | the agent-readable index and full text of the
+  series
+|===
+
+The artifacts are versioned with the edition (P1, *Machine-readable
+artifacts*). To regenerate and check them:
+
+[source,sh]
+----
+pip install -r tools/requirements.txt
+python3 tools/build_artifacts.py
+python3 tools/build_artifacts.py --check
+python3 tools/check_docs.py
+----
+
+== Agent documentation
+
+* `AGENTS.md` — instructions for an agent working in this repository: where
+  the specifications are, the generated artifacts, the `selagraph` CLI
+  workflows and the verification steps.
+* `llms.txt` and `llms-full.txt` — the index and the full text of the series in
+  Markdown, generated from the sources.
+* `skills/selagraph/SKILL.md` — the installable agent skill covering the
+  check, describe, project and convert workflows. Install it by copying
+  `skills/selagraph/` into your agent's skills directory (for example
+  `~/.claude/skills/selagraph/`).
+* The MCP server of the engine (`selagraph mcp`) exposes the same engine verbs
+  as tools, with the specification index as resources (G5).
+
+== Versioning and errata
+
+Edition 1.0 is frozen with the revision date 2027-01-01 and the status
+`published`; every document carries `:edition: 1.0`, `:revdate: 2027-01-01` and
+`:status: published`. The stability promise for the language, model files, the
+conformance suite, the diagnostics catalogue, the C ABI and the CLI, the C ABI
+version macro (`SELAGRAPH_ABI_VERSION`), the errata and change-request process
+and the versioned URLs are specified in Selagraph P1
+(`sources/policy/document.adoc`). The errata register is `ERRATA.adoc`.
+
+The edition tags (`docs-v1.0`, `testsuite-v1.0`, `models-v1.0`) and the
+publication of the edition snapshot are maintainer actions; the edition is not
+tagged by a change to this repository.
+
+== Learning paths
+
+Selagraph G7 (`sources/g7/document.adoc`) gives a guided reading path for each
+audience: the standards author, regulated documentation, the knowledge model
+author, the agent builder and the developer-docs migrator. Migration guides
+are G1 (AsciiDoc, Markdown, RST) and G8 (DITA and S1000D); the security,
+accessibility and localization guides are G9, G10 and G11, each with a runnable
+example under `samples/guides/`.
+
+== Standards alignment
+
+Selagraph A1 (`sources/alignment/document.adoc`) names the target ecosystems
+(ISO SMART and NISO STS, JATS, DITA, S1000D, iiRDS/H, LinkML/SHACL/OWL, XLIFF
+2.2 and MF2, WCAG 2.2 AA and PDF/UA, and the model library ecosystems), the
+interoperability commitments and the roadmap. The IANA registration dossier for
+`application/selagraph` and `+sel` is in `iana/`: it is submission-ready and
+unsubmitted pending maintainer approval and a named contact.
+
+== Licensing and SPDX
+
+This repository is licensed by content type:
+
+* Specification prose, specification sources, samples, schemas and example
+  documents — Creative Commons Attribution 4.0 International, SPDX
+  `CC-BY-4.0` (`LICENSE`). Every source under `sources/` begins with
+  `// SPDX-License-Identifier: CC-BY-4.0`; the generated Markdown twins carry
+  the identifier in their header and the generated JSON artifacts with a
+  metadata header record `"license": "CC-BY-4.0"`.
+* Scripts under `tools/` and workflow code — MIT License, SPDX `MIT`
+  (`LICENSE-MIT`); every script begins with
+  `# SPDX-License-Identifier: MIT`.
+
+`NOTICE` records the attribution, the provenance and the license matrix of the
+Selagraph repositories (including the repositories whose license files are
+added in those repositories). The license gate is `tools/check_docs.py` (run
+in CI by `.github/workflows/artifacts.yml`).
+
+Copyright (c) 2026-2027 Selagraph maintainers.

@@ -1,12 +1,13 @@
+// SPDX-License-Identifier: CC-BY-4.0
 = Selagraph Extension 5: Rules, derivation and validation
 :docnumber: Extension 5
-:edition: 1
-:revdate: 2026-12-27
-:copyright-year: 2026
+:edition: 1.0
+:revdate: 2027-01-01
+:copyright-year: 2027
 :language: en
 :title-main-en: Rules, derivation and validation
 :doctype: standard
-:status: working-draft
+:status: published
 :mn-document-class: ribose
 :mn-output-extensions: xml,html,pdf,rxl
 :local-cache-only:
@@ -501,10 +502,34 @@ A child the class does not admit.
 <1> A diagnostic: the child is not allowed
 ====
 
+.A cyclic reference where the model forbids a cycle
+[example]
+====
+A model class declares its reference slot acyclic; a chain that revisits a
+node is reported.
+
+[source,selm]
+----
+profile rice {
+  class Concept {
+    acyclic: [broader] <1>
+  }
+}
+----
+<1> The model forbids a cycle through `broader` (Extension 1, *Constraints*)
+====
+
 ==== Notes
 
 Validation happens after evaluation and before any projection. A value that
 fails validation is preserved as authored; no diagnostic removes content.
+
+A reference chain is cyclic when, following a slot the model declares acyclic
+(Extension 1, *Constraints*), the chain revisits a node; the diagnostic is
+`SG-Ref-002` and names the repeated node. A model that declares no acyclic slot
+admits every reference chain, including a bidirectional one (Core II,
+*References and back-references*); an include cycle is `SG-Surface-004` and a
+chain-anchor cycle is `SG-Security-007`.
 
 ==== Implementation notes
 
@@ -513,6 +538,9 @@ fails validation is preserved as authored; no diagnostic removes content.
    references of every node.
 2. A conforming validator SHALL validate a derived node as an authored node.
 3. A conforming validator SHALL preserve a value that fails validation.
+4. A conforming validator SHALL report a reference chain that revisits a node
+   by following an acyclic slot as the diagnostic `SG-Ref-002`, naming the
+   repeated node.
 
 === The fields of a diagnostic
 

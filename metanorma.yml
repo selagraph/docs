@@ -31,6 +31,13 @@ metanorma:
       - sources/g4/document.adoc
       - sources/g5/document.adoc
       - sources/g6/document.adoc
+      - sources/g7/document.adoc
+      - sources/g8/document.adoc
+      - sources/g9/document.adoc
+      - sources/g10/document.adoc
+      - sources/g11/document.adoc
+      - sources/policy/document.adoc
+      - sources/alignment/document.adoc
 
   collection:
     organization: "Selagraph"

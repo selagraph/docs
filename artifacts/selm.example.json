@@ -1,0 +1,182 @@
+{
+  "lml": "1.0",
+  "namespaces": [
+    {
+      "name": "rice",
+      "uri": "https://example.org/ns/rice#",
+      "prefix": "rice"
+    }
+  ],
+  "models": [
+    {
+      "name": "rice",
+      "version": null,
+      "namespace": null,
+      "documentation": [],
+      "annotations": [],
+      "classes": [
+        {
+          "name": "Requirement",
+          "parent": null,
+          "abstract": false,
+          "documentation": [],
+          "annotations": [],
+          "slots": [
+            {
+              "name": "obligation",
+              "type": "Obligation",
+              "cardinality": null,
+              "collection": false,
+              "constraints": {
+                "cardinality": "1"
+              },
+              "documentation": [],
+              "annotations": []
+            },
+            {
+              "name": "statement",
+              "type": "String",
+              "cardinality": null,
+              "collection": false,
+              "constraints": {
+                "cardinality": "1"
+              },
+              "documentation": [],
+              "annotations": []
+            },
+            {
+              "name": "reference",
+              "type": "String",
+              "cardinality": null,
+              "collection": false,
+              "constraints": {
+                "pattern": "^ISO [0-9]+$"
+              },
+              "documentation": [],
+              "annotations": []
+            },
+            {
+              "name": "kind",
+              "type": "String",
+              "cardinality": null,
+              "collection": false,
+              "constraints": {
+                "default": "general"
+              },
+              "documentation": [],
+              "annotations": []
+            }
+          ],
+          "mappings": [],
+          "instances": []
+        },
+        {
+          "name": "Limit",
+          "parent": null,
+          "abstract": false,
+          "documentation": [],
+          "annotations": [],
+          "slots": [
+            {
+              "name": "statement",
+              "type": "String",
+              "cardinality": null,
+              "collection": false,
+              "constraints": {},
+              "documentation": [],
+              "annotations": []
+            }
+          ],
+          "mappings": [],
+          "instances": []
+        },
+        {
+          "name": "Sample",
+          "parent": null,
+          "abstract": false,
+          "documentation": [],
+          "annotations": [],
+          "slots": [
+            {
+              "name": "mass",
+              "type": "String",
+              "cardinality": null,
+              "collection": false,
+              "constraints": {
+                "cardinality": "1"
+              },
+              "documentation": [],
+              "annotations": []
+            },
+            {
+              "name": "moisture",
+              "type": "String",
+              "cardinality": null,
+              "collection": false,
+              "constraints": {},
+              "documentation": [],
+              "annotations": []
+            }
+          ],
+          "mappings": [],
+          "instances": []
+        },
+        {
+          "name": "Grain",
+          "parent": null,
+          "abstract": false,
+          "documentation": [],
+          "annotations": [],
+          "slots": [
+            {
+              "name": "variety",
+              "type": "String",
+              "cardinality": null,
+              "collection": false,
+              "constraints": {},
+              "documentation": [],
+              "annotations": []
+            },
+            {
+              "name": "length",
+              "type": "String",
+              "cardinality": null,
+              "collection": false,
+              "constraints": {},
+              "documentation": [],
+              "annotations": []
+            },
+            {
+              "name": "width",
+              "type": "String",
+              "cardinality": null,
+              "collection": false,
+              "constraints": {},
+              "documentation": [],
+              "annotations": []
+            }
+          ],
+          "mappings": [],
+          "instances": []
+        }
+      ],
+      "enums": [
+        {
+          "name": "Obligation",
+          "values": [
+            "normative",
+            "informative"
+          ],
+          "documentation": [],
+          "annotations": []
+        }
+      ],
+      "mappings": [],
+      "instances": []
+    }
+  ],
+  "regions": [],
+  "profiles": [],
+  "documentation": [],
+  "annotations": []
+}

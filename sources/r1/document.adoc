@@ -1,12 +1,13 @@
+// SPDX-License-Identifier: CC-BY-4.0
 = Selagraph R1: Syntax reference card
 :docnumber: R1
-:edition: 1
-:revdate: 2026-12-26
-:copyright-year: 2026
+:edition: 1.0
+:revdate: 2027-01-01
+:copyright-year: 2027
 :language: en
 :title-main-en: Syntax reference card
 :doctype: standard
-:status: working-draft
+:status: published
 :mn-document-class: ribose
 :mn-output-extensions: xml,html,pdf,rxl
 :local-cache-only:
@@ -103,6 +104,22 @@ segment     = letter | digit | "_" | "-"
 The first segment names the module whose vocabulary declares the type; the
 remaining segments walk that vocabulary. A type value resolves by vocabulary
 and never by a parser keyword.
+
+== Media type and file suffixes
+
+[cols="1,3",options="header"]
+|===
+| Item | Value
+
+| Media type | `application/selagraph` (UTF-8 text; optional `charset` parameter, `UTF-8`)
+| Structured syntax suffix | `+sel` (RFC 6839), for example `application/vnd.example+sel`
+| File suffixes | `.sel` (document), `.selm` (model file), `.lml` (imported LutaML model schema)
+| Registration | IANA registration dossier in `iana/` (submission-ready; unsubmitted)
+|===
+
+The normative statement of the file conventions is G5, *File conventions*;
+the registration dossiers are `iana/application-selagraph.txt` and
+`iana/suffix-sel.txt`.
 
 == Shorthand
 

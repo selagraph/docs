@@ -1,0 +1,73 @@
+Selagraph specifications — license and attribution notice
+==========================================================
+
+Copyright (c) 2026-2027 Selagraph maintainers.
+
+This repository is licensed under two licenses, by content type:
+
+  * Specification prose, specification sources, samples, schemas, diagrams
+    and example documents — Creative Commons Attribution 4.0 International
+    (CC BY 4.0), SPDX-License-Identifier: CC-BY-4.0. See LICENSE.
+  * Code: generator and validation scripts (tools/), workflow code (.github/),
+    and code snippets embedded in the specifications — MIT License,
+    SPDX-License-Identifier: MIT. See LICENSE-MIT.
+
+The SPDX metadata of the files is recorded as follows:
+
+  * every specification source under sources/<id>/document.adoc begins with
+    `// SPDX-License-Identifier: CC-BY-4.0`;
+  * every Python script under tools/ begins with
+    `# SPDX-License-Identifier: MIT`;
+  * the generated Markdown twins under artifacts/docs/ carry the SPDX
+    identifier CC-BY-4.0 in their header, and the generated JSON artifacts
+    with a metadata header (`artifacts/docs-index.json`, `versions.json`,
+    `diagnostics.json`, `projection-matrix.json`) record
+    `"license": "CC-BY-4.0"`;
+  * samples/ (`.sel`, `.selm`, `.yaml`, `.csv`, `.json`, `.xsd`) and
+    samples/guides/ are content: CC-BY-4.0;
+  * iana/ registration templates are content: CC-BY-4.0; the RFC templates
+    are used under the IETF Trust's legal provisions for RFC text.
+
+Attribution
+-----------
+
+When reusing specification prose or samples, attribute the work to the
+Selagraph maintainers, cite the document and edition (for example "Selagraph
+Core I, The language, Edition 1.0, rev. 2027-01-01"), and link to
+https://www.selagraph.org/docs/. The CC BY 4.0 license requires attribution,
+a link to the license and an indication of changes.
+
+Code snippets that appear inside the specifications are licensed under CC BY
+4.0 as part of the prose; the same snippet may be read under the MIT License
+where a reuser prefers it. The scripts in tools/ and the workflow code are
+MIT.
+
+Provenance
+----------
+
+The specifications are authored in AsciiDoc in this repository and built to
+the Selagraph documentation site by Metanorma. The edition-4 sources and the
+first edition-5 drafts are preserved under archive/ and are superseded by
+the Core, Extension, Reference and Guide series; they remain under the same
+licenses.
+
+The reference implementation, its runtimes, the conformance suite and the
+standard model library are separate repositories:
+
+  | Repository                  | License (SPDX) | Content |
+  |-----------------------------|----------------|---------|
+  | selagraph/selagraph         | CC-BY-4.0 (content), MIT (code) — LICENSE to be added in that repository | design statement and reference corpus |
+  | selagraph/docs              | CC-BY-4.0, MIT (this repository) | specifications, samples, artifacts |
+  | selagraph/selagraph.github.io | CC-BY-4.0 website content, MIT site code — LICENSE to be added in that repository | website |
+  | selagraph/testsuite         | CC-BY-4.0 — LICENSE to be added in that repository | the conformance suite |
+  | selagraph/selagraph-rs      | MIT | reference engine, C ABI and CLI |
+  | selagraph/selagraph-py      | MIT | Python runtime |
+  | selagraph/selagraph-ruby    | MIT | Ruby runtime |
+  | selagraph/selagraph-ts      | MIT | TypeScript runtime |
+  | selagraph/selagraph-models  | MIT | standard model library |
+  | selagraph/tree-sitter-selagraph | MIT | tree-sitter grammar |
+  | selagraph/vscode-selagraph  | MIT | VS Code extension |
+
+Adding the LICENSE files to selagraph, selagraph.github.io and testsuite is a
+change in those repositories; the license matrix above is the reference the
+repository license gate checks.
