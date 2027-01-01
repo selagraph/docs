@@ -36,6 +36,7 @@ metanorma:
       - sources/g9/document.adoc
       - sources/g10/document.adoc
       - sources/g11/document.adoc
+      - sources/g12/document.adoc
       - sources/policy/document.adoc
       - sources/alignment/document.adoc
 

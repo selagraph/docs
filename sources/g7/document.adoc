@@ -56,7 +56,7 @@ document* (Core 0) and *the text is a surface over it* (Core I).
 | G1 coming from AsciiDoc, Markdown and RST; G2 a document in ten minutes;
   G3 authoring a model; G4 sample corpus; G5 the toolchain; G6 canonical LML
   interchange; G7 this guide; G8 coming from DITA and S1000D; G9 security;
-  G10 accessibility; G11 localization
+  G10 accessibility; G11 localization; G12 Metanorma and MXG input
 | the worked paths
 | Policy and alignment
 | P1 versioning, stability and change control; A1 standards alignment and
@@ -84,6 +84,8 @@ structured, strongly typed, multilingual and machine-checkable.
 | 6 | Selagraph G3, Authoring a model in LML — declare a domain vocabulary
 | 7 | Selagraph G11, Localization guide — titles, terms and messages in every
   language
+| 8 | Selagraph G12, Metanorma and MXG input — authoring a `.sel` Metanorma
+  source and compiling it with Metanorma or MXG
 |===
 
 .Try first
@@ -253,6 +255,8 @@ mapping of constructs, a conversion command and an honest account of the loss.
   topic-based content
 | 6 | Selagraph G4, Sample corpus — one sample per feature (`samples/rice.sel`, `samples/data.sel`, `samples/guides/dita-migration.sel`)
 | 7 | Selagraph R1, Syntax reference card — the sigils and keywords
+| 8 | Selagraph G12, Metanorma and MXG input — migrating a Metanorma
+  AsciiDoc source to `.sel` and its loss reporting
 |===
 
 .Try first

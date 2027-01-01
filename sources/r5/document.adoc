@@ -310,6 +310,38 @@ under the same registry layout:
 These are domain models published outside the 27 rows of this catalogue; the
 kits are proposals and artifacts for owner review (G7; A1).
 
+=== Metanorma and MXG model packages
+
+The standard library does not yet publish the Metanorma document-profile
+packages or the MXG configuration package. They are not part of the 27 rows
+of this catalogue at Edition 1.0; they are tracked in
+selagraph/selagraph-models#13 and selagraph/selagraph-models#14:
+
+[cols="2,3,2",options="header"]
+|===
+| Package | Content | Tracking
+
+| Metanorma document profiles
+| per-flavor `.selm` packages (`iso`, `iho`, `bipm`, `pdfa`, `generic`)
+  generated from the executable Metanorma document models and the standoc
+  `.lml` vocabulary, with the document root, sections, blocks, inline roles,
+  metadata and `bibdata` (Relaton identifiers, contributors and dates, Pubid
+  identifiers) and localized boilerplate title regions; the flavor packages'
+  `inputs/` and `model/` declarations name the Selagraph binding
+| planned — selagraph/selagraph-models#13; metanorma/metanorma#2203
+
+| MXG configuration
+| the `NextGraph::Config::*` and `NextGraph::Projection::*` vocabulary as a
+  `.selm` package (or per-file `.selm` modules) with root and key mappings for
+  `Config::File`; the LML generated set remains the single source of truth
+| planned — selagraph/selagraph-models#14; metanorma/mxg#129
+|===
+
+Until the Metanorma profile packages are published, a `.sel` Metanorma source
+uses the `iso-standard` model of the standard library for its section classes
+and boilerplate title regions and declares its flavor in metadata (G12,
+*Metanorma and MXG input*).
+
 === The registry layout
 
 The library's registry is the directory `registry/` of

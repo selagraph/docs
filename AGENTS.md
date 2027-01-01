@@ -8,7 +8,7 @@ specification artifacts. Read this file before editing.
 
 - `sources/<id>/document.adoc` — the normative documents: `core-0`, `core-1`,
   `core-2`, `ext-model` … `ext-interchange` (Extensions 1–12), `r1`–`r8`
-  (references), `g1`–`g11` (guides), `policy` (P1 versioning and stability)
+  (references), `g1`–`g12` (guides), `policy` (P1 versioning and stability)
   and `alignment` (A1 standards alignment and roadmap). `metanorma.yml` is the
   collection manifest; a source not listed there is not built.
 - `samples/` — the sample corpus (one sample per feature) and

@@ -8,8 +8,8 @@
   "license": "CC-BY-4.0",
   "site_url": "https://www.selagraph.org/docs/",
   "edition_url": "https://www.selagraph.org/docs/1.0/",
-  "document_count": 36,
-  "clause_count": 2268,
+  "document_count": 37,
+  "clause_count": 2286,
   "documents": [
     {
       "id": "core-0",
@@ -13466,21 +13466,21 @@
           "anchor": "shorthand",
           "title": "Shorthand",
           "level": 1,
-          "line": 124
+          "line": 129
         },
         {
           "id": "r1#declarations",
           "anchor": "declarations",
           "title": "Declarations",
           "level": 1,
-          "line": 139
+          "line": 144
         },
         {
           "id": "r1#bibliography",
           "anchor": "bibliography",
           "title": "Bibliography",
           "level": 1,
-          "line": 159
+          "line": 164
         }
       ]
     },
@@ -13531,18 +13531,25 @@
           "line": 256
         },
         {
+          "id": "r2#metanorma-input",
+          "anchor": "metanorma-input",
+          "title": "Metanorma input",
+          "level": 1,
+          "line": 312
+        },
+        {
           "id": "r2#the-reasons",
           "anchor": "the-reasons",
           "title": "The reasons",
           "level": 1,
-          "line": 312
+          "line": 344
         },
         {
           "id": "r2#bibliography",
           "anchor": "bibliography",
           "title": "Bibliography",
           "level": 1,
-          "line": 329
+          "line": 361
         }
       ]
     },
@@ -13829,32 +13836,39 @@
           "line": 294
         },
         {
+          "id": "r5#metanorma-and-mxg-model-packages",
+          "anchor": "metanorma-and-mxg-model-packages",
+          "title": "Metanorma and MXG model packages",
+          "level": 2,
+          "line": 313
+        },
+        {
           "id": "r5#the-registry-layout",
           "anchor": "the-registry-layout",
           "title": "The registry layout",
           "level": 2,
-          "line": 313
+          "line": 345
         },
         {
           "id": "r5#the-catalogue-and-the-vocabulary",
           "anchor": "the-catalogue-and-the-vocabulary",
           "title": "The catalogue and the vocabulary",
           "level": 1,
-          "line": 361
+          "line": 393
         },
         {
           "id": "r5#conformance",
           "anchor": "conformance",
           "title": "Conformance",
           "level": 1,
-          "line": 369
+          "line": 401
         },
         {
           "id": "r5#bibliography",
           "anchor": "bibliography",
           "title": "Bibliography",
           "level": 1,
-          "line": 389
+          "line": 421
         }
       ]
     },
@@ -15264,7 +15278,7 @@
           "anchor": "bibliography",
           "title": "Bibliography",
           "level": 1,
-          "line": 288
+          "line": 291
         }
       ]
     },
@@ -15620,102 +15634,109 @@
           "line": 164
         },
         {
+          "id": "g5#metanorma-and-mxg-input",
+          "anchor": "metanorma-and-mxg-input",
+          "title": "Metanorma and MXG input",
+          "level": 1,
+          "line": 188
+        },
+        {
           "id": "g5#the-change-tools",
           "anchor": "the-change-tools",
           "title": "The change tools",
           "level": 1,
-          "line": 188
+          "line": 211
         },
         {
           "id": "g5#the-security-tools",
           "anchor": "the-security-tools",
           "title": "The security tools",
           "level": 1,
-          "line": 223
+          "line": 246
         },
         {
           "id": "g5#the-accessibility-localization-and-provenance-tools",
           "anchor": "the-accessibility-localization-and-provenance-tools",
           "title": "The accessibility, localization and provenance tools",
           "level": 1,
-          "line": 245
+          "line": 268
         },
         {
           "id": "g5#the-model-registry-and-the-lockfile",
           "anchor": "the-model-registry-and-the-lockfile",
           "title": "The model registry and the lockfile",
           "level": 1,
-          "line": 276
+          "line": 299
         },
         {
           "id": "g5#the-canonical-lml-interchange-tools",
           "anchor": "the-canonical-lml-interchange-tools",
           "title": "The canonical LML interchange tools",
           "level": 1,
-          "line": 301
+          "line": 324
         },
         {
           "id": "g5#the-interactive-and-agent-tools",
           "anchor": "the-interactive-and-agent-tools",
           "title": "The interactive and agent tools",
           "level": 1,
-          "line": 329
+          "line": 352
         },
         {
           "id": "g5#the-language-server",
           "anchor": "the-language-server",
           "title": "The language server",
           "level": 1,
-          "line": 362
+          "line": 385
         },
         {
           "id": "g5#the-playground",
           "anchor": "the-playground",
           "title": "The playground",
           "level": 1,
-          "line": 408
+          "line": 431
         },
         {
           "id": "g5#file-conventions",
           "anchor": "file-conventions",
           "title": "File conventions",
           "level": 1,
-          "line": 427
+          "line": 450
         },
         {
           "id": "g5#machine-readable-artifacts",
           "anchor": "machine-readable-artifacts",
           "title": "Machine-readable artifacts",
           "level": 1,
-          "line": 443
+          "line": 468
         },
         {
           "id": "g5#versions-and-compatibility",
           "anchor": "versions-and-compatibility",
           "title": "Versions and compatibility",
           "level": 1,
-          "line": 477
+          "line": 502
         },
         {
           "id": "g5#continuous-integration",
           "anchor": "continuous-integration",
           "title": "Continuous integration",
           "level": 1,
-          "line": 493
+          "line": 518
         },
         {
           "id": "g5#where-to-go-next",
           "anchor": "where-to-go-next",
           "title": "Where to go next",
           "level": 1,
-          "line": 519
+          "line": 544
         },
         {
           "id": "g5#bibliography",
           "anchor": "bibliography",
           "title": "Bibliography",
           "level": 1,
-          "line": 527
+          "line": 554
         }
       ]
     },
@@ -15860,42 +15881,42 @@
           "anchor": "regulated-documentation-team",
           "title": "Regulated documentation team",
           "level": 1,
-          "line": 106
+          "line": 108
         },
         {
           "id": "g7#knowledge-model-author",
           "anchor": "knowledge-model-author",
           "title": "Knowledge model author",
           "level": 1,
-          "line": 151
+          "line": 153
         },
         {
           "id": "g7#agent-builder",
           "anchor": "agent-builder",
           "title": "Agent builder",
           "level": 1,
-          "line": 192
+          "line": 194
         },
         {
           "id": "g7#developer-docs-migrator",
           "anchor": "developer-docs-migrator",
           "title": "Developer-docs migrator",
           "level": 1,
-          "line": 234
+          "line": 236
         },
         {
           "id": "g7#where-to-go-next",
           "anchor": "where-to-go-next",
           "title": "Where to go next",
           "level": 1,
-          "line": 274
+          "line": 278
         },
         {
           "id": "g7#bibliography",
           "anchor": "bibliography",
           "title": "Bibliography",
           "level": 1,
-          "line": 293
+          "line": 297
         }
       ]
     },
@@ -16316,6 +16337,131 @@
       ]
     },
     {
+      "id": "g12",
+      "docnumber": "G12",
+      "title": "Selagraph G12: Metanorma and MXG input",
+      "title_main_en": "Metanorma and MXG input",
+      "kind": "guide",
+      "edition": "1.0",
+      "revdate": "2027-01-01",
+      "status": "published",
+      "copyright_year": "2027",
+      "language": "en",
+      "license": "CC-BY-4.0",
+      "source": "sources/g12/document.adoc",
+      "markdown": "artifacts/docs/g12.md",
+      "site_url": "https://www.selagraph.org/docs/g12/",
+      "edition_url": "https://www.selagraph.org/docs/1.0/g12/",
+      "source_url": "https://github.com/selagraph/docs/blob/docs-v1.0/sources/g12/document.adoc",
+      "clauses": [
+        {
+          "id": "g12#introduction",
+          "anchor": "introduction",
+          "title": "Introduction",
+          "level": 1,
+          "line": 26
+        },
+        {
+          "id": "g12#authoring-a-sel-metanorma-source",
+          "anchor": "authoring-a-sel-metanorma-source",
+          "title": "Authoring a .sel Metanorma source",
+          "level": 1,
+          "line": 49
+        },
+        {
+          "id": "g12#metadata-and-flavor-declaration",
+          "anchor": "metadata-and-flavor-declaration",
+          "title": "Metadata and flavor declaration",
+          "level": 2,
+          "line": 79
+        },
+        {
+          "id": "g12#typed-sections-and-document-profile-type-values",
+          "anchor": "typed-sections-and-document-profile-type-values",
+          "title": "Typed sections and document-profile type values",
+          "level": 2,
+          "line": 212
+        },
+        {
+          "id": "g12#typed-blocks",
+          "anchor": "typed-blocks",
+          "title": "Typed blocks",
+          "level": 2,
+          "line": 296
+        },
+        {
+          "id": "g12#inline-constructs",
+          "anchor": "inline-constructs",
+          "title": "Inline constructs",
+          "level": 2,
+          "line": 412
+        },
+        {
+          "id": "g12#include-syntax",
+          "anchor": "include-syntax",
+          "title": "Include syntax",
+          "level": 2,
+          "line": 433
+        },
+        {
+          "id": "g12#model-files-and-document-profiles",
+          "anchor": "model-files-and-document-profiles",
+          "title": "Model files and document profiles",
+          "level": 2,
+          "line": 454
+        },
+        {
+          "id": "g12#the-ceradoc-metanorma-and-mxg-boundary",
+          "anchor": "the-ceradoc-metanorma-and-mxg-boundary",
+          "title": "The Ceradoc, Metanorma and MXG boundary",
+          "level": 1,
+          "line": 535
+        },
+        {
+          "id": "g12#mxg-collections-and-file-metanorma-selagraph",
+          "anchor": "mxg-collections-and-file-metanorma-selagraph",
+          "title": "MXG collections and file:metanorma+selagraph",
+          "level": 1,
+          "line": 614
+        },
+        {
+          "id": "g12#compiling-with-metanorma",
+          "anchor": "compiling-with-metanorma",
+          "title": "Compiling with Metanorma",
+          "level": 1,
+          "line": 688
+        },
+        {
+          "id": "g12#migrating-an-asciidoc-metanorma-source",
+          "anchor": "migrating-an-asciidoc-metanorma-source",
+          "title": "Migrating an AsciiDoc Metanorma source",
+          "level": 1,
+          "line": 742
+        },
+        {
+          "id": "g12#current-limitations",
+          "anchor": "current-limitations",
+          "title": "Current limitations",
+          "level": 1,
+          "line": 863
+        },
+        {
+          "id": "g12#where-to-go-next",
+          "anchor": "where-to-go-next",
+          "title": "Where to go next",
+          "level": 1,
+          "line": 930
+        },
+        {
+          "id": "g12#bibliography",
+          "anchor": "bibliography",
+          "title": "Bibliography",
+          "level": 1,
+          "line": 953
+        }
+      ]
+    },
+    {
       "id": "policy",
       "docnumber": "P1",
       "title": "Selagraph P1: Versioning, stability and change control",
@@ -16561,49 +16707,49 @@
           "anchor": "topic-authoring-and-technical-documentation",
           "title": "Topic authoring and technical documentation",
           "level": 2,
-          "line": 134
+          "line": 136
         },
         {
           "id": "alignment#knowledge-modelling-provenance-and-the-semantic-web",
           "anchor": "knowledge-modelling-provenance-and-the-semantic-web",
           "title": "Knowledge modelling, provenance and the semantic web",
           "level": 2,
-          "line": 164
+          "line": 166
         },
         {
           "id": "alignment#localization-accessibility-and-package-formats",
           "anchor": "localization-accessibility-and-package-formats",
           "title": "Localization, accessibility and package formats",
           "level": 2,
-          "line": 203
+          "line": 205
         },
         {
           "id": "alignment#interoperability-commitments",
           "anchor": "interoperability-commitments",
           "title": "Interoperability commitments",
           "level": 1,
-          "line": 243
+          "line": 245
         },
         {
           "id": "alignment#roadmap",
           "anchor": "roadmap",
           "title": "Roadmap",
           "level": 1,
-          "line": 274
+          "line": 276
         },
         {
           "id": "alignment#where-to-go-next",
           "anchor": "where-to-go-next",
           "title": "Where to go next",
           "level": 1,
-          "line": 333
+          "line": 346
         },
         {
           "id": "alignment#bibliography",
           "anchor": "bibliography",
           "title": "Bibliography",
           "level": 1,
-          "line": 357
+          "line": 372
         }
       ]
     }

@@ -16,7 +16,7 @@ Run `python3 tools/build_artifacts.py --check` to verify the checked-in artifact
 | `grammar/selagraph.ebnf` | the standalone EBNF grammar of R7 |
 | `grammar/selagraph.abnf` | the same grammar in ABNF (RFC 5234 / RFC 7405) |
 | `grammar/selagraph.grammar.json` | the grammar as a tree-sitter shaped JSON grammar |
-| `docs/<id>.md` | the Markdown twin of each of the 36 specification documents |
+| `docs/<id>.md` | the Markdown twin of each of the 37 specification documents |
 
 Also generated at the repository root: `llms.txt` (the agent-readable index) and
 `llms-full.txt` (the full text of the series in Markdown).
@@ -59,5 +59,6 @@ Also generated at the repository root: `llms.txt` (the agent-readable index) and
 | `g9` | G9: Selagraph G9: Security guide | 1.0 | 2027-01-01 | published |
 | `g10` | G10: Selagraph G10: Accessibility guide | 1.0 | 2027-01-01 | published |
 | `g11` | G11: Selagraph G11: Localization guide | 1.0 | 2027-01-01 | published |
+| `g12` | G12: Selagraph G12: Metanorma and MXG input | 1.0 | 2027-01-01 | published |
 | `policy` | P1: Selagraph P1: Versioning, stability and change control | 1.0 | 2027-01-01 | published |
 | `alignment` | A1: Selagraph A1: Standards alignment and roadmap | 1.0 | 2027-01-01 | published |

@@ -309,6 +309,38 @@ of Extension 9.
 | the bibliographic model (Extension 9)
 |===
 
+== Metanorma input
+
+A `.sel` document is also a Metanorma and MXG source. Its metadata is declared
+in `meta { … }` or the canonical `bibdata { … }` and `document { … }` blocks
+rather than in an AsciiDoc header; a typed section carries its document-profile
+type value in the declaration head; typed blocks and inline constructs lower to
+the same CoreModel nodes the AsciiDoc front end produces (G12, *Metanorma and
+MXG input*).
+
+[cols="2,2",options="header"]
+|===
+| AsciiDoc | Selagraph
+
+| `:mn-document-class: generic` in the header
+| `meta { mn-document-class: generic }`
+
+| `:docnumber: 17301`, `:language: en`
+| `meta { docnumber: 17301 language: en }` or `bibdata { … }`
+
+| `[type=scope]` and `== Scope`
+| `~~ Scope` and `type: iso-standard.section.scope`
+
+| `[NOTE]` or `NOTE:`
+| `{ type: admonition, kind: note \| … }`
+
+| `stem:[t_90]`
+| `{ type: math.formula, surface: asciimath \| t_90 }`
+
+| `include::clause.sel[]`
+| `include "clause.sel"` or `include "annex-a.sel" as annex-a`
+|===
+
 == The reasons
 
 The Selagraph column follows three rules:

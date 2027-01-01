@@ -35,7 +35,7 @@ and vocabulary (Extension 1), surfaces and data (2), projections and output
 values (6), security, provenance and trust (7), annotation profiles (8), domain
 models (9), change, diff and review (10), collections and multi-document
 composition (11), and canonical LML profiles and interchange (12). The
-references R1–R8, the guides G1–G11, the policy P1 (versioning, stability and
+references R1–R8, the guides G1–G12, the policy P1 (versioning, stability and
 change control) and the alignment statement A1 (standards alignment and
 roadmap) stand beside them.
 
@@ -113,6 +113,12 @@ WCAG 2.2 AA and PDF/UA
 
 `sources/g11`::: Selagraph G11: Localization guide — locale, localized values,
 messages, XLIFF 2.2 and MF2
+
+`sources/g12`::: Selagraph G12: Metanorma and MXG input — authoring `.sel`
+Metanorma sources, typed sections, blocks and includes, compiling with
+Metanorma, MXG collections and `file:metanorma+selagraph`, `.selm` profile and
+configuration packages, the Ceradoc/Metanorma/MXG boundary, limitations and
+AsciiDoc migration
 
 `sources/policy`::: Selagraph P1: Versioning, stability and change control —
 editions, revisions, status, stability policy, C ABI policy, errata and change
@@ -293,7 +299,8 @@ author, the agent builder and the developer-docs migrator. Migration guides
 are G1 (AsciiDoc, Markdown, RST) and G8 (DITA and S1000D); G6 is the canonical
 LML interchange and Primmel interoperability guide; the security, accessibility
 and localization guides are G9, G10 and G11, each with a runnable example under
-`samples/guides/`.
+`samples/guides/`; G12 is the guide to Selagraph as a Metanorma and MXG input
+syntax.
 
 == Compliance kits, showcase and programmes
 

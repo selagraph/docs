@@ -185,6 +185,29 @@ on standard error (`loss: <path>: <reason>`) per Extension 2; `--round-trip`
 with `--from sel` projects the document, reads it back and prints every
 difference between the two graphs (`difference: <path>`).
 
+== Metanorma and MXG input
+
+A Selagraph document (`.sel`) is also a Metanorma and MXG input source. The
+Metanorma compiler routes a `.sel` source by its extension through the Ceradoc
+Selagraph spoke and the `Metanorma::Document::Builder::Source::Selagraph`
+adapter to the same document model front end as AsciiDoc, and MXG declares the
+source as `file:metanorma+selagraph` alongside `file:metanorma+adoc` in a
+mixed collection:
+
+[source,sh]
+----
+metanorma compile --type generic document.sel
+mxg plan input.yml
+mxg build input.yml
+----
+
+Migration from Metanorma AsciiDoc to Selagraph starts with the converter:
+`selagraph convert document.adoc --from asciidoc --to sel --out document.sel`;
+every loss is reported as `loss: <path>: <reason>` and must be reviewed.
+Selagraph G12 gives the metadata, typed-block, include, `.selm` profile and
+MXG collection details, the Ceradoc, Metanorma and MXG boundary and the current
+pilot limitations.
+
 == The change tools
 
 The change layer of Extension 10 is served by three verbs. The semantic diff
@@ -431,7 +454,9 @@ suffix `.selm` (G3) — a LutaML LML model plus, where present, the Selagraph
 model extension; a plain LutaML LML schema imported unchanged has the suffix
 `.lml`. A document is served as `application/selagraph`; the structured syntax
 suffix `+sel` (RFC 6839) names a Selagraph document under a vendor media type
-(for example `application/vnd.example+sel`). The registration dossier
+(for example `application/vnd.example+sel`). A `.sel` source compiles as a
+Metanorma source and is declared in an MXG collection as
+`file:metanorma+selagraph` (G12). The registration dossier
 (templates, submission record and procedure) is in
 link:https://github.com/selagraph/docs/tree/main/iana[`iana/` in the docs
 repository]; the dossier is submission-ready and the registration is not
@@ -522,6 +547,8 @@ the reference document `rice.sel`, and the three change samples.
 * Selagraph R8, Conformance suite — the executable specification.
 * Selagraph R3, Diagnostics catalogue — every diagnostic and its fix.
 * Selagraph G3, Authoring a model in LML — the model side of the toolchain.
+* Selagraph G12, Metanorma and MXG input — the `.sel` compile and collection
+  path.
 
 [bibliography]
 == Bibliography

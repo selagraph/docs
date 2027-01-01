@@ -77,7 +77,7 @@ executable, they are delegated to the evaluator that owns them (Extension 12,
 | Plurimath and AsciiMath (formulas) | the `math` model and the `asciimath` surface; projections to MathML, SVG, LaTeX, OMML and OpenMath (R4) | Extension 9; R4; `samples/formula.sel` |
 | Edoxen (meetings, agendas, minutes, motions, decisions) | the `edoxen` model | Extension 9; R5; `samples/governance.sel` |
 | CHAM (classical Han annotations) | the `annotation` and `cham` models and the CHAM document surface | Extension 8, 9; R5; `samples/annotation.sel` |
-| Metanorma and AsciiDoc | the `iso-standard`, `standoc` and `basicdoc` models; the AsciiDoc document surface; the AsciiDoc projection and its loss report | Extension 2, 9; G1; G5 |
+| Metanorma and AsciiDoc | the `iso-standard`, `standoc` and `basicdoc` models; the AsciiDoc document surface; the AsciiDoc projection and its loss report; Selagraph `.sel` as a Metanorma source through the Ceradoc Selagraph spoke and the Metanorma document builder, and `file:metanorma+selagraph` in MXG collections | Extension 2, 9; G1; G5; G12 |
 
 
 <a id="topic-authoring-and-technical-documentation"></a>
@@ -164,6 +164,7 @@ already normative.
 | Area | Status at Edition 1.0 | Open item |
 | --- | --- | --- |
 | Document surfaces | native Selagraph, AsciiDoc, Markdown, reStructuredText, CHAM and Pandoc JSON surfaces; conversion with a loss report; exchange adapters for NISO STS, JATS 1.4, DITA, S1000D, iiRDS/H, AAS JSON, LinkML, SHACL, OWL/Turtle and XLIFF 2.2 shipped by the reference engine 0.0.20 | harden the exchange adapters against the official schemas and close fidelity gaps (selagraph/selagraph-rs#180) |
+| Metanorma and MXG input | the Phase 1 pilot: `.sel` sources parsed through the Ceradoc Selagraph spoke to the CoreModel and compiled through the Metanorma document model front end, and `file:metanorma+selagraph` accepted in MXG collections (ceradoc/ceradoc-ruby#847; metanorma/metanorma#2199; metanorma/mxg#127) | complete lowering and semantic-XML/HTML parity (metanorma/metanorma#2202), Metanorma flavor `.selm` profiles (metanorma/metanorma#2203; selagraph/selagraph-models#13), direct model fill-in (metanorma/metanorma#2204), MXG pilot parity and mixed-collection gates (metanorma/mxg#128), MXG configuration in Selagraph (metanorma/mxg#129; selagraph/selagraph-models#14); G12 |
 | Accessibility and localization outputs | accessible HTML/SVG/PDF and EPUB 3 projections, WCAG 2.2 AA and PDF/UA-2 checks, the ACR artifact, XLIFF 2.2 export/import and MF2 bundles shipped by the reference engine 0.0.20 | complete accessibility conformance validation: PDF/UA-2, WCAG 2.2 AA, EPUB, XLIFF/MF2 (selagraph/selagraph-rs#181) |
 | Schema import | XSD, RNG, RNC, JSON Schema, EXPRESS and UML/XMI model import shipped by the reference engine 0.0.20 | complete the remaining RELAX NG, EXPRESS, UML/XMI and JSON Schema keyword coverage (selagraph/selagraph-rs#182) |
 | Model library | the 27 R5 models, the `selm` and `primmel` profiles and the three compliance-kit models (`machinery`, `dpp`, `cra`) published in the registry | verify every registry model on the current engine and add further domain models through the registry; the library is data and needs no language change (selagraph/selagraph-models#11) |
@@ -185,6 +186,8 @@ already normative.
   guide.
 - Selagraph G10, Accessibility guide and G11, Localization guide — the
   accessibility and localization workflows.
+- Selagraph G12, Metanorma and MXG input — the authoring, compile and
+  collection path for `.sel` sources.
 - Selagraph G5, The toolchain — the converter, the projections and the IANA
   dossier.
 - The 2027 compliance kits
@@ -209,4 +212,5 @@ already normative.
 - **Extension 12** Selagraph Extension 12, Canonical LML profiles and interchange
 - **R5** Selagraph R5, Model library catalogue
 - **G5** Selagraph G5, The toolchain
+- **G12** Selagraph G12, Metanorma and MXG input
 - **P1** Selagraph P1, Versioning, stability and change control

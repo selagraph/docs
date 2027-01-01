@@ -1,0 +1,966 @@
+// SPDX-License-Identifier: CC-BY-4.0
+= Selagraph G12: Metanorma and MXG input
+:docnumber: G12
+:edition: 1.0
+:revdate: 2027-01-01
+:copyright-year: 2027
+:language: en
+:title-main-en: Metanorma and MXG input
+:doctype: standard
+:status: published
+:mn-document-class: ribose
+:mn-output-extensions: xml,html,pdf,rxl
+:local-cache-only:
+
+.Foreword
+This guide documents Selagraph (`.sel`) as an input syntax of Metanorma and
+MXG: how an author declares the document metadata and flavor, types sections
+against a document profile, writes the typed blocks and inline constructs the
+Metanorma builder consumes, includes other sources and compiles the document;
+how an MXG collection declares and mixes `.adoc` and `.sel` sources; how the
+`.selm` model packages and the Ceradoc, Metanorma and MXG layers divide the
+work; where the pilot support stops; and how to migrate a Metanorma AsciiDoc
+source. It is informative; the normative requirements are Core I, Extension 1,
+Extension 2, Extension 9 and the projects it names.
+
+== Introduction
+
+Selagraph is a first-class input syntax for Metanorma and MXG (program:
+selagraph/selagraph#45). A document authored in `.sel` parses through the
+Ceradoc Selagraph spoke to the canonical CoreModel, compiles through the
+Metanorma document model front end, and runs through the MXG collection
+pipelines. The longer-term path fills the Metanorma and MXG models directly
+from a Selagraph document through the model's own mappings; it is not
+implemented yet.
+
+At Edition 1.0 the support is a pilot. The Phase 1 stack is carried by
+ceradoc/ceradoc-ruby#847, metanorma/metanorma#2199 and metanorma/mxg#127.
+Semantic-XML and HTML parity with the AsciiDoc front end is not yet gated
+(metanorma/metanorma#2202), the Metanorma flavor profile packages are not yet
+published (metanorma/metanorma#2203; selagraph/selagraph-models#13), and the
+MXG pilot collection and configuration work is open (metanorma/mxg#128;
+metanorma/mxg#129; selagraph/selagraph-models#14).
+
+This guide states the supported surface, the boundary between Ceradoc,
+Metanorma and MXG, the model packages, the current limitations and the
+migration procedure. Where the guide and a specification differ, the
+specification governs.
+
+== Authoring a .sel Metanorma source
+
+A `.sel` Metanorma source is an ordinary Selagraph document (Core I). It
+declares its document metadata and flavor in the preamble, types its sections
+with values of the document model, and writes its blocks and inline constructs
+with the Selagraph syntax v2 forms. A minimal source is:
+
+[source,sel]
+----
+meta {
+  mn-document-class: generic
+  docnumber: 17301
+  language: en
+}
+
+= Rice
+
+~~ Scope
+type: iso-standard.section.scope
+
+This document specifies rice.
+----
+
+The preamble is the run of declarations before the title: `meta { … }` carries
+the document metadata, and `mn-document-class` selects the Metanorma flavor.
+The title `= Rice` names the document. The heading `~~ Scope` opens a section;
+the declaration head under it (`type: iso-standard.section.scope`) fills the
+section's class, and the paragraph under the declaration head is the section
+content.
+
+=== Metadata and flavor declaration
+
+The Metanorma adapter reads the document metadata from the `meta { … }` block,
+from the canonical `bibdata { … }` and `document { … }` blocks, and from
+AsciiDoc-style document attribute lines (`:key: value`). A document-level
+`meta` entry is exposed both on the Selagraph reference path (`meta.<key>`) and
+as the flat Metanorma header attribute `<key>`. Quoted values are unquoted,
+and `locale` is mapped to `language` when `language` is not declared.
+
+.Metadata and compile options
+[cols="2,2,2",options="header"]
+|===
+| Purpose | Keys read | Example
+
+| Flavor
+| `mn-document-class`, `document-class`, `mn-flavor`, `flavor`
+| `mn-document-class: generic`
+
+| Output extensions
+| `mn-output-extensions`, `output-extensions`
+| `mn-output-extensions: xml,html,pdf`
+
+| Relaton output file
+| `mn-relaton-output-file`, `relaton-output-file`
+| `mn-relaton-output-file: rice.rxl`
+
+| Keep AsciiMath
+| `mn-keep-asciimath`, `keep-asciimath`
+| `mn-keep-asciimath: true`
+
+| Validation
+| the `novalid` document attribute
+| `:novalid:` as for an AsciiDoc source
+|===
+
+The flavor keys are read from either the flat metadata or its `meta.` path by
+`Metanorma::CompileOptions` and, for MXG, from the CoreModel attributes by
+`MetanormaFlavors`. Declare the flavor in the source, or pass it to the
+compiler (`metanorma compile --type <flavor>`).
+
+A canonical model fill-in carries the document metadata in the `bibdata` and
+`document` blocks. The adapter bridges both shapes to the flat header
+attribute surface the Metanorma builder and flavors read:
+
+.Canonical metadata, bibdata and document blocks
+[source,sel]
+----
+meta {
+  locale: "en"
+  revdate: 2016-05-01
+}
+
+bibdata {
+  identifier {
+    docnumber: 17301
+    edition: 2
+  }
+  docnumber: 17301
+  edition: 2
+  language: en
+  script: latn
+  status {
+    stage: 30
+    substage: 92
+  }
+  ext {
+    doctype: international-standard
+    tcDocumentNumber: 3321
+  }
+}
+
+document {
+  xrefstyle: short
+  sectnumlevels: 7
+}
+
+= Rice
+----
+
+.bibdata and document mapping
+[cols="2,2",options="header"]
+|===
+| Selagraph metadata path | Metanorma header attribute
+
+| `meta.<key>` and the flat `<key>` alias
+| `<key>` (both are kept; the flat alias is the Metanorma surface)
+
+| `locale` (when `language` is absent)
+| `language`
+
+| `bibdata.identifier.docnumber`, `bibdata.docnumber`
+| `docnumber`
+
+| `bibdata.identifier.partnumber`, `bibdata.partnumber`
+| `partnumber`
+
+| `bibdata.identifier.edition`, `bibdata.edition`
+| `edition`
+
+| `bibdata.language`
+| `language`
+
+| `bibdata.script`
+| `script`
+
+| `bibdata.date`
+| `revdate`
+
+| `bibdata.ext.doctype`, `bibdata.doctype`
+| `doctype`
+
+| `bibdata.ext.tcDocumentNumber`, `bibdata.tc-document-number`
+| `tc-docnumber`
+
+| `bibdata.ext.draft`
+| `draft`
+
+| `bibdata.status.stage`
+| `docstage`
+
+| `bibdata.status.substage`
+| `docsubstage`
+
+| `document.<key>`
+| `<key>` (for example `xrefstyle`, `sectnumlevels`)
+|===
+
+Module declarations (`use`, `use … from …`) and module configuration are kept
+as adapter metadata (`selagraph.<name>`) and are not exposed as header
+attributes. The adapter is registered for the `:selagraph` and `:sel` format
+names, and a `.sel` source is detected by its extension in
+`Metanorma::Compile`, `Metanorma::Input::Document` and the compile contract.
+
+=== Typed sections and document-profile type values
+
+A section is a heading of depth `~~` to `~~~~~~`; its declaration head states
+its type. The type value names a class of the document model; the first
+segment is the model and the remaining segments walk its classes:
+
+[source,sel]
+----
+~~ Scope
+type: iso-standard.section.scope
+
+This document specifies rice.
+----
+
+The Metanorma adapter carries the section's document-profile label (`scope`,
+`clause`, `annex`, …) as the CoreModel section type and clears the declaration
+from the structural element attributes, so the Metanorma builder reads the
+section as the typed clause it is:
+
+[source,xml]
+----
+<clause id="…" type="scope">
+  <title>Scope</title>
+  <p>This document specifies rice.</p>
+</clause>
+----
+
+Inline markup in the heading title is preserved as CoreModel title inline
+children, and the source line is carried for diagnostics. The declaration
+attributes the adapter maps onto a section are `obligation`, `level`, `style`,
+`role`, `lang` and `unnumbered`; `id` is the section anchor.
+
+The document model declares the section classes. The standard model library's
+`iso-standard` model declares these type values and their boilerplate title
+regions:
+
+[cols="2,2",options="header"]
+|===
+| Type value | Document-profile role
+
+| `iso-standard.section.scope`
+| scope
+
+| `iso-standard.section.foreword`
+| foreword
+
+| `iso-standard.section.introduction`
+| introduction
+
+| `iso-standard.section.normref`
+| normative references
+
+| `iso-standard.section.terms`
+| terms and definitions
+
+| `iso-standard.section.clause`
+| clause
+
+| `iso-standard.section.annex`
+| annex
+|===
+
+Type each section by the class that names it; a single catch-all type for
+every clause is not a model fill-in.
+
+The document profile is the Metanorma flavor document scheme — the model that
+determines what a Metanorma document can or cannot contain (Core II, *The
+document profile*; Extension 1). A class delegates its title to a localized
+region when its heading carries no literal title; an explicit delegation names
+the region:
+
+[source,sel]
+----
+~~
+type: iso-standard.section.foreword
+title-from: iso-standard.foreword
+----
+
+A literal heading title overrides the region. In the Metanorma pilot adapter
+the section title is carried from the `.sel` heading; the complete Metanorma
+flavor profile packages with the localized boilerplate title regions are
+pending (metanorma/metanorma#2203; selagraph/selagraph-models#13), so during
+the pilot write the title or import a model that declares the region.
+
+=== Typed blocks
+
+A typed block is a brace block whose declaration head begins with `type:`
+(Core I, *Typed blocks*). The Metanorma adapter lowers the typed blocks that
+have a CoreModel counterpart onto the syntax-neutral block classes the
+Metanorma builder consumes:
+
+[cols="1,1,2",options="header"]
+|===
+| Type value | CoreModel node | Slots and notes
+
+| `admonition`
+| `AnnotationBlock`
+| `kind` (default `note`), `id`, `title`; body paragraphs and nested blocks
+
+| `math.formula`
+| `StemBlock`
+| `surface` (default `asciimath`), `id`, `title`; body text
+
+| `code`
+| `SourceBlock`
+| `surface`, `id`, `title`; body text
+
+| `quote`
+| `QuoteBlock`
+| `author` or `attribution`, `source`, `locality`, `id`, `title`; body
+
+| `image`
+| `Image`
+| `path`, `src` or `target`, `alt`, `title` or `caption`, `id`
+
+| `figure`
+| `Image` or `ExampleBlock`
+| a nested `image` lowers to `Image` with the figure `title` and `id`; a
+  figure with no image lowers to `ExampleBlock`
+
+| `table`
+| `Table`
+| `title`, `id`, `header-rows`; body rows are lines `\| a \| b \|`; simple
+  cells only
+
+| `definition`
+| `DefinitionList`
+| `term`, `definition`
+
+| `annotation.change`
+| `ReviewerBlock`
+| `by`, `date`, `kind`, `visibility`, `id`; body
+
+| `relaton.bibliographic-item`
+| `BibliographyEntry`
+| `id`, `title`, `formattedref`, nested `identifier { docnumber, type }`; a
+  section whose children are entries is normalized to `Bibliography`
+
+| `glossarist.concept`
+| `DefinitionList` item
+| `id`, `designations` (`text`, `normativeStatus`), `definition`, `notes`,
+  `examples`
+
+| `address`
+| `ParagraphBlock`
+| `name`, `street`, `city`, `state`, `country`, `email` joined in order
+|===
+
+.An admonition, a formula and a code block
+[source,sel]
+----
+{
+type: admonition
+kind: note
+
+Paddy is rice in the husk.
+}
+
+{
+type: math.formula
+surface: asciimath
+
+t_90 = (0.5 (x - mu)^2) / sigma
+}
+
+{
+type: code
+surface: ruby
+title: Sample code
+
+puts "Hello, world."
+}
+----
+
+.A bibliographic item and a concept
+[source,sel]
+----
+{
+type: relaton.bibliographic-item
+id: iso712
+identifier { docnumber: 712, edition: 2009 }
+title: Cereals and cereal products — Determination of moisture content
+}
+
+{
+type: glossarist.concept
+id: paddy
+designations { type: glossarist.expression-designation, text: paddy, language: eng, normativeStatus: preferred }
+designations { type: glossarist.expression-designation, text: paddy rice, language: eng, normativeStatus: admitted }
+definition { content: rice retaining its husk after threshing }
+notes { content: A note about paddy. }
+}
+----
+
+Only the type values in the table are lowered in the pilot. An unrecognised
+typed block stays a `TypedBlock` and the Metanorma builder rejects it with
+`UnsupportedNode`. The bibliographic item and concept lower the subset of
+fields shown; the complete Relaton and Glossarist fields are part of the
+lowering work of metanorma/metanorma#2202.
+
+=== Inline constructs
+
+An inline construct is a brace-delimited span whose declaration list begins
+with `type:` (Core I, *Inline constructs*):
+`{ type: …, slot: value | content }`. The Metanorma adapter normalizes the
+typed inline nodes to the CoreModel inline shapes the builder consumes — a
+stem's `surface` becomes its stem type, declarations with no builder meaning
+are cleared, and the element attributes the builder reads are kept. Typed
+footnotes and formulas lower to the builder's footnote and stem nodes:
+
+[source,sel]
+----
+The mass fraction of moisture is determined as in ISO 712{ type: footnote | A footnote. } and let { type: math.formula, surface: asciimath | t_90 } be the time.
+----
+
+The shared inline shorthand of Core I (`**strong**`, `_emphasis_`,
+`` `code` ``) is the common prose layer and reaches the CoreModel as the
+corresponding inline nodes. Other inline constructs use the same
+`{ type: …, slot: value | content }` form; complete parity with the AsciiDoc
+inline vocabulary is tracked in metanorma/metanorma#2202.
+
+=== Include syntax
+
+`include` includes the root instance of another document at the current
+position (Core I, *Include*):
+
+[source,sel]
+----
+include "clause6.sel"
+include "annexes/annex-a.sel" as annex-a
+----
+
+The optional `as` name binds the included document's anchors; an included
+document can be referenced through the alias. The Ceradoc Selagraph spoke
+parses the directive into a CoreModel include with its target and alias
+preserved, serializes it back unchanged, and resolves `.sel` targets through
+the existing include resolver (ceradoc/ceradoc-ruby#847). The Metanorma source
+adapter resolves includes before normalization, and MXG's Ceradoc parse action
+resolves them before the document enters the collection graph. Relative paths
+resolve against the including file with the same base-directory and jail rules
+as AsciiDoc.
+
+=== Model files and document profiles
+
+A model file (`.selm`) is a LutaML LML model plus the Selagraph model extension:
+`profile` blocks (the document profile), `region` blocks, documentation
+comments and annotations (Extension 1). The document profile is the Metanorma
+flavor document scheme. A profile class block declares a class's `role`, its
+`content` model and its title region; a `region` block declares the title per
+locale:
+
+[source,selm]
+----
+region iso-standard.scope {
+  title: {
+    en: "Scope"
+    fr: "Domaine d'application"
+  }
+}
+
+profile iso-standard {
+  class Section.Scope {
+    role: section
+    content: {
+      title: region(iso-standard.scope)
+    }
+  }
+}
+----
+
+A document imports a model file with `use <module> from "<path>.selm"`, or by
+name through the model registry (`use <module>`, Extension 1; G5). A plain
+`.lml` file is imported unchanged and carries no Selagraph model extension.
+
+The standard model library (selagraph/selagraph-models) publishes the 27
+domain models of R5, including `iso-standard`, which declares the section
+classes and the boilerplate regions used by the type values of this guide.
+The packages of the path are:
+
+[cols="2,3,2",options="header"]
+|===
+| Package | Content | Status and tracking
+
+| Standard domain models
+| the 27 R5 models, including `iso-standard` with its section classes and
+  boilerplate title regions
+| published — selagraph/selagraph-models; R5
+
+| Metanorma flavor profiles
+| per-flavor `.selm` packages (`iso`, `iho`, `bipm`, `pdfa`, `generic`)
+  generated from the executable Metanorma document models and the standoc
+  `.lml` vocabulary: document root, sections, blocks, inline roles,
+  metadata/bibdata (Relaton identifiers, contributors and dates, Pubid
+  identifiers) and localized boilerplate title regions; the flavor packages'
+  `inputs/` and `model/` declarations name the Selagraph binding
+| planned — selagraph/selagraph-models#13; metanorma/metanorma#2203
+
+| MXG configuration
+| the `NextGraph::Config::*` and `NextGraph::Projection::*` vocabulary as a
+  `.selm` package (or per-file `.selm` modules) with root and key mappings for
+  `Config::File`; the LML generated set remains the single source of truth
+| planned — selagraph/selagraph-models#14; metanorma/mxg#129
+|===
+
+The Metanorma flavor package work selects the profile with
+`use <flavor> from "<path>.selm"` and maps it onto the existing
+`mn-document-class` and `DocumentProfile` path, including title delegation
+(`~~ { iso-standard.foreword }`), wrong-role and content diagnostics and
+localized titles (metanorma/metanorma#2203). The proposed namespace is
+`https://www.selagraph.org/ns/metanorma#` or a flavor namespace, with the
+registry entries carrying checksums, provenance, catalogue and transparency
+records (selagraph/selagraph-models#13).
+
+The MXG configuration package will be generated from the LML schema set, which
+stays the single source of truth, with the package location, root type and
+materialization path documented for MXG (selagraph/selagraph-models#14). The
+config syntax adapter will read a `.sel` config document through the Selagraph
+parser, evaluator and materializer into `Config::File` through lutaml-model
+serialization, support `include` in config composition and self-declared config
+kind and model, and keep YAML as the compatibility carrier; the MXG projection
+language remains authoritative and Selagraph evaluation only produces config
+values and nodes (metanorma/mxg#129).
+
+== The Ceradoc, Metanorma and MXG boundary
+
+A `.sel` Metanorma source crosses three layers. Each layer owns one job and
+delegates the others:
+
+[cols="1,2,3",options="header"]
+|===
+| Layer | Owns | Boundary
+
+| Ceradoc (`ceradoc/ceradoc-ruby`)
+| the Selagraph spoke and document parser: `.sel` and `.adoc` to the canonical
+  CoreModel, include resolution, the document metadata header surface, title
+  inline children, source lines and the CoreModel include node and round trip
+| does not compile Metanorma outputs or own the Metanorma flavors; does not
+  orchestrate collections; does not evaluate or project Selagraph graphs
+
+| Metanorma (`metanorma/metanorma`)
+| `Metanorma::Document::Builder::Source::Selagraph`: metadata normalization to
+  the flat header attribute surface, typed-block and inline lowering, section
+  declaration mapping, include resolution, compile options, and the routing of
+  `.sel` through `Metanorma::Compile`, `Metanorma::Input::Document`, the
+  compile contract runner, the validator and the collection source compiler;
+  the flavors and output compilation
+| does not re-implement the Selagraph grammar (it uses the Ceradoc spoke); does
+  not orchestrate collection graphs or processes (it uses MXG); does not run
+  the Selagraph engine's evaluation or projections
+
+| MXG (`metanorma/mxg`)
+| the collection, process and output graph; the source kinds
+  `file:metanorma+adoc` and `file:metanorma+selagraph`; the `ceradoc.parse`,
+  `ceradoc.parse-documents`, `ceradoc.attach` and `files.write` ports; the
+  format-aware parse; flavor lookup from CoreModel metadata; compile-document
+  extension handling; mixed `.adoc` and `.sel` document sets; the build plan,
+  artifacts and render cache
+| does not parse Selagraph itself (it uses the Ceradoc spoke); does not lower
+  typed blocks or own the document model (it uses Metanorma); its projection
+  language is authoritative for outputs
+
+| Selagraph engine and model library (`selagraph/selagraph-rs`,
+  `selagraph/selagraph-models`, and this specification series)
+| the language grammar, semantics, check, evaluation and projections; the
+  `.selm` model files and the registry; the direct model-fill materialization
+  backend (planned)
+| not the Metanorma compiler and not the MXG collection runner; the Metanorma
+  flavor and MXG configuration packages are published by the model library
+  but specified across the Metanorma, MXG and Selagraph projects
+|===
+
+The data flow is one direction through the layers:
+
+[source,text]
+----
+.sel source
+  -> Ceradoc Selagraph spoke (parse, includes) -> CoreModel
+  -> Metanorma Document Builder (metadata normalization, typed-block lowering)
+  -> Metanorma semantic XML -> flavor outputs (HTML, PDF, RXL, ...)
+
+MXG collection (input.yml)
+  -> ceradoc.parse / ceradoc.parse-documents -> CoreModel
+  -> metanorma compile-documents -> collection graph -> site, PDF, XML, ...
+----
+
+A change belongs in the layer that owns the behaviour:
+
+* the `.sel` grammar, CoreModel shape, metadata header surface, title inline
+  children, source lines or include node or resolution: Ceradoc
+  (ceradoc/ceradoc-ruby);
+* metadata-to-header mapping, section declaration normalization, typed-block
+  and inline lowering, compile options and compile routing: the Metanorma
+  source adapter (metanorma/metanorma);
+* a source kind, a parse or compile port, format-aware parsing, flavor lookup
+  in the collection graph, mixed collections or the build cache: MXG
+  (metanorma/mxg);
+* a model class, profile declaration, region, localized title or registry
+  package: the model library (selagraph/selagraph-models) and the Selagraph
+  model specifications;
+* the language rules, evaluation, projections and the CLI: selagraph/selagraph-rs
+  and this specification series.
+
+== MXG collections and file:metanorma+selagraph
+
+MXG declares a `.sel` Metanorma source with the file model
+`file:metanorma+selagraph` (metanorma/mxg#127):
+
+[cols="1,2",options="header"]
+|===
+| Property | Value
+
+| Kind
+| `file:metanorma+selagraph`
+
+| Family
+| `file` (file model)
+
+| MIME
+| `text/vnd.selagraph`
+
+| Model
+| Metanorma Selagraph source file model — a Metanorma document source
+  (`.sel`) authored in Selagraph; the same CoreModel and document profile as
+  the AsciiDoc source file model
+
+| Paired kind
+| `file:metanorma+adoc`
+|===
+
+The kind is declared in `models.yml` and `models.csv` and accepted on the
+`ceradoc.parse`, `ceradoc.parse-documents`, `ceradoc.attach` and `files.write`
+ports; the `processors.yml` input declarations name both
+`file:metanorma+adoc` and `file:metanorma+selagraph`. `CeradocDocumentAction`
+chooses the Selagraph format from the source kind (a kind containing
+`metanorma+selagraph`) or from the `.sel` extension, and passes it to
+`Ceradoc.parse_file`; the plugin hooks are format-aware. Every other document
+source is read by the AsciiDoc spoke.
+
+MXG reads the flavor from the parsed CoreModel metadata — `meta.mn-document-class`
+or the flat `mn-document-class`, `document-class`, `mn-flavor` or `flavor` key
+— and, when it has only the `.sel` path or text, through the Ceradoc Selagraph
+spoke before the lookup. Compile-document source extension handling is
+generalized from `.adoc` to any source extension, and the collection source
+compiler recognizes `.sel` source bindings and records the payload media type
+`application/vnd.metanorma+selagraph`.
+
+A mixed collection declares the AsciiDoc and Selagraph sources side by side in
+`input.yml`:
+
+[source,yaml]
+----
+schema_version: "1"
+id: rice-collection
+data_sources:
+  - {id: rice-adoc, file: rice.adoc, kind: file:metanorma+adoc}
+  - {id: rice-sel, file: rice.sel, kind: file:metanorma+selagraph}
+----
+
+`ceradoc.parse-documents` parses the mixed source set into one
+`metanorma:document-set@1`: the children stay in source order, each child is a
+CoreModel document, and a Selagraph section carries its document-profile label
+(for example `scope`) like its AsciiDoc peer. Parse and build the collection:
+
+[source,sh]
+----
+mxg plan input.yml
+mxg build input.yml
+----
+
+The parse, model and flavor paths work in the pilot; end-to-end compilation of
+a `.sel` source through `mxg build` requires the matching Ceradoc and Metanorma
+changes to be merged and the MXG dependency lock refreshed (metanorma/mxg#127).
+A pilot fixture proving artifact parity with the AsciiDoc baseline, mixed
+collections in the graph, site and PDF gates, and format- and digest-aware
+render keys are tracked in metanorma/mxg#128.
+
+== Compiling with Metanorma
+
+A `.sel` source compiles through the same document model front end as
+AsciiDoc. Declare the flavor in `meta { … }` and compile:
+
+[source,sh]
+----
+metanorma compile rice.sel
+metanorma compile --type generic rice.sel
+----
+
+Compile options are read from the Selagraph metadata rather than an AsciiDoc
+header: the flavor keys, output extensions, Relaton output file,
+`keep-asciimath` and the `novalid` document attribute listed in *Metadata and
+flavor declaration*. The source is detected by its `.sel` extension in
+`Metanorma::Compile`, `Metanorma::Input::Document`, the compile contract
+runner, the validator and the collection source compiler.
+
+The programmatic compile contract accepts a `.sel` path (or inline source with
+the `:selagraph` format), and returns the requested artifacts in memory:
+
+[source,ruby]
+----
+result = Metanorma::Compile::Contract.compile(
+  document: "rice.sel",
+  flavor: "generic",
+  outputs: ["xml", "html"],
+  options: { agree_to_terms: true, install_fonts: false },
+)
+
+result.ok?
+xml = result.artifact(:xml)
+----
+
+The compile produces the Metanorma semantic XML, presentation XML and the
+flavor's outputs (HTML, PDF, RXL and the rest of the flavor's extension set)
+through the existing Metanorma pipeline. The source path is:
+
+[source,text]
+----
+rice.sel -> Ceradoc Selagraph spoke -> CoreModel
+         -> Metanorma::Document::Builder::Source::Selagraph
+         -> Metanorma document model -> semantic XML -> flavor outputs
+----
+
+The Metanorma path is separate from the Selagraph engine: the pilot parses
+`.sel` through the Ceradoc Selagraph spoke to the CoreModel and does not run
+the Selagraph engine's evaluation, rules, templates or projections.
+`selagraph check rice.sel` and `selagraph project rice.sel --target json` are
+the Selagraph engine commands. End-to-end CLI acceptance (`metanorma compile
+doc.sel`) and complete lowering are acceptance items of
+metanorma/metanorma#2202; the direct fill-in of the Metanorma document model
+is metanorma/metanorma#2204.
+
+== Migrating an AsciiDoc Metanorma source
+
+A Metanorma AsciiDoc source migrates to Selagraph either by converting it with
+the Selagraph converter or by authoring the model fill-in directly. The two
+paths share the same steps:
+
+[cols="1,3",options="header"]
+|===
+| Step | Action
+
+| 1
+| Inventory the source: document attributes and flavor, sections and their
+  types, blocks, inline macros, includes, bibliography entries, terms and
+  review annotations.
+
+| 2
+| Convert with `selagraph convert document.adoc --from asciidoc --to sel --out document.sel`,
+  or write the `.sel` source directly (Core I; G1; G2).
+
+| 3
+| Move the metadata: the flavor (`:mn-document-class:`) and compile options
+  into `meta { … }`, and the document metadata into the canonical `bibdata`
+  and `document` blocks where the document model is filled.
+
+| 4
+| Type every section with the type value of its document-model class; do not
+  give every section one catch-all type. Use a literal title or a model region
+  for boilerplate titles.
+
+| 5
+| Rewrite blocks and inline constructs into the typed forms the Metanorma
+  adapter lowers; rewrite includes as `include "path" [as name]`; write
+  bibliography entries and terms as `relaton.bibliographic-item` and
+  `glossarist.concept` model fill-ins.
+
+| 6
+| Check the converted source with `selagraph check document.sel` and review
+  every diagnostic (R3).
+
+| 7
+| Compile with Metanorma and compare the semantic XML and outputs with the
+  AsciiDoc baseline; review every difference before replacing the source.
+|===
+
+The converter reports its losses on standard error as `loss: <path>: <reason>`
+(Extension 2; G5), and `--round-trip` with `--from sel` reports every
+difference between the two graphs. Review each loss: a conversion is not
+lossless when it reports one.
+
+[source,sh]
+----
+selagraph convert document.adoc --from asciidoc --to sel --out document.sel
+selagraph check document.sel
+metanorma compile --type generic document.sel
+----
+
+The adapter's current lowering shapes the migration expectations:
+
+[cols="2,2,2",options="header"]
+|===
+| AsciiDoc | Selagraph | Notes
+
+| `:mn-document-class: generic`
+| `meta { mn-document-class: generic }`
+| flavor aliases in *Metadata and flavor declaration*
+
+| `:docnumber: 17301`, `:language: en`
+| `meta { docnumber: 17301 language: en }` or `bibdata { … }`
+| the adapter maps both to the flat header attributes
+
+| `[type=scope]` and `== Scope`
+| `~~ Scope` and `type: iso-standard.section.scope`
+| profile label `scope`; inline title markup preserved
+
+| `[NOTE]` or `NOTE:`
+| `{ type: admonition, kind: note \| … }`
+| `AnnotationBlock`
+
+| fenced code or `[source,ruby]`
+| a fence or `{ type: code, surface: ruby \| … }`
+| the typed block lowers to `SourceBlock`
+
+| `stem:[t_90]`
+| `{ type: math.formula, surface: asciimath \| t_90 }`
+| `StemBlock`
+
+| `include::clause.sel[]`
+| `include "clause.sel"` or `include "annex-a.sel" as annex-a`
+| resolved by Ceradoc, Metanorma and MXG
+
+| `footnote:[A footnote.]`
+| `{ type: footnote \| A footnote. }`
+| inline construct
+
+| `\|===` table
+| `{ type: table, header-rows: 1 \| … }`
+| simple pipe rows in the pilot; spans, cell styles and columns pending
+
+| `term:: definition`
+| `{ type: definition, term: …, definition: … }`
+| `DefinitionList`
+
+| an anchored bibliography entry
+| `{ type: relaton.bibliographic-item … }`
+| subset of the Relaton fields in the pilot
+
+| a glossary entry
+| `{ type: glossarist.concept … }`
+| subset of the Glossarist fields in the pilot
+
+| a review annotation
+| `{ type: annotation.change … }`
+| `ReviewerBlock`
+|===
+
+The paired semantic-XML/HTML equivalence harness and fixtures are pending
+(metanorma/metanorma#2202). Until they are in place, compare the compiled
+outputs of the pair manually and review the differences; do not claim that a
+migrated document is equivalent to its AsciiDoc source until the parity gate
+passes.
+
+== Current limitations
+
+[cols="1,2,2",options="header"]
+|===
+| Area | Limitation at Edition 1.0 | Tracking
+
+| Pilot stack
+| the Metanorma and MXG input path is a pilot carried by
+  ceradoc/ceradoc-ruby#847, metanorma/metanorma#2199 and metanorma/mxg#127;
+  semantic-XML/HTML parity with AsciiDoc is not gated
+| selagraph/selagraph#45; metanorma/metanorma#2202
+
+| Typed blocks and inlines
+| only the listed type values lower; an unrecognised typed block remains a
+  `TypedBlock` and the builder fails with `UnsupportedNode`; tables are simple
+  pipe rows; complete lowering of tables (colspans, rowspans, cell styles,
+  cols), lists, examples, source blocks, callouts, footnotes and
+  cross-references, terms and bibliography is pending
+| metanorma/metanorma#2202
+
+| Diagnostics and parity harness
+| source spans and diagnostics carrying both Ceradoc and Metanorma codes, and
+  the paired `.adoc`/`.sel` equivalence harness and fixtures, are pending
+| metanorma/metanorma#2202
+
+| Metanorma CLI
+| the compile plumbing (`Metanorma::Compile`, `Input::Document`, the compile
+  contract, the validator and the collection source compiler) accepts `.sel`;
+  end-to-end `metanorma compile doc.sel` is an acceptance item of the parity
+  issue
+| metanorma/metanorma#2202
+
+| Metanorma flavor profiles
+| the per-flavor `.selm` packages with localized boilerplate title regions and
+  `use <flavor> from "<path>.selm"` profile selection are not published;
+  declare the flavor in metadata and write type values and titles
+| metanorma/metanorma#2203; selagraph/selagraph-models#13
+
+| Direct fill-in
+| the model-native path — LML transfer models generated from the Metanorma
+  document model, a direct materialization backend and rules, derives and
+  templates for model-driven content — is not implemented; the
+  CoreModel/Builder path is the compatibility front end
+| metanorma/metanorma#2204
+
+| MXG collection pilot
+| `file:metanorma+selagraph` is declared and parsed in mixed collections, but
+  an end-to-end `.sel` pilot proving artifact parity with the `.adoc` baseline,
+  mixed collections in the graph, site and PDF gates, and format- and
+  digest-aware render keys are pending; end-to-end MXG compilation also needs
+  the matching Ceradoc and Metanorma changes merged and the MXG lock refreshed
+| metanorma/mxg#127; metanorma/mxg#128
+
+| MXG configuration
+| MXG configuration documents authored in Selagraph and the `.selm` config
+  model package are not implemented; YAML remains the compatibility carrier
+  and the MXG projection language remains authoritative
+| metanorma/mxg#129; selagraph/selagraph-models#14
+
+| Evaluation
+| the Metanorma and MXG pilot parses `.sel` through the Ceradoc Selagraph
+  spoke to the CoreModel and does not run the Selagraph engine's evaluation,
+  rules, templates or projections; `selagraph check` and `selagraph project`
+  are separate commands
+| metanorma/metanorma#2204
+|===
+
+== Where to go next
+
+* Selagraph Core I, The language — the `.sel` syntax in full.
+* Selagraph Extension 1, Model import and vocabulary — model files, the
+  document profile and the model registry.
+* Selagraph Extension 9, Domain models — the ISO document, terminology and
+  bibliography models.
+* Selagraph G1, Coming from AsciiDoc, Markdown, and RST — the shared-syntax
+  migration guide.
+* Selagraph G3, Authoring a model in LML — author a `.selm` model and its
+  document profile.
+* Selagraph G5, The toolchain — the converter, the compile paths and the loss
+  report.
+* Selagraph G6, Canonical LML interchange and Primmel interoperability — the
+  `.selm` round trip and canonical LML.
+* Selagraph R5, Model library catalogue — the standard model library and its
+  registry.
+* Selagraph A1, Standards alignment and roadmap — the Metanorma and MXG
+  alignment and the open roadmap items.
+* The Selagraph program issue selagraph/selagraph#45 and the Metanorma, MXG and
+  model-library issues it names — the implementation tracker.
+
+[bibliography]
+== Bibliography
+
+* [[[core-1-language,Core I]]] Selagraph Core I, The language
+* [[[core-2-models,Core II]]] Selagraph Core II, Models and evaluation
+* [[[ext-1-vocabulary,Extension 1]]] Selagraph Extension 1, Model import and vocabulary
+* [[[ext-2-surfaces,Extension 2]]] Selagraph Extension 2, Surfaces and data
+* [[[ext-9-domains,Extension 9]]] Selagraph Extension 9, Domain models
+* [[[g1-migration,G1]]] Selagraph G1, Coming from AsciiDoc, Markdown, and RST
+* [[[g3-model-authoring,G3]]] Selagraph G3, Authoring a model in LML
+* [[[g5-toolchain,G5]]] Selagraph G5, The toolchain
+* [[[g6-interchange,G6]]] Selagraph G6, Canonical LML interchange and Primmel interoperability
+* [[[r1-syntax,R1]]] Selagraph R1, Syntax reference card
+* [[[r5-model-library,R5]]] Selagraph R5, Model library catalogue
+* [[[alignment-standards,A1]]] Selagraph A1, Standards alignment and roadmap

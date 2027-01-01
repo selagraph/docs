@@ -75,6 +75,7 @@ DOC_SUMMARIES = {
     "g9": "G9 — security guide: classification, protection, keys, views, chain anchors and the threat model.",
     "g10": "G10 — accessibility guide: accessible projections, WCAG 2.2 AA, PDF/UA and the ACR worksheet.",
     "g11": "G11 — localization guide: locale, localized values, messages, ruby, transliteration, XLIFF 2.2 and MF2.",
+    "g12": "G12 — Metanorma and MXG input: .sel as a Metanorma source, typed sections and blocks, includes, MXG collections, .selm profile packages, limitations and AsciiDoc migration.",
     "policy": "P1 — versioning, stability and change control: editions, revisions, status, stability policy, C ABI policy, errata and change requests.",
     "alignment": "A1 — standards alignment and roadmap: target ecosystems, interoperability commitments and roadmap.",
 }

@@ -158,6 +158,7 @@ selagraph completions zsh
 - `sources/g9/document.adoc` — G9 security guide (`protect`, views, chain)
 - `sources/g10/document.adoc` — G10 accessibility guide (`alt`, WCAG 2.2 AA, PDF/UA)
 - `sources/g11/document.adoc` — G11 localization guide (locale, messages, XLIFF/MF2)
+- `sources/g12/document.adoc` — G12 Metanorma and MXG input guide (.sel as a Metanorma source, MXG file:metanorma+selagraph, .selm profile/config packages)
 - `sources/policy/document.adoc` — P1 versioning, stability and change control
 
 ## Guard rails

@@ -127,8 +127,10 @@ executable, they are delegated to the evaluator that owns them (Extension 12,
 
 | Metanorma and AsciiDoc
 | the `iso-standard`, `standoc` and `basicdoc` models; the AsciiDoc document
-  surface; the AsciiDoc projection and its loss report
-| Extension 2, 9; G1; G5
+  surface; the AsciiDoc projection and its loss report; Selagraph `.sel` as a
+  Metanorma source through the Ceradoc Selagraph spoke and the Metanorma
+  document builder, and `file:metanorma+selagraph` in MXG collections
+| Extension 2, 9; G1; G5; G12
 |===
 
 === Topic authoring and technical documentation
@@ -289,6 +291,17 @@ already normative.
   XLIFF 2.2 shipped by the reference engine 0.0.20
 | harden the exchange adapters against the official schemas and close fidelity
   gaps (selagraph/selagraph-rs#180)
+| Metanorma and MXG input
+| the Phase 1 pilot: `.sel` sources parsed through the Ceradoc Selagraph spoke
+  to the CoreModel and compiled through the Metanorma document model front
+  end, and `file:metanorma+selagraph` accepted in MXG collections
+  (ceradoc/ceradoc-ruby#847; metanorma/metanorma#2199; metanorma/mxg#127)
+| complete lowering and semantic-XML/HTML parity (metanorma/metanorma#2202),
+  Metanorma flavor `.selm` profiles (metanorma/metanorma#2203;
+  selagraph/selagraph-models#13), direct model fill-in
+  (metanorma/metanorma#2204), MXG pilot parity and mixed-collection gates
+  (metanorma/mxg#128), MXG configuration in Selagraph
+  (metanorma/mxg#129; selagraph/selagraph-models#14); G12
 | Accessibility and localization outputs
 | accessible HTML/SVG/PDF and EPUB 3 projections, WCAG 2.2 AA and PDF/UA-2
   checks, the ACR artifact, XLIFF 2.2 export/import and MF2 bundles shipped by
@@ -340,6 +353,8 @@ already normative.
   guide.
 * Selagraph G10, Accessibility guide and G11, Localization guide — the
   accessibility and localization workflows.
+* Selagraph G12, Metanorma and MXG input — the authoring, compile and
+  collection path for `.sel` sources.
 * Selagraph G5, The toolchain — the converter, the projections and the IANA
   dossier.
 * The 2027 compliance kits
@@ -363,4 +378,5 @@ already normative.
 * [[[ext-12-interchange,Extension 12]]] Selagraph Extension 12, Canonical LML profiles and interchange
 * [[[r5-model-library,R5]]] Selagraph R5, Model library catalogue
 * [[[g5-toolchain,G5]]] Selagraph G5, The toolchain
+* [[[g12-metanorma-mxg,G12]]] Selagraph G12, Metanorma and MXG input
 * [[[policy-versioning,P1]]] Selagraph P1, Versioning, stability and change control
