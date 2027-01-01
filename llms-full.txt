@@ -26488,8 +26488,13 @@ selagraph/testsuite/
   samples/               the syntax-v2 sample corpus of G4 (one sample per feature)
   schema/case.schema.json
   schemas/               the schemas the data cases validate against
+  traceability/          the clause and SHALL crosswalk, coverage policy and report
+  matrix/                the per-runtime conformance matrix (yaml, schema, md, json)
   tools/validate.py      the gate
   tools/canonical_lml.py the canonical LML and profile manifest checks of the gate
+  tools/clauses.py       the clause and SHALL crosswalk generator and check
+  tools/coverage.py      the clause and SHALL coverage report and gate
+  tools/matrix.py        the conformance matrix validator, recorder and renderer
 ```
 
 
@@ -26503,9 +26508,17 @@ it. The gate (`tools/validate.py`) checks the manifest, the layout, every case
 against the schema, the uniqueness and the prefix of every identifier, the
 schemas and fixtures a case names, the model index checksums, the canonical LML
 interchange fixtures (canonicalization, the fixed point, the valid manifests
-and the malformed and mismatched manifests) and the schemas a case names; a
-runtime's CI runs it before its runner. The suite also carries the syntax-v2
-sample corpus (`samples/`, G4): every runtime parses every sample green.
+and the malformed and mismatched manifests), the schemas a case names and the
+clause/SHALL traceability crosswalk (every case clause resolves in
+`traceability/clauses.yaml`, every SHALL statement belongs to a clause and
+every alias resolves); a runtime's CI runs it before its runner. The suite also
+carries its clause/SHALL traceability lock and coverage report
+(`traceability/`), the per-runtime conformance matrix (`matrix/`) and the
+syntax-v2 sample corpus (`samples/`, G4): every runtime parses every sample
+green. `tools/coverage.py --check` enforces the per-document clause and SHALL
+coverage targets, `tools/matrix.py check` validates the conformance matrix, and
+`tools/clauses.py check --docs <path>` verifies the crosswalk against the
+specification sources.
 
 <a id="implementation-notes-3"></a>
 #### Implementation notes
@@ -26553,10 +26566,10 @@ engine      the four classes together; every case of the suite, including the
 
 ====
 
-At the time of this edition the suite holds 508 cases across the 16 documents
+At the time of this edition the suite holds 527 cases across the 16 documents
 of the manifest, including 23 interchange cases in 7 clause files; the
-cumulative classes stand at reader 18, evaluator 38, validator 101, projector
-137 and engine 508.
+cumulative classes stand at reader 25, evaluator 49, validator 114, projector
+151 and engine 527.
 
 <a id="implementation-notes-4"></a>
 #### Implementation notes
@@ -28242,10 +28255,12 @@ Core I and R7, `evaluator` adds the evaluate cases of Core I and Core II,
 `validator` adds the validation cases, `projector` adds the projection cases,
 and `engine` (the default) runs every case. The published conformance suite,
 [selagraph/testsuite](https://github.com/selagraph/testsuite),
-carries 508 cases across all 16 documents of the manifest, including the 23
+carries 527 cases across all 16 documents of the manifest, including the 23
 canonical LML and profile interchange cases of Extension 12, the profile and
 model-library cases and extension fixture cases; the cumulative classes stand
-at reader 18, evaluator 38, validator 101, projector 137 and engine 508. Its
+at reader 25, evaluator 49, validator 114, projector 151 and engine 527. The
+suite also carries its clause/SHALL traceability lock and coverage report
+(`traceability/`) and the per-runtime conformance matrix (`matrix/`). Its
 sample corpus mirrors `selagraph/docs` `samples/`: the 21 syntax-v2 samples,
 the reference document `rice.sel`, and the three change samples.
 

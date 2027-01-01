@@ -15013,119 +15013,119 @@
           "anchor": "notes-2",
           "title": "Notes",
           "level": 3,
-          "line": 195
+          "line": 200
         },
         {
           "id": "r8#implementation-notes-3",
           "anchor": "implementation-notes-3",
           "title": "Implementation notes",
           "level": 3,
-          "line": 207
+          "line": 220
         },
         {
           "id": "r8#the-manifest",
           "anchor": "the-manifest",
           "title": "The manifest",
           "level": 2,
-          "line": 216
+          "line": 229
         },
         {
           "id": "r8#conformance-classes",
           "anchor": "conformance-classes",
           "title": "Conformance classes",
           "level": 2,
-          "line": 231
+          "line": 244
         },
         {
           "id": "r8#implementation-notes-4",
           "anchor": "implementation-notes-4",
           "title": "Implementation notes",
           "level": 3,
-          "line": 252
+          "line": 265
         },
         {
           "id": "r8#running-the-suite",
           "anchor": "running-the-suite",
           "title": "Running the suite",
           "level": 1,
-          "line": 272
+          "line": 285
         },
         {
           "id": "r8#the-runner",
           "anchor": "the-runner",
           "title": "The runner",
           "level": 2,
-          "line": 274
+          "line": 287
         },
         {
           "id": "r8#implementation-notes-5",
           "anchor": "implementation-notes-5",
           "title": "Implementation notes",
           "level": 3,
-          "line": 298
+          "line": 311
         },
         {
           "id": "r8#examples-in-the-specifications",
           "anchor": "examples-in-the-specifications",
           "title": "Examples in the specifications",
           "level": 1,
-          "line": 306
+          "line": 319
         },
         {
           "id": "r8#from-an-example-to-a-test-case",
           "anchor": "from-an-example-to-a-test-case",
           "title": "From an example to a test case",
           "level": 2,
-          "line": 308
+          "line": 321
         },
         {
           "id": "r8#purpose-3",
           "anchor": "purpose-3",
           "title": "Purpose",
           "level": 3,
-          "line": 310
+          "line": 323
         },
         {
           "id": "r8#syntax-3",
           "anchor": "syntax-3",
           "title": "Syntax",
           "level": 3,
-          "line": 316
+          "line": 329
         },
         {
           "id": "r8#notes-3",
           "anchor": "notes-3",
           "title": "Notes",
           "level": 3,
-          "line": 335
+          "line": 348
         },
         {
           "id": "r8#implementation-notes-6",
           "anchor": "implementation-notes-6",
           "title": "Implementation notes",
           "level": 3,
-          "line": 340
+          "line": 353
         },
         {
           "id": "r8#conformance-2",
           "anchor": "conformance-2",
           "title": "Conformance",
           "level": 1,
-          "line": 347
+          "line": 360
         },
         {
           "id": "r8#bibliography",
           "anchor": "bibliography",
           "title": "Bibliography",
           "level": 1,
-          "line": 353
+          "line": 366
         },
         {
           "id": "r8#bibliography-2",
           "anchor": "bibliography-2",
           "title": "Bibliography",
           "level": 1,
-          "line": 356
+          "line": 369
         }
       ]
     },
@@ -15687,14 +15687,14 @@
           "anchor": "where-to-go-next",
           "title": "Where to go next",
           "level": 1,
-          "line": 457
+          "line": 459
         },
         {
           "id": "g5#bibliography",
           "anchor": "bibliography",
           "title": "Bibliography",
           "level": 1,
-          "line": 465
+          "line": 467
         }
       ]
     },
