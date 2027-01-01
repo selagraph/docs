@@ -59,7 +59,7 @@ specification artifacts. Read this file before editing.
 
 ## Workflows with the `selagraph` CLI
 
-The released CLI (0.0.21 for Edition 1.0) runs the engine verbs. Install it
+The released CLI (0.0.22 for Edition 1.0) runs the engine verbs. Install it
 from the release assets of `selagraph/selagraph-rs`.
 
 ### check

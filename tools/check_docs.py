@@ -424,8 +424,8 @@ def check_links(p: Problems) -> None:
         "standards-liaison",
         "https://www.selagraph.org/docs/documents/core-1/document.html",
         "https://www.selagraph.org/docs/documents/g5/document.html",
-        "https://github.com/selagraph/selagraph-rs/releases/tag/selagraph-v0.0.21",
-        "https://github.com/selagraph/selagraph-rs/releases/tag/selagraph-cli-v0.0.21",
+        "https://github.com/selagraph/selagraph-rs/releases/tag/selagraph-v0.0.22",
+        "https://github.com/selagraph/selagraph-rs/releases/tag/selagraph-cli-v0.0.22",
         "docs-v1.0",
     ]:
         p.check(needle in record, f"iana/submission-record.yaml: missing {needle!r}")
@@ -436,13 +436,13 @@ def check_links(p: Problems) -> None:
             "https://www.selagraph.org/docs/documents/core-1/document.html",
             "https://www.selagraph.org/docs/documents/g5/document.html",
             "https://www.selagraph.org/docs/",
-            "https://github.com/selagraph/selagraph-rs/releases/tag/selagraph-v0.0.21",
-            "https://github.com/selagraph/selagraph-rs/releases/tag/selagraph-cli-v0.0.21",
+            "https://github.com/selagraph/selagraph-rs/releases/tag/selagraph-v0.0.22",
+            "https://github.com/selagraph/selagraph-rs/releases/tag/selagraph-cli-v0.0.22",
             "named primary contact",
         ]:
             p.check(needle in text, f"{name}: missing {needle!r}")
     iana_readme = read("iana/README.adoc")
-    for needle in ["Owner approval boundary", "Pre-submission checklist", "github-linguist/linguist", "not submitted", "0.0.21"]:
+    for needle in ["Owner approval boundary", "Pre-submission checklist", "github-linguist/linguist", "not submitted", "0.0.22"]:
         p.check(needle in iana_readme, f"iana/README.adoc: missing {needle!r}")
 
     # Policy document must state the C ABI macro/function and the final

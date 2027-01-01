@@ -36,7 +36,7 @@ required_before_submission:
   - owner approval recorded in owner_approval (status: approved)
   - named primary contact person and monitored email address in contact
   - confirm the Edition 1.0 published specification URLs resolve
-    (https://www.selagraph.org/docs/) and the 0.0.21 reference release URLs
+    (https://www.selagraph.org/docs/) and the 0.0.22 reference release URLs
     resolve
   - confirm the edition tag docs-v1.0 resolves if a source-at-tag URL is used
     (creating the tag is a maintainer action; P1)
@@ -72,10 +72,10 @@ published_specification:
   tag_url: https://github.com/selagraph/docs/blob/docs-v1.0/sources/core-1/document.adoc
   tag_status: pending-maintainer-tag
 references:
-  engine_version: "0.0.21"
-  engine_release: https://github.com/selagraph/selagraph-rs/releases/tag/selagraph-v0.0.21
-  cli_release: https://github.com/selagraph/selagraph-rs/releases/tag/selagraph-cli-v0.0.21
-  cli_download: https://github.com/selagraph/selagraph-rs/releases/download/selagraph-cli-v0.0.21/selagraph-x86_64-unknown-linux-musl.tar.gz
+  engine_version: "0.0.22"
+  engine_release: https://github.com/selagraph/selagraph-rs/releases/tag/selagraph-v0.0.22
+  cli_release: https://github.com/selagraph/selagraph-rs/releases/tag/selagraph-cli-v0.0.22
+  cli_download: https://github.com/selagraph/selagraph-rs/releases/download/selagraph-cli-v0.0.22/selagraph-x86_64-unknown-linux-musl.tar.gz
   models_registry: https://github.com/selagraph/selagraph-models/tree/main/registry
   testsuite: https://github.com/selagraph/testsuite
   grammar_artifact: https://github.com/selagraph/docs/tree/main/artifacts/grammar/
