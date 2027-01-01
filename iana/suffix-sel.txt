@@ -49,10 +49,10 @@ Published specification:
 Applications that use this media type:
   Selagraph engines, language servers, editors, build and projection
   pipelines that wrap Selagraph documents in a vendor media type.
-  Reference engine 0.0.21:
-    https://github.com/selagraph/selagraph-rs/releases/tag/selagraph-v0.0.21
-  Reference CLI 0.0.21:
-    https://github.com/selagraph/selagraph-rs/releases/tag/selagraph-cli-v0.0.21
+  Reference engine 0.0.22:
+    https://github.com/selagraph/selagraph-rs/releases/tag/selagraph-v0.0.22
+  Reference CLI 0.0.22:
+    https://github.com/selagraph/selagraph-rs/releases/tag/selagraph-cli-v0.0.22
 
 Fragment identifier considerations:
   None.

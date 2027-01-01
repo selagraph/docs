@@ -60,13 +60,13 @@ Published specification:
 
 Applications that use this media type:
   Selagraph engines, language servers and editors (the reference engine
-  selagraph-rs 0.0.21 and its CLI `selagraph lsp`), the tree-sitter grammar
+  selagraph-rs 0.0.22 and its CLI `selagraph lsp`), the tree-sitter grammar
   and VS Code extension, the conformance suite, and projection targets that
   consume Selagraph source documents.
-  Reference engine 0.0.21:
-    https://github.com/selagraph/selagraph-rs/releases/tag/selagraph-v0.0.21
-  Reference CLI 0.0.21:
-    https://github.com/selagraph/selagraph-rs/releases/tag/selagraph-cli-v0.0.21
+  Reference engine 0.0.22:
+    https://github.com/selagraph/selagraph-rs/releases/tag/selagraph-v0.0.22
+  Reference CLI 0.0.22:
+    https://github.com/selagraph/selagraph-rs/releases/tag/selagraph-cli-v0.0.22
 
 Fragment identifier considerations:
   None. Identifiers of the form `#id` and `#id.slot` are document-internal

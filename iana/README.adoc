@@ -39,7 +39,7 @@ RFC 6838 requires for file extensions.
 | Status | not submitted
 | Dossier | submission-ready
 | Edition | Selagraph Edition 1.0, rev. 2027-01-01
-| Reference release | selagraph-rs 0.0.21 and selagraph-cli 0.0.21
+| Reference release | selagraph-rs 0.0.22 and selagraph-cli 0.0.22
 | Prepared | 2027-01-01
 | Required before submission | owner approval; a named primary contact person
   and monitored email address; confirmation that the Edition 1.0 published
@@ -129,9 +129,9 @@ maintainers' account. The exact owner approval boundary is recorded in
 | ready
 | `https://www.selagraph.org/docs/`, `/docs/documents/core-1/document.html`, `/docs/documents/g5/document.html`
 
-| Reference release 0.0.21 URLs resolve
+| Reference release 0.0.22 URLs resolve
 | ready
-| `selagraph-v0.0.21` and `selagraph-cli-v0.0.21` releases
+| `selagraph-v0.0.22` and `selagraph-cli-v0.0.22` releases
 
 | Owner approval of the exact submission text
 | pending
@@ -172,7 +172,7 @@ registration). To submit, the owner first:
   URLs (`https://www.selagraph.org/docs/` and the Core I and G5 document
   pages) resolve, and the edition tag `docs-v1.0` resolves when a
   source-at-tag URL is used (the tag is a maintainer-created tag; P1); the
-  0.0.21 reference release URLs resolve.
+  0.0.22 reference release URLs resolve.
 . Then sends the two registrations from the maintainers' account to
   `iana@iana.org` (and the `media-types@iana.org` review list), following the
   IANA media type registration process.
@@ -194,8 +194,8 @@ registration). To submit, the owner first:
 | Grammar | Selagraph R7, *Grammar reference*; standalone artifact https://github.com/selagraph/docs/tree/main/artifacts/grammar/[`artifacts/grammar/`] (EBNF, ABNF, tree-sitter-shaped JSON)
 | Versioning and stability | Selagraph P1, *Versioning, stability and change control*
 | Standards alignment | Selagraph A1, *Standards alignment and roadmap*
-| Reference engine 0.0.21 | https://github.com/selagraph/selagraph-rs/releases/tag/selagraph-v0.0.21
-| Reference CLI 0.0.21 | https://github.com/selagraph/selagraph-rs/releases/tag/selagraph-cli-v0.0.21
+| Reference engine 0.0.22 | https://github.com/selagraph/selagraph-rs/releases/tag/selagraph-v0.0.22
+| Reference CLI 0.0.22 | https://github.com/selagraph/selagraph-rs/releases/tag/selagraph-cli-v0.0.22
 | Standard model library (27 R5 models and profiles) | https://github.com/selagraph/selagraph-models/tree/main/registry
 | Conformance suite | https://github.com/selagraph/testsuite
 |===
