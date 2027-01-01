@@ -29,17 +29,22 @@ Selagraph is a first-class input syntax for Metanorma and MXG (program:
 selagraph/selagraph#45). A document authored in `.sel` parses through the
 Ceradoc Selagraph spoke to the canonical CoreModel, compiles through the
 Metanorma document model front end, and runs through the MXG collection
-pipelines. The longer-term path fills the Metanorma and MXG models directly
-from a Selagraph document through the model's own mappings; it is not
-implemented yet.
+pipelines. A model-native path fills the Metanorma document model directly
+from a Selagraph document through the model's own mappings; it is implemented
+as an experimental backend gated against the CoreModel/Builder parity suite
+(metanorma/metanorma#2204), while the CoreModel/Builder path remains the
+compatibility default.
 
 At Edition 1.0 the support is a pilot. The Phase 1 stack is carried by
 ceradoc/ceradoc-ruby#847, metanorma/metanorma#2199 and metanorma/mxg#127.
-Semantic-XML and HTML parity with the AsciiDoc front end is not yet gated
-(metanorma/metanorma#2202), the Metanorma flavor profile packages are not yet
-published (metanorma/metanorma#2203; selagraph/selagraph-models#13), and the
-MXG pilot collection and configuration work is open (metanorma/mxg#128;
-metanorma/mxg#129; selagraph/selagraph-models#14).
+Paired AsciiDoc/Selagraph semantic-XML parity fixtures cover sections, inline
+markup, lists, tables (columns, headers and spans), source callouts, terms and
+bibliography (metanorma/metanorma#2202). The Metanorma document-profile
+packages are published in the selagraph-models registry with localized title
+regions (metanorma/metanorma#2203; selagraph/selagraph-models#13), and the MXG
+configuration model package, config loader and multi-file pilot are on the
+MXG branch (metanorma/mxg#128; metanorma/mxg#129;
+selagraph/selagraph-models#14).
 
 This guide states the supported surface, the boundary between Ceradoc,
 Metanorma and MXG, the model packages, the current limitations and the
@@ -287,11 +292,13 @@ type: iso-standard.section.foreword
 title-from: iso-standard.foreword
 ----
 
-A literal heading title overrides the region. In the Metanorma pilot adapter
-the section title is carried from the `.sel` heading; the complete Metanorma
-flavor profile packages with the localized boilerplate title regions are
-pending (metanorma/metanorma#2203; selagraph/selagraph-models#13), so during
-the pilot write the title or import a model that declares the region.
+A literal heading title overrides the region. The Metanorma adapter resolves
+`title-from` (and the `~~ { module.region }` heading spelling) against the
+localized region titles of imported `.selm` profile models and the Metanorma
+i18n label packs, selecting the document locale with base-language and
+English fallbacks (metanorma/metanorma#2203). When no literal title or
+`title-from` is written, a boilerplate type such as
+`iso-standard.section.foreword` resolves its class region automatically.
 
 === Typed blocks
 
@@ -498,39 +505,40 @@ The packages of the path are:
 | published — selagraph/selagraph-models; R5
 
 | Metanorma flavor profiles
-| per-flavor `.selm` packages (`iso`, `iho`, `bipm`, `pdfa`, `generic`)
-  generated from the executable Metanorma document models and the standoc
-  `.lml` vocabulary: document root, sections, blocks, inline roles,
-  metadata/bibdata (Relaton identifiers, contributors and dates, Pubid
-  identifiers) and localized boilerplate title regions; the flavor packages'
-  `inputs/` and `model/` declarations name the Selagraph binding
-| planned — selagraph/selagraph-models#13; metanorma/metanorma#2203
+| canonical `metanorma` and per-flavor `.selm` packages (`metanorma-iso`,
+  `metanorma-iho`, `metanorma-bipm`, `metanorma-pdfa`, `metanorma-generic`)
+  with document root, sections, blocks, inline roles, metadata/bibdata and
+  localized English/French boilerplate title regions, generated from the
+  executable Metanorma document models
+| published — 1.0.0 in selagraph/selagraph-models; metanorma/metanorma#2203
 
 | MXG configuration
-| the `NextGraph::Config::*` and `NextGraph::Projection::*` vocabulary as a
-  `.selm` package (or per-file `.selm` modules) with root and key mappings for
-  `Config::File`; the LML generated set remains the single source of truth
-| planned — selagraph/selagraph-models#14; metanorma/mxg#129
+| the `NextGraph::Config::*` and `NextGraph::Projection::*` vocabulary as the
+  `mxg` 1.0.0 `.selm` package with root, attribute, cardinality, default,
+  pattern and key mappings for `Config::File`; the LML generated set remains
+  the single source of truth
+| published — selagraph/selagraph-models#14; metanorma/mxg#129
 |===
 
-The Metanorma flavor package work selects the profile with
-`use <flavor> from "<path>.selm"` and maps it onto the existing
+The Metanorma flavor packages select the profile with
+`use <flavor> from "<path>.selm"` and map it onto the existing
 `mn-document-class` and `DocumentProfile` path, including title delegation
-(`~~ { iso-standard.foreword }`), wrong-role and content diagnostics and
-localized titles (metanorma/metanorma#2203). The proposed namespace is
-`https://www.selagraph.org/ns/metanorma#` or a flavor namespace, with the
-registry entries carrying checksums, provenance, catalogue and transparency
-records (selagraph/selagraph-models#13).
+(`title-from: iso-standard.foreword` or `~~ { iso-standard.foreword }`) and
+localized titles (metanorma/metanorma#2203). The canonical namespace is
+`https://www.selagraph.org/ns/metanorma#`, with per-flavor namespaces such as
+`https://www.selagraph.org/ns/metanorma-iso#`; the registry entries carry
+checksums, provenance, catalogue and transparency records
+(selagraph/selagraph-models#13).
 
-The MXG configuration package will be generated from the LML schema set, which
-stays the single source of truth, with the package location, root type and
-materialization path documented for MXG (selagraph/selagraph-models#14). The
-config syntax adapter will read a `.sel` config document through the Selagraph
-parser, evaluator and materializer into `Config::File` through lutaml-model
-serialization, support `include` in config composition and self-declared config
-kind and model, and keep YAML as the compatibility carrier; the MXG projection
-language remains authoritative and Selagraph evaluation only produces config
-values and nodes (metanorma/mxg#129).
+The MXG configuration package is generated deterministically from the LML
+schema set, which stays the single source of truth, with the package location,
+root type and materialization path documented for MXG
+(selagraph/selagraph-models#14). The config syntax adapter reads a `.sel`
+config document through the Selagraph parser into `Config::File` through
+lutaml-model serialization, supports `include` in config composition and
+self-declared config kind and model, and keeps YAML as the compatibility
+carrier; the MXG projection language remains authoritative and Selagraph
+evaluation only produces config values and nodes (metanorma/mxg#129).
 
 == The Ceradoc, Metanorma and MXG boundary
 
@@ -573,8 +581,8 @@ delegates the others:
 | Selagraph engine and model library (`selagraph/selagraph-rs`,
   `selagraph/selagraph-models`, and this specification series)
 | the language grammar, semantics, check, evaluation and projections; the
-  `.selm` model files and the registry; the direct model-fill materialization
-  backend (planned)
+  `.selm` model files and the registry; the direct transfer-model
+  materialization backend (experimental, in Metanorma)
 | not the Metanorma compiler and not the MXG collection runner; the Metanorma
   flavor and MXG configuration packages are published by the model library
   but specified across the Metanorma, MXG and Selagraph projects
@@ -834,8 +842,9 @@ The adapter's current lowering shapes the migration expectations:
 | inline construct
 
 | `\|===` table
-| `{ type: table, header-rows: 1 \| … }`
-| simple pipe rows in the pilot; spans, cell styles and columns pending
+| `{ type: table, header-rows: 1 \| … }` or a PSV table
+| PSV tables preserve cols, header rows, colspans, rowspans, cell styles and
+  column alignment; typed tables lower simple pipe rows
 
 | `term:: definition`
 | `{ type: definition, term: …, definition: … }`
@@ -854,11 +863,13 @@ The adapter's current lowering shapes the migration expectations:
 | `ReviewerBlock`
 |===
 
-The paired semantic-XML/HTML equivalence harness and fixtures are pending
-(metanorma/metanorma#2202). Until they are in place, compare the compiled
-outputs of the pair manually and review the differences; do not claim that a
-migrated document is equivalent to its AsciiDoc source until the parity gate
-passes.
+The paired semantic-XML equivalence fixtures
+(`spec/metanorma/document/builder/selagraph_parity_spec.rb`) compare the
+compiled semantic XML of `.adoc` and `.sel` sources with generated IDs
+normalized, covering sections, inline markup, lists, tables, callouts, terms
+and bibliography (metanorma/metanorma#2202). Review every remaining
+difference before claiming equivalence for constructs outside the paired
+fixtures.
 
 == Current limitations
 
@@ -869,61 +880,59 @@ passes.
 | Pilot stack
 | the Metanorma and MXG input path is a pilot carried by
   ceradoc/ceradoc-ruby#847, metanorma/metanorma#2199 and metanorma/mxg#127;
-  semantic-XML/HTML parity with AsciiDoc is not gated
+  paired parity fixtures gate sections, inline markup, lists, tables, source
+  callouts, terms and bibliography
 | selagraph/selagraph#45; metanorma/metanorma#2202
 
 | Typed blocks and inlines
 | only the listed type values lower; an unrecognised typed block remains a
-  `TypedBlock` and the builder fails with `UnsupportedNode`; tables are simple
-  pipe rows; complete lowering of tables (colspans, rowspans, cell styles,
-  cols), lists, examples, source blocks, callouts, footnotes and
-  cross-references, terms and bibliography is pending
+  `TypedBlock` and the builder fails with `UnsupportedNode`; advanced table
+  edge cases and the full AsciiDoc inline vocabulary remain outside the
+  paired fixtures
 | metanorma/metanorma#2202
 
 | Diagnostics and parity harness
-| source spans and diagnostics carrying both Ceradoc and Metanorma codes, and
-  the paired `.adoc`/`.sel` equivalence harness and fixtures, are pending
+| paired `.adoc`/`.sel` semantic-XML fixtures cover the agreed corpus; source
+  spans and diagnostics carrying both Ceradoc and Metanorma codes are
+  partially carried and extended per construct
 | metanorma/metanorma#2202
 
 | Metanorma CLI
-| the compile plumbing (`Metanorma::Compile`, `Input::Document`, the compile
-  contract, the validator and the collection source compiler) accepts `.sel`;
-  end-to-end `metanorma compile doc.sel` is an acceptance item of the parity
-  issue
+| `metanorma compile doc.sel` is supported: the compile contract, validator,
+  collection source compiler and CLI detect `.sel` over the default AsciiDoc
+  format
 | metanorma/metanorma#2202
 
 | Metanorma flavor profiles
-| the per-flavor `.selm` packages with localized boilerplate title regions and
-  `use <flavor> from "<path>.selm"` profile selection are not published;
-  declare the flavor in metadata and write type values and titles
+| the per-flavor `.selm` packages are published with localized title regions;
+  the adapter resolves `use <flavor> from "<path>.selm"` and title delegation
+  against them and the Metanorma i18n label packs
 | metanorma/metanorma#2203; selagraph/selagraph-models#13
 
 | Direct fill-in
-| the model-native path — LML transfer models generated from the Metanorma
-  document model, a direct materialization backend and rules, derives and
-  templates for model-driven content — is not implemented; the
-  CoreModel/Builder path is the compatibility front end
+| the experimental model-native path — a generated LML transfer model, a
+  direct materialization backend and Selagraph rule evaluation — is gated
+  against the CoreModel/Builder path on the agreed fixture; full builder
+  surface coverage remains to be added before it becomes the default
 | metanorma/metanorma#2204
 
 | MXG collection pilot
-| `file:metanorma+selagraph` is declared and parsed in mixed collections, but
-  an end-to-end `.sel` pilot proving artifact parity with the `.adoc` baseline,
-  mixed collections in the graph, site and PDF gates, and format- and
-  digest-aware render keys are pending; end-to-end MXG compilation also needs
-  the matching Ceradoc and Metanorma changes merged and the MXG lock refreshed
+| `file:metanorma+selagraph`, mixed `.adoc`/`.sel` document sets and the paired
+  pilot build are implemented on the MXG branch; merging the Ceradoc and
+  Metanorma changes and refreshing the MXG lock remains the clean-pin step
 | metanorma/mxg#127; metanorma/mxg#128
 
 | MXG configuration
-| MXG configuration documents authored in Selagraph and the `.selm` config
-  model package are not implemented; YAML remains the compatibility carrier
-  and the MXG projection language remains authoritative
+| Selagraph-authored configuration documents, the `mxg` 1.0.0 model package,
+  `include` composition and a multi-file pilot are implemented on the MXG
+  branch; YAML remains the compatibility carrier and the MXG projection
+  language remains authoritative
 | metanorma/mxg#129; selagraph/selagraph-models#14
 
 | Evaluation
-| the Metanorma and MXG pilot parses `.sel` through the Ceradoc Selagraph
-  spoke to the CoreModel and does not run the Selagraph engine's evaluation,
-  rules, templates or projections; `selagraph check` and `selagraph project`
-  are separate commands
+| the direct backend evaluates Selagraph rules before materializing the
+  transfer model; full derives and templates coverage remains experimental
+  and the CoreModel/Builder path does not evaluate Selagraph expressions
 | metanorma/metanorma#2204
 |===
 

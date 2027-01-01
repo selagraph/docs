@@ -16366,98 +16366,98 @@
           "anchor": "authoring-a-sel-metanorma-source",
           "title": "Authoring a .sel Metanorma source",
           "level": 1,
-          "line": 49
+          "line": 54
         },
         {
           "id": "g12#metadata-and-flavor-declaration",
           "anchor": "metadata-and-flavor-declaration",
           "title": "Metadata and flavor declaration",
           "level": 2,
-          "line": 79
+          "line": 84
         },
         {
           "id": "g12#typed-sections-and-document-profile-type-values",
           "anchor": "typed-sections-and-document-profile-type-values",
           "title": "Typed sections and document-profile type values",
           "level": 2,
-          "line": 212
+          "line": 217
         },
         {
           "id": "g12#typed-blocks",
           "anchor": "typed-blocks",
           "title": "Typed blocks",
           "level": 2,
-          "line": 296
+          "line": 303
         },
         {
           "id": "g12#inline-constructs",
           "anchor": "inline-constructs",
           "title": "Inline constructs",
           "level": 2,
-          "line": 412
+          "line": 419
         },
         {
           "id": "g12#include-syntax",
           "anchor": "include-syntax",
           "title": "Include syntax",
           "level": 2,
-          "line": 433
+          "line": 440
         },
         {
           "id": "g12#model-files-and-document-profiles",
           "anchor": "model-files-and-document-profiles",
           "title": "Model files and document profiles",
           "level": 2,
-          "line": 454
+          "line": 461
         },
         {
           "id": "g12#the-ceradoc-metanorma-and-mxg-boundary",
           "anchor": "the-ceradoc-metanorma-and-mxg-boundary",
           "title": "The Ceradoc, Metanorma and MXG boundary",
           "level": 1,
-          "line": 535
+          "line": 543
         },
         {
           "id": "g12#mxg-collections-and-file-metanorma-selagraph",
           "anchor": "mxg-collections-and-file-metanorma-selagraph",
           "title": "MXG collections and file:metanorma+selagraph",
           "level": 1,
-          "line": 614
+          "line": 622
         },
         {
           "id": "g12#compiling-with-metanorma",
           "anchor": "compiling-with-metanorma",
           "title": "Compiling with Metanorma",
           "level": 1,
-          "line": 688
+          "line": 696
         },
         {
           "id": "g12#migrating-an-asciidoc-metanorma-source",
           "anchor": "migrating-an-asciidoc-metanorma-source",
           "title": "Migrating an AsciiDoc Metanorma source",
           "level": 1,
-          "line": 742
+          "line": 750
         },
         {
           "id": "g12#current-limitations",
           "anchor": "current-limitations",
           "title": "Current limitations",
           "level": 1,
-          "line": 863
+          "line": 874
         },
         {
           "id": "g12#where-to-go-next",
           "anchor": "where-to-go-next",
           "title": "Where to go next",
           "level": 1,
-          "line": 930
+          "line": 939
         },
         {
           "id": "g12#bibliography",
           "anchor": "bibliography",
           "title": "Bibliography",
           "level": 1,
-          "line": 953
+          "line": 962
         }
       ]
     },
