@@ -819,7 +819,7 @@ The adapter's current lowering shapes the migration expectations:
 
 | `[type=scope]` and `== Scope`
 | `~~ Scope` and `type: iso-standard.section.scope`
-| profile label `scope`; inline title markup preserved
+| profile label `scope`; literal heading titles override delegated regions
 
 | `[NOTE]` or `NOTE:`
 | `{ type: admonition, kind: note \| … }`

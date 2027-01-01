@@ -30796,7 +30796,7 @@ The adapter's current lowering shapes the migration expectations:
 | --- | --- | --- |
 | `:mn-document-class: generic` | `meta { mn-document-class: generic }` | flavor aliases in **Metadata and flavor declaration** |
 | `:docnumber: 17301`, `:language: en` | `meta { docnumber: 17301 language: en }` or `bibdata { … }` | the adapter maps both to the flat header attributes |
-| `[type=scope]` and `== Scope` | `~~ Scope` and `type: iso-standard.section.scope` | profile label `scope`; inline title markup preserved |
+| `[type=scope]` and `== Scope` | `~~ Scope` and `type: iso-standard.section.scope` | profile label `scope`; literal heading titles override delegated regions |
 | `[NOTE]` or `NOTE:` | `{ type: admonition, kind: note \| … }` | `AnnotationBlock` |
 | fenced code or `[source,ruby]` | a fence or `{ type: code, surface: ruby \| … }` | the typed block lowers to `SourceBlock` |
 | `stem:[t_90]` | `{ type: math.formula, surface: asciimath \| t_90 }` | `StemBlock` |
