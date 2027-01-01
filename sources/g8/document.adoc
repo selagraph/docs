@@ -34,12 +34,14 @@ two parts:
 
 At Edition 1.0 the released toolchain has document surfaces for native
 Selagraph, AsciiDoc, Markdown, reStructuredText, CHAM and Pandoc JSON
-(Extension 2; G5, *The converter*). A DITA or S1000D surface is a roadmap
-item (selagraph/selagraph-rs#149; A1, *Roadmap*). This guide is therefore a
-mapping and migration guide, not a promise that a DITA or S1000D file is
-imported automatically: the text of a topic or data module is converted through
-the AsciiDoc, Markdown or Pandoc JSON surface where it fits, and the typed
-structure is written as the fill-ins below.
+(Extension 2; G5, *The converter*), and the reference engine 0.0.20 adds the
+DITA and S1000D surfaces and exchange adapters (`selagraph convert --from
+dita` or `--from s1000d` and `--to dita` or `--to s1000d`), which report their
+losses; hardening against the official schemas is tracked in
+selagraph/selagraph-rs#180 (A1, *Roadmap*). This guide is the mapping and
+migration path for topic-based content: it maps the structure construct by
+construct, states what imports, what is lost and what remains XML-only, and
+its examples use the AsciiDoc and Selagraph surfaces where they fit.
 
 The guide is informative; the normative statements are Core I, Extension 1,
 Extension 2, Extension 5, Extension 9 and Extension 11.
@@ -308,7 +310,8 @@ they are exercised in the sample corpus CI.
 * Selagraph Extension 11, Collections and multi-document composition — the
   publication and map model.
 * Selagraph A1, Standards alignment and roadmap — the DITA and S1000D
-  alignment and the exchange adapter roadmap.
+  alignment, the exchange adapters and their remaining fidelity gaps
+  (selagraph/selagraph-rs#180).
 
 [bibliography]
 == Bibliography

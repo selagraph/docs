@@ -29,9 +29,8 @@ root classes and the document that specifies it.
 The models of the series that are shipped today are the *standard model
 library*, the repository
 link:https://github.com/selagraph/selagraph-models[selagraph/selagraph-models].
-It carries `iso-standard`, `relaton`, `glossarist`, `pubid`, `units` (the
-`unitsml` family), `edoxen` and `cham` as `.selm` model files: the LutaML LML
-part (namespaces, pass:q[`https://www.selagraph.org/ns/<family>#`], classes,
+It publishes the 27 rows of this catalogue as `.selm` model files: the LutaML
+LML part (namespaces, pass:q[`https://www.selagraph.org/ns/<family>#`], classes,
 attributes, enums, key-value mappings) and the Selagraph model extension
 (regions — delegated titles with translations — and projection profiles).
 
@@ -54,92 +53,117 @@ specification governs.
 
 == Document and knowledge models
 
-[cols="2,3,4,1,2",options="header"]
+[cols="2,3,4,2,2",options="header"]
 |===
 | Model | Root classes | Scope | Spec | Library
 
-| document, basicdoc, standoc, iso-standard | Document, Section, Clause, Annex, Foreword, Introduction, Bibliography, Terms | the document model | 18 | link:https://github.com/selagraph/selagraph-models/tree/main/registry/iso-standard[iso-standard]
+| document, basicdoc, standoc, iso-standard | Document, Section, Term, Requirement, Verification, Admonition, Media, Section.Foreword, Section.Introduction, Section.Scope, Section.Normref, Section.Terms, Section.Clause, Section.Annex | the document model | Extension 9 | link:https://github.com/selagraph/selagraph-models/tree/main/registry/iso-standard[iso-standard]
 
-| requirement, modspec | Requirement, Verification, ConformanceTest | requirements and conformance tests | 18 | —
+| requirement, modspec | Requirement, Verification, ConformanceTest | requirements and conformance tests | Extension 9 | link:https://github.com/selagraph/selagraph-models/tree/main/registry/requirement[requirement], link:https://github.com/selagraph/selagraph-models/tree/main/registry/modspec[modspec]
 
-| glossarist | Concept, Designation, DetailedDefinition, ConceptSource, LocalizedConcept, RelatedConcept, ConceptSystem | terminology | 19 | link:https://github.com/selagraph/selagraph-models/tree/main/registry/glossarist[glossarist]
+| glossarist | Concept, Designation, ExpressionDesignation, DetailedDefinition, ConceptSource, LocalizedConcept, RelatedConcept, ConceptSystem | terminology | Extension 9 | link:https://github.com/selagraph/selagraph-models/tree/main/registry/glossarist[glossarist]
 
-| relaton | BibliographicItem, Citation, DocumentIdentifier, Contributor | bibliography | 19 | link:https://github.com/selagraph/selagraph-models/tree/main/registry/relaton[relaton]
+| relaton | BibliographicItem, Citation, DocumentIdentifier, Contributor | bibliography | Extension 9 | link:https://github.com/selagraph/selagraph-models/tree/main/registry/relaton[relaton]
 
-| pubid | Pubid, Isbn, Iso, Identifier | identifiers | 19 | link:https://github.com/selagraph/selagraph-models/tree/main/registry/pubid[pubid]
+| pubid | Pubid, Isbn, Iso, Identifier | identifiers | Extension 9 | link:https://github.com/selagraph/selagraph-models/tree/main/registry/pubid[pubid]
 
-| genericode | CodeList, Entry | code lists | 19 | —
+| genericode | CodeList, Entry, Column | code lists | Extension 9 | link:https://github.com/selagraph/selagraph-models/tree/main/registry/genericode[genericode]
 |===
 
 == Quantitative and temporal models
 
-[cols="2,3,4,1,2",options="header"]
+[cols="2,3,4,2,2",options="header"]
 |===
 | Model | Root classes | Scope | Spec | Library
 
-| math (plurimath) | Formula | mathematics | 20 | —
+| math (plurimath) | Formula, FormulaTree, Variable | mathematics | Extension 9; Extension 6 | link:https://github.com/selagraph/selagraph-models/tree/main/registry/math[math], link:https://github.com/selagraph/selagraph-models/tree/main/registry/plurimath[plurimath]
 
-| units (unitsml, unitsdb) | Quantity, Unit | units and quantities | 20 | link:https://github.com/selagraph/selagraph-models/tree/main/registry/units[units], link:https://github.com/selagraph/selagraph-models/tree/main/registry/unitsml[unitsml]
+| units (unitsml, unitsdb) | Quantity, Unit, Dimension, Prefix, UnitSystem, QuantityKind | units and quantities | Extension 9; Extension 6 | link:https://github.com/selagraph/selagraph-models/tree/main/registry/units[units], link:https://github.com/selagraph/selagraph-models/tree/main/registry/unitsml[unitsml]
 
-| chem (asciichem, chemicalml, chemomer) | Substance, Formula, Reaction | chemistry | 20 | —
+| chem (asciichem, chemicalml, chemomer) | Substance, Formula, Reaction | chemistry | Extension 9 | link:https://github.com/selagraph/selagraph-models/tree/main/registry/chem[chem]
 
-| date, era, han | Date, Era, HanDate | dates and calendars | 20 | —
+| date, era, han | Date, Era, HanDate, Han, HanEra | dates and calendars | Extension 9; Extension 6 | link:https://github.com/selagraph/selagraph-models/tree/main/registry/date[date], link:https://github.com/selagraph/selagraph-models/tree/main/registry/era[era], link:https://github.com/selagraph/selagraph-models/tree/main/registry/han[han]
 
-| version (versionian) | Version, VersionScheme | versions | 20 | —
+| version (versionian) | Version, VersionScheme, Scheme | versions | Extension 9; Extension 6 | link:https://github.com/selagraph/selagraph-models/tree/main/registry/version[version]
 |===
 
 == Visual models
 
-[cols="2,3,4,1,2",options="header"]
+[cols="2,3,4,2,2",options="header"]
 |===
 | Model | Root classes | Scope | Spec | Library
 
-| diagram (etassia) | Diagram, Node, Edge | diagrams | 21 | —
+| diagram (etassia) | Diagram, Node, Edge | diagrams | Extension 9; Extension 2 | link:https://github.com/selagraph/selagraph-models/tree/main/registry/diagram[diagram]
 
-| vector (eikogram) | Graphic, Shape, Path | vector graphics | 21 | —
+| vector (eikogram) | Graphic, Shape, Path | vector graphics | Extension 9 | link:https://github.com/selagraph/selagraph-models/tree/main/registry/vector[vector]
 
-| raster (eikopixel) | Image | raster images | 21 | —
+| raster (eikopixel) | Image | raster images | Extension 9 | link:https://github.com/selagraph/selagraph-models/tree/main/registry/raster[raster]
 
-| matrix (eikomatrix) | Symbol | matrix symbols, QR | 21 | —
+| matrix (eikomatrix) | Symbol | matrix symbols, QR | Extension 9 | link:https://github.com/selagraph/selagraph-models/tree/main/registry/matrix[matrix]
 
-| claricle | Visual, Lens | the visual hub | 21 | —
+| claricle | Visual, Lens | the visual hub | Extension 9 | link:https://github.com/selagraph/selagraph-models/tree/main/registry/claricle[claricle]
 
-| font (fontist, fontisan) | Font, FontFormula, Metrics | fonts as output directives | 21 | —
+| font (fontist, fontisan) | Font, FontFormula, Metrics | fonts as output directives | Extension 9; Extension 3 | link:https://github.com/selagraph/selagraph-models/tree/main/registry/font[font]
 
-| gml (ogc-gml) | Feature, Geometry | geospatial | 21 | —
+| gml (ogc-gml) | Feature, Geometry | geospatial | Extension 9 | link:https://github.com/selagraph/selagraph-models/tree/main/registry/gml[gml]
 |===
 
 == Governance, annotation and security models
 
-[cols="2,3,4,1,2",options="header"]
+[cols="2,3,4,2,2",options="header"]
 |===
 | Model | Root classes | Scope | Spec | Library
 
-| edoxen | Meeting, Agenda, Minutes, Motion, Voting, Decision | meetings and resolutions | 22 | link:https://github.com/selagraph/selagraph-models/tree/main/registry/edoxen[edoxen]
+| edoxen | Meeting, Agenda, AgendaItem, Minutes, Motion, Voting, VoteCounts, VoteRecord, Decision, Action | meetings and resolutions | Extension 9 | link:https://github.com/selagraph/selagraph-models/tree/main/registry/edoxen[edoxen]
 
-| annotation | Annotation, Text, Marker, Entry, Registry | the annotation base model | 23 | —
+| annotation | Annotation, Text, Marker, Entry, Registry | the annotation base model | Extension 8 | link:https://github.com/selagraph/selagraph-models/tree/main/registry/annotation[annotation]
 
-| cham | Book, Piece, Part, Annotation, Registry | Classical Han with annotations | 23 | link:https://github.com/selagraph/selagraph-models/tree/main/registry/cham[cham]
+| cham | Book, Piece, Part, Annotation, Registry, Frontmatter, AnnotationSection, Reference, Marker, TextBlock | Classical Han with annotations | Extension 8 | link:https://github.com/selagraph/selagraph-models/tree/main/registry/cham[cham]
 
-| security (enprot) | Classification, Protected, Stored, ChainAnchor, Policy, Escrow | security and provenance | 16 | —
+| security (enprot) | Classification, Protected, Stored, ChainAnchor, Policy, Escrow | security and provenance | Extension 7 | link:https://github.com/selagraph/selagraph-models/tree/main/registry/security[security]
 
-| collection | Collection, Member | multi-document collections | 14 | —
+| collection | Collection, Member, Reference | multi-document collections | Extension 11 | link:https://github.com/selagraph/selagraph-models/tree/main/registry/collection[collection]
 |===
 
 == Core models
 
-[cols="2,3,4,1,2",options="header"]
+[cols="2,3,4,2,2",options="header"]
 |===
 | Model | Root classes | Scope | Spec | Library
 
-| language | LanguageCode, ScriptCode, ConversionSystem, LocalizedString | language and script | 15 | —
+| language | LanguageCode, ScriptCode, ConversionSystem, LocalizedString | language and script | Extension 6 | link:https://github.com/selagraph/selagraph-models/tree/main/registry/language[language]
 
-| namespace | Namespace, Prefix, Term | namespaces and IRIs | 13 | —
+| namespace | Namespace, Prefix, Term | namespaces and IRIs | Extension 1 | link:https://github.com/selagraph/selagraph-models/tree/main/registry/namespace[namespace]
 
-| surface | Surface, DataBlock | surfaces and data | 9 | —
+| surface | Surface, DataBlock | surfaces and data | Extension 2 | link:https://github.com/selagraph/selagraph-models/tree/main/registry/surface[surface]
 
-| math | Formula | the formula value | 5 | —
+| math | Formula, FormulaTree, Variable | the formula value | Extension 6 | link:https://github.com/selagraph/selagraph-models/tree/main/registry/math[math]
 |===
+
+=== Root-class aliases and notes
+
+The Root classes column names the root classes the published model declares.
+Where a name of a catalogue row maps to a differently named class of the
+published model, or to a family name, the alias or note is:
+
+* *document row:* `Clause` is `Section.Clause`, `Annex` is `Section.Annex`,
+  `Foreword` is `Section.Foreword`, `Introduction` is `Section.Introduction`
+  and `Terms` is the `Section.Terms` section class (the `Term` class carries
+  each term); the bibliography of a document is carried by the `relaton`
+  bibliographic items and the document bibliography projection, so
+  `iso-standard` declares no separate `Bibliography` class;
+* *family aliases:* `modspec` registers the bytes of `requirement` under the
+  ModSpec name and `plurimath` registers the bytes of `math` under the
+  Plurimath name, `unitsml` registers the bytes of `units` under the family
+  name; an alias has the same checksum and namespace as its canonical model
+  and is not a separate model;
+* *unitsdb* is the data model behind `units`; the registry publishes the
+  `units` module and its `unitsml` family alias;
+* *asciichem, chemicalml and chemomer* are the surfaces and targets of the
+  single `chem` model; *versionian* is the version model published as
+  `version`; and *etassia*, *eikogram*, *eikopixel*, *eikomatrix*, *fontist*,
+  *fontisan* and *ogc-gml* name the domain families of `diagram`, `vector`,
+  `raster`, `matrix`, `font` and `gml` respectively.
 
 == Interchange profile models
 
@@ -170,9 +194,12 @@ declaration (`ProfileBlock`), profile classes (`Class`, `ContentModel`,
 `Param`), functions, templates, views, assertions, surfaces, projections,
 configuration, metadata, shorthands, regions and the shared extension classes
 (`Node`, `Slot`, `Rule`, `Data`, `Security`, `Evaluation`, `Annotation`). The
-model also declares the `ConstructKind` and `Role` enums. A `.selm` model file
-that carries the Selagraph model-extension surface requires it with
-`require "selm/1.0"` and round-trips through canonical LML without loss.
+`Class` class also declares the `acyclic` attribute: the reference slots whose
+chains must not revisit a node (Extension 1, *Constraints*; Extension 12, *The
+Selagraph profile model*). The model also declares the `ConstructKind` and
+`Role` enums. A `.selm` model file that carries the Selagraph model-extension
+surface requires it with `require "selm/1.0"` and round-trips through canonical
+LML without loss.
 
 The `primmel` profile is owned and published by Primmel. Selagraph embeds it as
 an external canonical LML model library: a document imports it with
@@ -192,17 +219,59 @@ The standard model library ships a model per domain family:
 
 | `iso-standard` | pass:q[`https://www.selagraph.org/ns/iso-standard#`] | Document, Section, Section.Foreword, Section.Introduction, Section.Scope, Section.Normref, Section.Terms, Section.Clause, Section.Annex, Term, Requirement, Verification, Admonition, Media
 
+| `requirement`, `modspec` | pass:q[`https://www.selagraph.org/ns/requirement#`] | Requirement, Verification, ConformanceTest
+
 | `relaton` | pass:q[`https://www.selagraph.org/ns/relaton#`] | BibliographicItem, Citation, DocumentIdentifier, Contributor
 
 | `glossarist` | pass:q[`https://www.selagraph.org/ns/glossarist#`] | Concept, Designation, ExpressionDesignation, DetailedDefinition, ConceptSource, LocalizedConcept, RelatedConcept, ConceptSystem
 
 | `pubid` | pass:q[`https://www.selagraph.org/ns/pubid#`] | Identifier, Iso, Isbn, Pubid
 
+| `genericode` | pass:q[`https://www.selagraph.org/ns/genericode#`] | CodeList, Entry, Column
+
+| `math`, `plurimath` | pass:q[`https://www.selagraph.org/ns/math#`] | Formula, FormulaTree, Variable
+
 | `units`, `unitsml` | pass:q[`https://www.selagraph.org/ns/unitsml#`] | Quantity, Unit, Dimension, Prefix, UnitSystem, QuantityKind
+
+| `chem` | pass:q[`https://www.selagraph.org/ns/chem#`] | Substance, Formula, Reaction
+
+| `date` | pass:q[`https://www.selagraph.org/ns/date#`] | Date, Han
+
+| `era` | pass:q[`https://www.selagraph.org/ns/era#`] | Era
+
+| `han` | pass:q[`https://www.selagraph.org/ns/han#`] | HanDate, HanEra
+
+| `version` | pass:q[`https://www.selagraph.org/ns/version#`] | Version, VersionScheme, Scheme
+
+| `diagram` | pass:q[`https://www.selagraph.org/ns/diagram#`] | Diagram, Node, Edge
+
+| `vector` | pass:q[`https://www.selagraph.org/ns/vector#`] | Graphic, Shape, Path
+
+| `raster` | pass:q[`https://www.selagraph.org/ns/raster#`] | Image
+
+| `matrix` | pass:q[`https://www.selagraph.org/ns/matrix#`] | Symbol
+
+| `claricle` | pass:q[`https://www.selagraph.org/ns/claricle#`] | Visual, Lens
+
+| `font` | pass:q[`https://www.selagraph.org/ns/font#`] | Font, FontFormula, Metrics
+
+| `gml` | pass:q[`https://www.selagraph.org/ns/gml#`] | Feature, Geometry
 
 | `edoxen` | pass:q[`https://www.selagraph.org/ns/edoxen#`] | Meeting, Agenda, AgendaItem, Minutes, Motion, Voting, VoteCounts, VoteRecord, Decision, Action
 
+| `annotation` | pass:q[`https://www.selagraph.org/ns/annotation#`] | Annotation, Text, Marker, Entry, Registry
+
 | `cham` | pass:q[`https://www.selagraph.org/ns/cham#`] | Book, Piece, Part, Frontmatter, AnnotationSection, Annotation, Reference, Registry, Marker, TextBlock
+
+| `security` | pass:q[`https://www.selagraph.org/ns/security#`] | Classification, Protected, Stored, ChainAnchor, Policy, Escrow
+
+| `collection` | pass:q[`https://www.selagraph.org/ns/collection#`] | Collection, Member, Reference
+
+| `language` | pass:q[`https://www.selagraph.org/ns/language#`] | LanguageCode, ScriptCode, ConversionSystem, LocalizedString
+
+| `namespace` | pass:q[`https://www.selagraph.org/ns/namespace#`] | Namespace, Prefix, Term
+
+| `surface` | pass:q[`https://www.selagraph.org/ns/surface#`] | Surface, DataBlock
 |===
 
 Each model declares its namespace and prefix, its classes with their slots,
@@ -222,6 +291,25 @@ The `units` and `unitsml` entries carry the same model: `units` is the module
 name the specifications and the sample corpus use (`units.quantity`), and
 `unitsml` registers the model under its family name (`unitsml.quantity`).
 
+=== The compliance-kit models
+
+The registry also publishes the three compliance-kit models proposed by the
+2027 compliance kits
+(link:https://github.com/selagraph/selagraph/tree/main/compliance-kits[`selagraph/selagraph` compliance-kits]),
+under the same registry layout:
+
+[cols="1,3,2",options="header"]
+|===
+| Module | Root classes | Kit
+
+| `machinery` | InstructionSet, InstructionItem, TechnicalDocumentation | link:https://github.com/selagraph/selagraph/tree/main/compliance-kits/machinery-2023-1230[machinery-2023-1230]
+| `dpp` | BatteryPassport, BatteryModelData, DismantlingInformation, IndividualBatteryData | link:https://github.com/selagraph/selagraph/tree/main/compliance-kits/battery-passport-2023-1542[battery-passport-2023-1542]
+| `cra` | UserInformation, Instruction | link:https://github.com/selagraph/selagraph/tree/main/compliance-kits/cra-2024-2847[cra-2024-2847]
+|===
+
+These are domain models published outside the 27 rows of this catalogue; the
+kits are proposals and artifacts for owner review (G7; A1).
+
 === The registry layout
 
 The library's registry is the directory `registry/` of
@@ -236,8 +324,10 @@ $SELAGRAPH_REGISTRY/<module>/<version>/model.selm
 For example, `registry/relaton/1.0.0/model.selm` is the model `relaton` version
 `1.0.0`. The registry index `registry/index.yaml` records, for every model
 version, its module, its version, the SHA3-256 checksum of its `model.selm`
-bytes (`sha3-256:` and lowercase hex), its path, its namespace and a
-description.
+bytes (`sha3-256:` and lowercase hex), its path, its namespace, a description,
+its root classes, its licence and provenance and, for a family alias, its
+`alias_of` canonical module; the catalogue lock `registry/catalogue.yaml`
+records the row of this catalogue to which the module belongs.
 
 A document imports a model by name and version constraint when
 `SELAGRAPH_REGISTRY` names the registry directory:

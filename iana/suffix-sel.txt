@@ -38,13 +38,21 @@ Interoperability considerations:
 
 Published specification:
   Selagraph Core I, The language (syntax v2), Edition 1.0, rev. 2027-01-01:
-    https://github.com/selagraph/docs/blob/docs-v1.0/sources/core-1/document.adoc
+    https://www.selagraph.org/docs/documents/core-1/document.html
+  Selagraph G5, The toolchain (File conventions), Edition 1.0:
+    https://www.selagraph.org/docs/documents/g5/document.html
   Selagraph specifications (Edition 1.0):
     https://www.selagraph.org/docs/
+  Edition 1.0 sources (tag docs-v1.0; created by the maintainers):
+    https://github.com/selagraph/docs/blob/docs-v1.0/sources/core-1/document.adoc
 
 Applications that use this media type:
   Selagraph engines, language servers, editors, build and projection
   pipelines that wrap Selagraph documents in a vendor media type.
+  Reference engine 0.0.21:
+    https://github.com/selagraph/selagraph-rs/releases/tag/selagraph-v0.0.21
+  Reference CLI 0.0.21:
+    https://github.com/selagraph/selagraph-rs/releases/tag/selagraph-cli-v0.0.21
 
 Fragment identifier considerations:
   None.
@@ -62,12 +70,14 @@ Additional information:
 Person & email address to contact for further information:
   Selagraph maintainers
   https://github.com/selagraph/selagraph/issues
-  (a named primary contact and monitored address are supplied by the
-  maintainers at submission)
+  (a named primary contact person and monitored email address are supplied by
+  the Selagraph maintainers before submission)
 
 Author:
   Selagraph maintainers
   https://www.selagraph.org
+  (named primary contact and monitored email address to be supplied by the
+  maintainers before submission)
 
 Change controller:
   Selagraph maintainers

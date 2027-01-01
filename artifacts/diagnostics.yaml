@@ -398,5 +398,4 @@ codes:
   family: SG-Evaluator
   meaning: An evaluator path lies outside the configured roots.
   fix: Pass a path inside the configured root.
-notes:
-  SG-Ref-002: Requires a slot the model declares acyclic (Extension 1, Constraints); the reference engine documents the code as catalogued and not yet emitted (selagraph/selagraph-rs#134). See Selagraph P1.
+notes: {}

@@ -39,42 +39,148 @@ RFC 6838 requires for file extensions.
 | Status | not submitted
 | Dossier | submission-ready
 | Edition | Selagraph Edition 1.0, rev. 2027-01-01
+| Reference release | selagraph-rs 0.0.21 and selagraph-cli 0.0.21
 | Prepared | 2027-01-01
 | Required before submission | owner approval; a named primary contact person
-  and monitored email address; confirmation that the edition tag
-  `docs-v1.0` resolves
+  and monitored email address; confirmation that the Edition 1.0 published
+  specification URLs resolve (and the edition tag `docs-v1.0` if a
+  source-at-tag URL is used)
 | Submission channel | `iana@iana.org`, review list `media-types@iana.org`
 | Submission record | `submission-record.yaml`
 |===
 
 The dossiers in this directory are complete and submission-ready; no message
-has been sent to IANA. Submitting the registration is a maintainer action
-(owner approval and a named contact; P1, *The media type and suffixes*). The
+has been sent to IANA. Submitting the registration is owner-gated and a
+maintainer action: the owner approves the exact text and supplies a named
+contact before submission (P1, *The media type and suffixes*). The
 machine-readable submission record in `submission-record.yaml` carries the
-status, the required-before-submission items and the references; it is updated
-when the registration is submitted and when IANA assigns the registration.
+status, the owner-approval boundary, the required-before-submission items and
+the references; it is updated when the owner approves, when the registration is
+submitted and when IANA assigns the registration.
+
+== Owner approval boundary and external submissions
+
+Every external submission is owner-gated: no submission is made by an agent or
+by automation, and the owner performs or authorises each filing after
+reviewing the exact text. The status at 2027-01-01 is recorded in
+`submission-record.yaml` (`owner_approval: status: not-approved`,
+`approved_by: null`, `approved_date: null`); no external submission has been
+made.
+
+[cols="2,2,2,3",options="header"]
+|===
+| Target | Object | Status | Dossier
+
+| IANA (`iana@iana.org`, `media-types@iana.org`)
+| `application/selagraph` media type
+| not submitted — owner approval required
+| `iana/application-selagraph.txt`
+
+| IANA (`iana@iana.org`, `media-types@iana.org`)
+| `+sel` structured syntax suffix
+| not submitted — owner approval required
+| `iana/suffix-sel.txt`
+
+| GitHub Linguist (`github-linguist/linguist`)
+| `Selagraph` (`.sel`) and `Selagraph Model` (`.selm`) language entries
+| not submitted — owner approval required
+| link:https://github.com/selagraph/tree-sitter-selagraph/tree/main/linguist[`tree-sitter-selagraph/linguist/`]
+
+| nvim-treesitter (`nvim-treesitter/nvim-treesitter`)
+| parser entries, filetype map and queries
+| not submitted — owner approval required
+| link:https://github.com/selagraph/tree-sitter-selagraph/blob/main/editors/nvim-treesitter.md[`editors/nvim-treesitter.md`]
+
+| Helix (`helix-editor/helix`)
+| `languages.toml` entries and queries
+| not submitted — owner approval required
+| link:https://github.com/selagraph/tree-sitter-selagraph/blob/main/editors/helix.md[`editors/helix.md`]
+
+| Zed (`zed-industries/extensions`)
+| Zed extension submission
+| not submitted — owner approval required
+| link:https://github.com/selagraph/tree-sitter-selagraph/blob/main/editors/zed.md[`editors/zed.md`]
+
+| Standards liaison (LinkML and standards bodies)
+| alignment and liaison material
+| not submitted — owner approval required
+| `sources/alignment/document.adoc` (A1)
+
+|===
+
+The editor and Linguist dossiers are the prepared material of
+`selagraph/tree-sitter-selagraph`; they are not upstream filings. Filing to
+those third-party repositories, or contacting a standards body, requires the
+owner's prior approval and is performed by the owner from the Selagraph
+maintainers' account. The exact owner approval boundary is recorded in
+`submission-record.yaml` under `owner_approval.boundary`.
+
+== Pre-submission checklist
+
+[cols="3,1,3",options="header"]
+|===
+| Item | State | Note
+
+| Registration text of both templates reviewed
+| ready
+| `application-selagraph.txt`, `suffix-sel.txt`
+
+| Edition 1.0 published URLs resolve
+| ready
+| `https://www.selagraph.org/docs/`, `/docs/documents/core-1/document.html`, `/docs/documents/g5/document.html`
+
+| Reference release 0.0.21 URLs resolve
+| ready
+| `selagraph-v0.0.21` and `selagraph-cli-v0.0.21` releases
+
+| Owner approval of the exact submission text
+| pending
+| recorded in `submission-record.yaml`; `approved_by` and `approved_date` are null
+
+| Named primary contact person and monitored email address
+| pending
+| supplied by the owner; `contact.primary_contact` and `contact.email` are null; the templates name the Selagraph maintainers and the public tracker until supplied
+
+| Edition tag `docs-v1.0` (if a source-at-tag URL is used)
+| pending
+| a maintainer action (P1); the live Edition 1.0 pages are the published links
+
+| Send to `iana@iana.org` and `media-types@iana.org`
+| pending
+| only after the owner approval is recorded
+
+| Record the IANA reference and registration date
+| pending
+| update `submission-record.yaml`, `README.adoc`, R1 and G5 after IANA approval
+
+|===
 
 == Submission procedure
 
 The templates follow the registration procedures of RFC 6838, section 5.6
 (media type registration) and RFC 6839, section 3 (structured syntax suffix
-registration). To submit:
+registration). To submit, the owner first:
 
-. Obtain the maintainer approval and supply a named primary contact person
-  and a monitored email address in the _Person & email address to contact for
-  further information_ and _Author_ fields of both files (IANA requires an
-  individual contact; the dossier names the maintainer group and its public
-  tracker until a named contact is supplied).
-. Confirm the _Published specification_ links resolve: the Edition 1.0 links
-  name the edition tag `docs-v1.0` (a maintainer-created tag; P1), and the
-  site URL `https://www.selagraph.org/docs/` resolves.
-. Send the two registrations to `iana@iana.org` (and the
-  `media-types@iana.org` review list), following the IANA media type
-  registration process.
-. Record the submission in `submission-record.yaml` and, once IANA approves,
-  fill the registration date of `suffix-sel.txt` and add the IANA registry
-  references here and in R1/G5. The IANA media types registry entries are then
-  the authority for the media type and the file extensions.
+. Records the approval of the exact text of both templates in
+  `submission-record.yaml` (`owner_approval.status: approved`, `approved_by`,
+  `approved_date`) and supplies the named primary contact person and monitored
+  email address in the _Person & email address to contact for further
+  information_ and _Author_ fields of both files (IANA requires an individual
+  contact; the dossier names the maintainer group and its public tracker until
+  a named contact is supplied).
+. Confirms the _Published specification_ links resolve: the live Edition 1.0
+  URLs (`https://www.selagraph.org/docs/` and the Core I and G5 document
+  pages) resolve, and the edition tag `docs-v1.0` resolves when a
+  source-at-tag URL is used (the tag is a maintainer-created tag; P1); the
+  0.0.21 reference release URLs resolve.
+. Then sends the two registrations from the maintainers' account to
+  `iana@iana.org` (and the `media-types@iana.org` review list), following the
+  IANA media type registration process.
+. Records the submission in `submission-record.yaml` and, once IANA approves,
+  fills the registration date of `suffix-sel.txt`, records the IANA reference
+  and adds the IANA registry references here and in R1/G5. The IANA media
+  types registry entries are then the authority for the media type and the
+  file extensions.
 
 == Versioned references
 
@@ -82,12 +188,22 @@ registration). To submit:
 |===
 | Reference | URL
 
-| Classification of the format | Selagraph Core I, The language (syntax v2), Edition 1.0, rev. 2027-01-01
-| File conventions | Selagraph G5, The toolchain, *File conventions*
-| Grammar | Selagraph R7, *Grammar reference*; standalone artifact `artifacts/grammar/` (EBNF, ABNF, tree-sitter-shaped JSON)
+| Classification of the format | Selagraph Core I, The language (syntax v2), Edition 1.0, rev. 2027-01-01: https://www.selagraph.org/docs/documents/core-1/document.html
+| File conventions | Selagraph G5, The toolchain, *File conventions*, Edition 1.0: https://www.selagraph.org/docs/documents/g5/document.html
+| Specifications (Edition 1.0) | https://www.selagraph.org/docs/
+| Grammar | Selagraph R7, *Grammar reference*; standalone artifact https://github.com/selagraph/docs/tree/main/artifacts/grammar/[`artifacts/grammar/`] (EBNF, ABNF, tree-sitter-shaped JSON)
 | Versioning and stability | Selagraph P1, *Versioning, stability and change control*
 | Standards alignment | Selagraph A1, *Standards alignment and roadmap*
+| Reference engine 0.0.21 | https://github.com/selagraph/selagraph-rs/releases/tag/selagraph-v0.0.21
+| Reference CLI 0.0.21 | https://github.com/selagraph/selagraph-rs/releases/tag/selagraph-cli-v0.0.21
+| Standard model library (27 R5 models and profiles) | https://github.com/selagraph/selagraph-models/tree/main/registry
+| Conformance suite | https://github.com/selagraph/testsuite
 |===
+
+The Edition 1.0 snapshot URL (`https://www.selagraph.org/docs/1.0/`) and the
+edition tags (`docs-v1.0`, `testsuite-v1.0`, `models-v1.0`) are the versioned
+references P1 reserves for the maintainers; they are published by maintainer
+action. The submission record tracks their state before submission.
 
 == Files
 
@@ -96,5 +212,6 @@ registration). To submit:
 * `suffix-sel.txt` — structured syntax suffix registration template for
   `+sel` (RFC 6839, section 3).
 * `submission-record.yaml` — the machine-readable submission record (status,
-  required-before-submission items, references).
+  owner-approval boundary, contact state, required-before-submission items,
+  references and external submissions).
 * `README.adoc` — this overview.

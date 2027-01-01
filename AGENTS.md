@@ -21,9 +21,9 @@ specification artifacts. Read this file before editing.
   generated from the same sources.
 - `skills/selagraph/SKILL.md` — the installable agent skill for the check,
   describe, project and convert workflows.
-- `iana/` — media type and structured syntax suffix registration dossier and
-  submission record (submission-ready; unsubmitted pending maintainer
-  approval).
+- `iana/` — media type and structured syntax suffix registration dossier,
+  submission record and the owner-approval boundary (submission-ready;
+  unsubmitted pending owner approval and a named contact).
 - `tools/` — the generator (`build_artifacts.py`, with `selm_json.py`) and the
   validator (`check_docs.py`).
 - `ERRATA.adoc` — the errata register of Edition 1.0.
@@ -59,7 +59,7 @@ specification artifacts. Read this file before editing.
 
 ## Workflows with the `selagraph` CLI
 
-The released CLI (0.0.19 for Edition 1.0) runs the engine verbs. Install it
+The released CLI (0.0.21 for Edition 1.0) runs the engine verbs. Install it
 from the release assets of `selagraph/selagraph-rs`.
 
 ### check
