@@ -8,7 +8,7 @@
 ## Scope
 
 The expression language: operators, precedence, paths and axes, predicates,
-filters, function calls. SOTA strictness: booleans, no truthiness, fail-fast
+filters, function calls. Strictness: booleans, no truthiness, fail-fast
 unresolved.
 
 ## Clause outline

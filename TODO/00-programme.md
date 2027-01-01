@@ -63,7 +63,7 @@ subsections:
   a configuration of the current context (`nesting:`), inherited and
   overridable.
 - **Self.** `this` and `self` are the current-node axis.
-- **SOTA pass (edition 5).** Executable specification (R8) with a formal
+- **Edition-5 completeness pass.** Executable specification (R8) with a formal
   grammar and error recovery (R7); static checking, incremental and streaming
   evaluation, canonical graph serialization and machine-readable model
   descriptions (Core II); model registry and lockfile (Extension 1); schema-
