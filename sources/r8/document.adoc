@@ -257,10 +257,10 @@ engine      the four classes together; every case of the suite, including the
 ----
 ====
 
-At the time of this edition the suite holds 527 cases across the 16 documents
+At the time of this edition the suite holds 686 cases across the 16 documents
 of the manifest, including 23 interchange cases in 7 clause files; the
-cumulative classes stand at reader 25, evaluator 49, validator 114, projector
-151 and engine 527.
+cumulative classes stand at reader 25, evaluator 54, validator 131, projector
+197 and engine 686.
 
 ==== Implementation notes
 
