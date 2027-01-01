@@ -28,8 +28,9 @@ document carries, the stability promise attached to each artifact of the
 series (the language, model files, the conformance suite, the diagnostics
 catalogue, the C ABI, the CLI and the machine-readable artifacts), the errata
 and change-request process, and the versioned URLs of a published edition. It
-also records the one diagnostic code that is catalogued but not yet emitted by
-the reference engine (`SG-Ref-002`).
+also records the implementation boundary of the edition: every diagnostic code
+of R3 is emitted by the reference engine, and the C ABI macro and policy are
+implemented by the reference engine and bind the runtime bindings.
 
 <a id="purpose-and-scope"></a>
 ### Purpose and scope
@@ -42,11 +43,11 @@ This document:
 - specifies the stability policy of the language, the models, the conformance
   suite, the diagnostics catalogue, the C ABI, the CLI and the machine-readable
   artifacts;
-- specifies the C ABI version macro and its compatibility rules;
+- specifies the C ABI version macro, exported function and compatibility
+  rules;
 - specifies the errata and change-request process and the versioned URLs of a
   published edition;
-- records the status of `SG-Ref-002` and the implementation boundary of the
-  freeze.
+- records the implementation boundary of the freeze.
 
 This document is normative for the Selagraph series. Where a stability rule
 concerns a repository outside this one (the engine, the runtimes, the
@@ -249,27 +250,20 @@ The diagnostic catalogue (R3) is stable in 1.x:
   in the catalogue with a note;
 - new codes are added to their family and to the catalogue; a processor SHALL
   NOT invent a code outside the families of R3;
-- every catalogued code is emitted by the reference engine of the edition,
-  except a code recorded as an explicit exception in this document.
+- every catalogued code is emitted by the reference engine of the edition.
 
-**Exception: SG-Ref-002**
-
-====
-R3 catalogues `SG-Ref-002` (*A reference chain is cyclic where the model forbids
-a cycle*). The model construct that declares a forbidden cycle is the `acyclic`
+R3 catalogues 98 codes and the reference engine of Edition 1.0 implements all
+98. The model construct that declares a forbidden cycle is the `acyclic`
 constraint of Extension 1 (**Constraints**): a profile class block declares
-`acyclic: [<slot>, …]`, and Extension 5 (**The constraints checked**) requires the
-diagnostic when a chain that follows such a slot revisits a node.
-
-The reference engine (selagraph-rs) documents `SG-Ref-002` as catalogued with
-its locale templates shipped and not yet emitted: at the Edition 1.0 freeze it
-does not implement the `acyclic` constraint (selagraph/selagraph-rs#134). This
-is the one explicitly justified exception to full emission of the catalogue:
-R3 catalogues 98 codes, the reference engine emits 97, and `SG-Ref-002` is the
-exception. The constraint and the code are normative in Edition 1.0; an
-implementation that reads `acyclic` reports the code, and the exception is
-closed when the reference engine emits it in a 1.x revision.
-====
+`acyclic: [<slot>, …]`, the `acyclic` attribute of the `selm::Class` class of
+the Selagraph profile (Extension 12), and Extension 5 (*The constraints
+checked*) requires the diagnostic when a chain that follows such a slot
+revisits a node. The reference engine reads the declaration and reports
+`SG-Ref-002` (**A reference chain is cyclic where the model forbids a cycle**),
+naming the repeated node; a slot name that is not a slot of the class is
+`SG-Model-004`. A model that declares no `acyclic` slot admits every reference
+chain, including a bidirectional one. There is no exception to full emission of
+the catalogue.
 
 <a id="the-c-abi"></a>
 ### The C ABI
@@ -277,18 +271,31 @@ closed when the reference engine emits it in a 1.x revision.
 
 The C ABI (`selagraph-ffi`, the shared library every runtime binds) declares
 its major version with a compile-time macro in its header
-`selagraph-ffi/include/selagraph.h`:
+`selagraph-ffi/include/selagraph.h` and reports it at run time:
 
 ```c
 /* The major version of the C ABI. Bumped only on an incompatible ABI change. */
 #define SELAGRAPH_ABI_VERSION 1
+
+/* The major version of the C ABI the library implements. */
+unsigned int selagraph_abi_version(void);
 ```
 
 
 `SELAGRAPH_ABI_VERSION` is an integer constant: `1` for the ABI of Edition 1.0.
+It is the major version of the C ABI and is independent of the engine release:
 `selagraph_version()` returns the version string of the engine release, which
-is a different value: the engine release follows its own release versioning
-and may change in any 1.x revision without an ABI change.
+follows its own release versioning and may change in any 1.x revision without
+an ABI change, and `selagraph --abi-version` prints the ABI major while
+`selagraph --version` prints the release version. The engine crate exposes the
+same major as its `ABI_VERSION` constant; the FFI build reads the header macro
+so the compiled library and the header cannot drift apart, and
+`selagraph_abi_version()` returns the major the library was compiled with.
+
+| ABI major | Edition | Policy |
+| --- | --- | --- |
+| `1` | Edition 1.0 and every 1.x revision | additive in 1.x: exports and existing fields keep their symbol, type and meaning; new exports, fields and diagnostic fields may be added |
+
 
 The ABI compatibility rules for a fixed `SELAGRAPH_ABI_VERSION` are:
 
@@ -313,10 +320,12 @@ The ABI compatibility rules for a fixed `SELAGRAPH_ABI_VERSION` are:
 - the runtime bindings declare the `SELAGRAPH_ABI_VERSION` they bind and
   refuse a library whose major differs.
 
-The macro and this policy are prepared in Edition 1.0. The engine repository
-(`selagraph/selagraph-rs`) owns the header; adding the macro to the header is
-an engine change tracked outside this repository and is reported with the
-edition.
+The macro, the exported function and this policy are implemented in the engine
+repository (`selagraph/selagraph-rs`), which owns the header and records the
+ABI policy and the ABI major in its release documentation; the macro and the
+compiled library are checked against each other at build time. An additive
+change — a new export, a new field of a JSON result or a new diagnostic field —
+keeps the same ABI major.
 
 <a id="the-cli"></a>
 ### The CLI
@@ -366,9 +375,12 @@ The generated artifacts of this repository (`artifacts/`, `llms.txt`,
 `application/selagraph` and the structured syntax suffix `+sel` (RFC 6838,
 RFC 6839) denote a Selagraph document encoded in UTF-8; the file suffixes
 `.sel`, `.selm` and `.lml` are those of G5 (**File conventions**). The registration
-dossier in `iana/` records the registration status; once a media type or suffix
-is registered, its meaning is fixed and may change only with a new edition. The
-change controller is the Selagraph maintainers.
+dossier in `iana/` records the registration status and the owner-approval
+boundary (`iana/submission-record.yaml`); no external submission (IANA, GitHub
+Linguist, editor registries or standards liaison) is made without the owner's
+prior approval, and the owner supplies the named contact required by IANA.
+Once a media type or suffix is registered, its meaning is fixed and may change
+only with a new edition. The change controller is the Selagraph maintainers.
 
 <a id="errata-and-change-requests"></a>
 ## Errata and change requests

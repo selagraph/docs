@@ -5,7 +5,7 @@
   "edition": "1.0",
   "revdate": "2027-01-01",
   "license": "CC-BY-4.0",
-  "count": 46,
+  "count": 58,
   "rows": [
     {
       "category": "Mathematics and units",
@@ -247,6 +247,13 @@
     },
     {
       "category": "Documents and values",
+      "type": "document.document",
+      "model": "document",
+      "projection": "epub (accessible EPUB 3)",
+      "target": "epub"
+    },
+    {
+      "category": "Documents and values",
       "type": "any node",
       "model": null,
       "projection": "jsonld",
@@ -291,8 +298,85 @@
       "category": "Documents and values",
       "type": "any node",
       "model": null,
+      "projection": "csv",
+      "target": "csv"
+    },
+    {
+      "category": "Documents and values",
+      "type": "any node",
+      "model": null,
       "projection": "xml (per mapping)",
       "target": "xml"
+    },
+    {
+      "category": "Documents and values",
+      "type": "any node",
+      "model": null,
+      "projection": "niso-sts",
+      "target": "niso-sts"
+    },
+    {
+      "category": "Documents and values",
+      "type": "any node",
+      "model": null,
+      "projection": "jats",
+      "target": "jats"
+    },
+    {
+      "category": "Documents and values",
+      "type": "any node",
+      "model": null,
+      "projection": "dita",
+      "target": "dita"
+    },
+    {
+      "category": "Documents and values",
+      "type": "any node",
+      "model": null,
+      "projection": "s1000d",
+      "target": "s1000d"
+    },
+    {
+      "category": "Documents and values",
+      "type": "any node",
+      "model": null,
+      "projection": "iirds",
+      "target": "iirds"
+    },
+    {
+      "category": "Documents and values",
+      "type": "any node",
+      "model": null,
+      "projection": "aas-json",
+      "target": "aas-json"
+    },
+    {
+      "category": "Documents and values",
+      "type": "any node",
+      "model": null,
+      "projection": "linkml",
+      "target": "linkml"
+    },
+    {
+      "category": "Documents and values",
+      "type": "any node",
+      "model": null,
+      "projection": "shacl",
+      "target": "shacl"
+    },
+    {
+      "category": "Documents and values",
+      "type": "any node",
+      "model": null,
+      "projection": "owl",
+      "target": "owl"
+    },
+    {
+      "category": "Documents and values",
+      "type": "any node",
+      "model": null,
+      "projection": "xliff",
+      "target": "xliff"
     },
     {
       "category": "Documents and values",

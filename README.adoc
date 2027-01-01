@@ -290,9 +290,35 @@ tagged by a change to this repository.
 Selagraph G7 (`sources/g7/document.adoc`) gives a guided reading path for each
 audience: the standards author, regulated documentation, the knowledge model
 author, the agent builder and the developer-docs migrator. Migration guides
-are G1 (AsciiDoc, Markdown, RST) and G8 (DITA and S1000D); the security,
-accessibility and localization guides are G9, G10 and G11, each with a runnable
-example under `samples/guides/`.
+are G1 (AsciiDoc, Markdown, RST) and G8 (DITA and S1000D); G6 is the canonical
+LML interchange and Primmel interoperability guide; the security, accessibility
+and localization guides are G9, G10 and G11, each with a runnable example under
+`samples/guides/`.
+
+== Compliance kits, showcase and programmes
+
+The 2027 programme artifacts live in `selagraph/selagraph`:
+
+* link:https://github.com/selagraph/selagraph/tree/main/compliance-kits[compliance kits] — EU Machinery Regulation 2023/1230 digital instructions, the EU
+  Battery Regulation 2023/1542 battery passport and the EU Cyber Resilience Act
+  2024/2847 user information: models, assertion catalogues, projection
+  templates and checklists;
+* link:https://github.com/selagraph/selagraph/tree/main/showcase[showcase] — ISO
+  SMART and NISO STS alignment, the `rice.sel` case study and the measurement
+  protocol;
+* link:https://github.com/selagraph/selagraph/tree/main/programs[programmes] —
+  partner criteria, onboarding kit, governance, conformance seal and the
+  engagement plan.
+
+They are proposals and artifacts for owner review: every external action
+(post, talk, briefing, liaison, filing) requires the owner's prior approval.
+
+The standard model library
+(link:https://github.com/selagraph/selagraph-models[selagraph/selagraph-models])
+publishes the 27 models of Selagraph R5, the `selm` and `primmel` profile
+models and the three compliance-kit models (`machinery`, `dpp`, `cra`) in its
+registry; the catalogue is Selagraph R5
+(`sources/r5/document.adoc`). The guide examples are under `samples/guides/`.
 
 == Standards alignment
 
@@ -301,7 +327,10 @@ Selagraph A1 (`sources/alignment/document.adoc`) names the target ecosystems
 2.2 and MF2, WCAG 2.2 AA and PDF/UA, and the model library ecosystems), the
 interoperability commitments and the roadmap. The IANA registration dossier for
 `application/selagraph` and `+sel` is in `iana/`: it is submission-ready and
-unsubmitted pending maintainer approval and a named contact.
+unsubmitted pending owner approval and a named contact; the owner-approval
+boundary and the status of the external submissions (IANA, GitHub Linguist,
+editor integrations and standards liaison) are recorded in
+`iana/submission-record.yaml` and `iana/README.adoc`.
 
 == Licensing and SPDX
 

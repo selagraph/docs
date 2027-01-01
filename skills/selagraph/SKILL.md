@@ -10,7 +10,7 @@ programmable model graph whose nodes are instances of classes declared in
 `.selm` model files; `.lml` files are imported LutaML LML schemas. The text is
 a surface over the graph and every output is a projection of the graph.
 
-This skill drives the released `selagraph` CLI (Edition 1.0 uses 0.0.19). It
+This skill drives the released `selagraph` CLI (Edition 1.0 uses 0.0.21). It
 does not reimplement any rule of the language.
 
 ## Before you start

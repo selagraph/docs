@@ -223,7 +223,11 @@ def check_artifacts(p: Problems) -> None:
         r3_codes = set(re.findall(r"^\| (SG-[A-Za-z]+-\d{3}) \|", read("sources/r3/document.adoc"), re.M))
         p.check(diag.get("count") == len(diag.get("codes", [])), "diagnostics.json: count does not match codes")
         p.check(diag.get("count") == len(r3_codes), f"diagnostics.json: {diag.get('count')} codes vs {len(r3_codes)} in R3")
-        p.check("SG-Ref-002" in diag.get("notes", {}), "diagnostics.json: SG-Ref-002 exception note missing")
+        p.check(diag.get("count") == 98, f"diagnostics.json: expected 98 catalogued codes, got {diag.get('count')}")
+        p.check(diag.get("notes") == {}, f"diagnostics.json: unexpected exception notes {diag.get('notes')!r}")
+        r3 = read("sources/r3/document.adoc")
+        for stale in ["does not yet emit", "unemitted", "not yet emitted", "justified exception"]:
+            p.check(stale not in r3, f"sources/r3/document.adoc: stale provisional wording {stale!r}")
     if (ROOT / "artifacts/projection-matrix.json").exists():
         matrix = json.loads(read("artifacts/projection-matrix.json"))
         p.check(matrix.get("count") == len(matrix.get("rows", [])), "projection-matrix.json: count does not match rows")
@@ -395,20 +399,61 @@ def check_links(p: Problems) -> None:
     p.check("artifacts/grammar/selagraph.ebnf" in read("sources/r7/document.adoc"), "R7: missing grammar artifact reference")
     p.check("artifacts/docs-index.json" in read("sources/g5/document.adoc"), "G5: missing artifacts reference")
     p.check("anthropic" not in read("AGENTS.md").lower(), "AGENTS.md: unexpected vendor reference")
-    # README must link the new guides, policy, alignment and IANA dossier.
+    # README must link the guides, policy, alignment, IANA dossier and the
+    # 2027 programme artifacts and model library.
     readme = read("README.adoc")
-    for needle in ["sources/g7", "sources/g8", "sources/g9", "sources/g10", "sources/g11", "sources/policy", "sources/alignment", "AGENTS.md", "llms.txt", "skills/selagraph", "iana/"]:
+    for needle in ["sources/g6", "sources/g7", "sources/g8", "sources/g9", "sources/g10", "sources/g11", "sources/policy", "sources/alignment", "AGENTS.md", "llms.txt", "skills/selagraph", "iana/", "compliance-kits", "showcase", "programs", "selagraph-models"]:
         p.check(needle in readme, f"README.adoc: missing {needle}")
-    # The IANA dossier must remain submission-ready but unsubmitted.
+    # The IANA dossier must remain submission-ready but owner-gated and unsubmitted.
     record = read("iana/submission-record.yaml")
-    p.check("submitted: false" in record, "iana/submission-record.yaml: submission state")
+    for needle in [
+        "status: not-submitted",
+        "submitted: false",
+        "owner_approval_required: true",
+        "owner_approval:",
+        "status: not-approved",
+        "approved_by: null",
+        "approved_date: null",
+        "primary_contact: null",
+        "email: null",
+        "external_submissions:",
+        "github-linguist",
+        "nvim-treesitter",
+        "helix",
+        "zed",
+        "standards-liaison",
+        "https://www.selagraph.org/docs/documents/core-1/document.html",
+        "https://www.selagraph.org/docs/documents/g5/document.html",
+        "https://github.com/selagraph/selagraph-rs/releases/tag/selagraph-v0.0.21",
+        "https://github.com/selagraph/selagraph-rs/releases/tag/selagraph-cli-v0.0.21",
+        "docs-v1.0",
+    ]:
+        p.check(needle in record, f"iana/submission-record.yaml: missing {needle!r}")
     p.check("(not yet submitted" in read("iana/suffix-sel.txt"), "iana/suffix-sel.txt: registration date placeholder")
-    p.check("docs-v1.0" in read("iana/application-selagraph.txt"), "iana/application-selagraph.txt: edition references missing")
+    for name in ["iana/application-selagraph.txt", "iana/suffix-sel.txt"]:
+        text = read(name)
+        for needle in [
+            "https://www.selagraph.org/docs/documents/core-1/document.html",
+            "https://www.selagraph.org/docs/documents/g5/document.html",
+            "https://www.selagraph.org/docs/",
+            "https://github.com/selagraph/selagraph-rs/releases/tag/selagraph-v0.0.21",
+            "https://github.com/selagraph/selagraph-rs/releases/tag/selagraph-cli-v0.0.21",
+            "named primary contact",
+        ]:
+            p.check(needle in text, f"{name}: missing {needle!r}")
+    iana_readme = read("iana/README.adoc")
+    for needle in ["Owner approval boundary", "Pre-submission checklist", "github-linguist/linguist", "not submitted", "0.0.21"]:
+        p.check(needle in iana_readme, f"iana/README.adoc: missing {needle!r}")
 
-    # Policy document must state the C ABI macro and the SG-Ref-002 exception.
+    # Policy document must state the C ABI macro/function and the final
+    # acyclic/SG-Ref-002 semantics; the provisional exception wording is gone.
     policy = read("sources/policy/document.adoc")
-    for needle in ["SELAGRAPH_ABI_VERSION", "SG-Ref-002", "ERRATA.adoc", "docs-v1.0", "Change classes", "errata"]:
+    for needle in ["SELAGRAPH_ABI_VERSION", "selagraph_abi_version", "selagraph --abi-version", "SG-Ref-002", "acyclic", "ERRATA.adoc", "docs-v1.0", "Change classes", "errata"]:
         p.check(needle in policy, f"P1 policy: missing {needle!r}")
+    for stale in ["not yet emitted", "does not implement the `acyclic`", "prepared in Edition 1.0", "explicit exception"]:
+        p.check(stale not in policy, f"P1 policy: stale provisional wording {stale!r}")
+    for needle in ["SELAGRAPH_ABI_VERSION", "selagraph_abi_version", "ABI_VERSION"]:
+        p.check(needle in read("sources/g5/document.adoc"), f"G5: missing {needle!r}")
 
 
 def check_org_licenses(p: Problems, strict: bool) -> bool:

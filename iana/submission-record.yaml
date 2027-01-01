@@ -1,9 +1,11 @@
 # SPDX-License-Identifier: CC-BY-4.0
 # Submission record of the Selagraph IANA media type and structured syntax
-# suffix registration. The dossiers are submission-ready; the registration is
-# not submitted. Submitting to IANA is a maintainer action (P1).
+# suffix registration and of the owner-gated external submissions.
+# The dossiers are submission-ready; no registration or external submission
+# has been made. Every external submission is owner-gated (P1, G5).
 registration: selagraph-iana
 edition: "1.0"
+revdate: "2027-01-01"
 prepared: 2027-01-01
 status: not-submitted
 license: CC-BY-4.0
@@ -11,31 +13,106 @@ submitted: false
 submitted_date: null
 iana_reference: null
 owner_approval_required: true
+owner_approval:
+  status: not-approved
+  approval_required: true
+  approved_by: null
+  approved_date: null
+  boundary: >-
+    No external submission (IANA, GitHub Linguist, editor registries or
+    standards liaison) is made until the owner records approval in this record,
+    approves the exact text, and supplies a named primary contact person and a
+    monitored email address where the target requires one. The owner performs
+    or authorises each submission; an agent or automation does not file it.
+contact:
+  primary_contact: null
+  email: null
+  status: not-supplied
+  note: >-
+    IANA requires an individual contact person and a monitored email address;
+    the registration templates name the Selagraph maintainers and the public
+    tracker until the owner supplies them.
 required_before_submission:
-  - owner approval to submit
-  - named primary contact person and monitored email address (IANA requires an
-    individual contact; the dossiers name the maintainer group and public
-    tracker until one is supplied)
-  - confirm the published specification URLs resolve (the Edition 1.0 tag
-    docs-v1.0 is a maintainer-created tag)
+  - owner approval recorded in owner_approval (status: approved)
+  - named primary contact person and monitored email address in contact
+  - confirm the Edition 1.0 published specification URLs resolve
+    (https://www.selagraph.org/docs/) and the 0.0.21 reference release URLs
+    resolve
+  - confirm the edition tag docs-v1.0 resolves if a source-at-tag URL is used
+    (creating the tag is a maintainer action; P1)
+  - review the exact text of iana/application-selagraph.txt and
+    iana/suffix-sel.txt
 submission:
   channel: iana@iana.org
   review_list: media-types@iana.org
   procedure: RFC 6838 section 5.6 (media type) and RFC 6839 section 3 (suffix)
+  owner_approval_required: true
 registrations:
   - kind: media-type
     name: application/selagraph
     file: iana/application-selagraph.txt
     object: a Selagraph document (.sel)
+    status: not-submitted
   - kind: structured-syntax-suffix
     name: "+sel"
     file: iana/suffix-sel.txt
     object: a Selagraph document carried under another media type
+    status: not-submitted
 file_extensions: [".sel", ".selm", ".lml"]
 published_specification:
   document: Selagraph Core I, The language (syntax v2)
   edition: "1.0"
   revdate: "2027-01-01"
-  source_url: https://github.com/selagraph/docs/blob/docs-v1.0/sources/core-1/document.adoc
+  source_url: https://www.selagraph.org/docs/documents/core-1/document.html
+  g5_url: https://www.selagraph.org/docs/documents/g5/document.html
   site_url: https://www.selagraph.org/docs/
+  edition_tag: docs-v1.0
+  edition_snapshot_url: https://www.selagraph.org/docs/1.0/
+  edition_snapshot_status: pending-maintainer-publication
+  tag_url: https://github.com/selagraph/docs/blob/docs-v1.0/sources/core-1/document.adoc
+  tag_status: pending-maintainer-tag
+references:
+  engine_version: "0.0.21"
+  engine_release: https://github.com/selagraph/selagraph-rs/releases/tag/selagraph-v0.0.21
+  cli_release: https://github.com/selagraph/selagraph-rs/releases/tag/selagraph-cli-v0.0.21
+  cli_download: https://github.com/selagraph/selagraph-rs/releases/download/selagraph-cli-v0.0.21/selagraph-x86_64-unknown-linux-musl.tar.gz
+  models_registry: https://github.com/selagraph/selagraph-models/tree/main/registry
+  testsuite: https://github.com/selagraph/testsuite
+  grammar_artifact: https://github.com/selagraph/docs/tree/main/artifacts/grammar/
+external_submissions:
+  - target: iana-media-type
+    object: application/selagraph
+    status: not-submitted
+    owner_approval_required: true
+    dossier: iana/application-selagraph.txt
+  - target: iana-structured-syntax-suffix
+    object: "+sel"
+    status: not-submitted
+    owner_approval_required: true
+    dossier: iana/suffix-sel.txt
+  - target: github-linguist
+    object: Selagraph (.sel) and Selagraph Model (.selm) language entries
+    status: not-submitted
+    owner_approval_required: true
+    dossier: https://github.com/selagraph/tree-sitter-selagraph/tree/main/linguist
+  - target: nvim-treesitter
+    object: parser and query entries
+    status: not-submitted
+    owner_approval_required: true
+    dossier: https://github.com/selagraph/tree-sitter-selagraph/blob/main/editors/nvim-treesitter.md
+  - target: helix
+    object: language and grammar entries
+    status: not-submitted
+    owner_approval_required: true
+    dossier: https://github.com/selagraph/tree-sitter-selagraph/blob/main/editors/helix.md
+  - target: zed
+    object: Zed extension submission
+    status: not-submitted
+    owner_approval_required: true
+    dossier: https://github.com/selagraph/tree-sitter-selagraph/blob/main/editors/zed.md
+  - target: standards-liaison
+    object: LinkML and standards-body liaison
+    status: not-submitted
+    owner_approval_required: true
+    dossier: sources/alignment/document.adoc
 grammar_artifact: https://github.com/selagraph/docs/tree/main/artifacts/grammar/

@@ -141,8 +141,12 @@ The guide examples under `samples/guides/` are the runnable examples of the
 security and accessibility guides (G9 and G10).
 ====
 
-Read next: Extension 11 (collections of documents) and P1 (the stability
-promise for a controlled document set).
+Read next: Extension 11 (collections of documents), P1 (the stability promise
+for a controlled document set) and the 2027 compliance kits
+(link:https://github.com/selagraph/selagraph/tree/main/compliance-kits[compliance-kits]
+— EU Machinery Regulation 2023/1230 digital instructions, the EU Battery
+Regulation 2023/1542 battery passport and the EU Cyber Resilience Act
+2024/2847 user information), proposals and artifacts for owner review.
 
 == Knowledge model author
 
@@ -274,6 +278,16 @@ the sample corpus in G4.
 * Selagraph G5, The toolchain — the commands every path uses.
 * Selagraph G4, Sample corpus — the corpus every guide refers to.
 * Selagraph P1, Versioning, stability and change control — the edition policy.
+* The 2027 compliance kits
+  (link:https://github.com/selagraph/selagraph/tree/main/compliance-kits[compliance-kits]),
+  the standards-as-code showcase
+  (link:https://github.com/selagraph/selagraph/tree/main/showcase[showcase]) and
+  the design-partner and engagement programmes
+  (link:https://github.com/selagraph/selagraph/tree/main/programs[programs]) —
+  proposals and artifacts for owner review.
+* The standard model library
+  (link:https://github.com/selagraph/selagraph-models[selagraph-models]) and its
+  registry — the published models of R5.
 
 [bibliography]
 == Bibliography

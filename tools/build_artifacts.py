@@ -688,12 +688,6 @@ def build_diagnostics(r3_text: str) -> dict:
                 }
             )
     notes = {}
-    if "SG-Ref-002" in seen:
-        notes["SG-Ref-002"] = (
-            "Requires a slot the model declares acyclic (Extension 1, Constraints); "
-            "the reference engine documents the code as catalogued and not yet "
-            "emitted (selagraph/selagraph-rs#134). See Selagraph P1."
-        )
     return {
         "schema_version": "1.0",
         "generator": "tools/build_artifacts.py",

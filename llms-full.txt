@@ -24378,7 +24378,7 @@ and never by a parser keyword.
 | Media type | `application/selagraph` (UTF-8 text; optional `charset` parameter, `UTF-8`) |
 | Structured syntax suffix | `+sel` (RFC 6839), for example `application/vnd.example+sel` |
 | File suffixes | `.sel` (document), `.selm` (model file), `.lml` (imported LutaML model schema) |
-| Registration | IANA registration dossier in `iana/` (submission-ready; unsubmitted) |
+| Registration | IANA registration dossier in `iana/` (submission-ready; not submitted — owner approval and a named contact required; status in `iana/submission-record.yaml`) |
 
 
 The normative statement of the file conventions is G5, **File conventions**;
@@ -24778,14 +24778,12 @@ catalogue in the next edition.
 A fix names the smallest change that resolves the diagnostic. A processor
 SHALL include the `suggestion` field where a candidate exists (Extension 5).
 
-`SG-Ref-002` is the one catalogued code the reference engine does not yet emit.
-The code is reported when a reference chain follows a slot the model declares
-acyclic (Extension 1, **Constraints**; Extension 5, **The constraints checked**)
-and revisits a node. The reference engine (selagraph-rs) documents the code as
-catalogued and unemitted until it implements the `acyclic` constraint
-(selagraph/selagraph-rs#134); the constraint is normative in this edition and
-an implementation that reads it reports the code. The exception is recorded in
-Selagraph P1, **Versioning, stability and change control**.
+Every catalogued code is emitted by the reference engine of Edition 1.0: R3
+catalogues 98 codes and the reference engine implements all 98. `SG-Ref-002`
+is reported when a reference chain follows a slot the model declares `acyclic`
+(Extension 1, **Constraints**; Extension 5, **The constraints checked**) and
+revisits a node; the diagnostic names the repeated node. A model that declares
+no `acyclic` slot admits every reference chain, including a bidirectional one.
 
 <a id="bibliography"></a>
 ## Bibliography
@@ -24884,13 +24882,25 @@ target of a projection is the target name of the output directive
 | document.document | document | pdf | `pdf` |
 | document.document | document | xml | `xml` |
 | document.document | document | rxl | `rxl` |
+| document.document | document | epub (accessible EPUB 3) | `epub` |
 | any node | — | jsonld | `jsonld` |
 | any node | — | rdf | `rdf` |
 | any node | — | json | `json` |
 | any node | — | yaml | `yaml` |
 | any node | — | lml | `lml` |
 | any node | — | toml | `toml` |
+| any node | — | csv | `csv` |
 | any node | — | xml (per mapping) | `xml` |
+| any node | — | niso-sts | `niso-sts` |
+| any node | — | jats | `jats` |
+| any node | — | dita | `dita` |
+| any node | — | s1000d | `s1000d` |
+| any node | — | iirds | `iirds` |
+| any node | — | aas-json | `aas-json` |
+| any node | — | linkml | `linkml` |
+| any node | — | shacl | `shacl` |
+| any node | — | owl | `owl` |
+| any node | — | xliff | `xliff` |
 | glossarist.concept | glossarist | skos | `skos` |
 | relaton.bibliographic-item | relaton | citation style | `text` |
 | pubid.* | pubid | string | `text` |
@@ -24920,6 +24930,15 @@ names.
 The `lml` target of any node is the canonical LML 1.0 export (Extension 12): it
 includes every class of every loaded model, including a class of a profile
 model, and exports a foreign profile instance unchanged.
+
+The reference engine serves the targets of the tables above except `inchi` and
+the R4 visual targets `cgm`, `emf`, `wmf`, `ps`, `png`, `apng`, `mng` and
+`jng`: those targets are declared by their models but not yet rendered by the
+reference engine at Edition 1.0 and are reported as `SG-Unresolved-006`. The
+exchange adapter targets (`niso-sts`, `jats`, `dita`, `s1000d`, `iirds`,
+`aas-json`, `linkml`, `shacl`, `owl`, `xliff`) and the accessible `epub` target
+are served: the exchange adapters report their losses and `epub` returns its
+binary package through the projection contract of Extension 3.
 
 <a id="conformance"></a>
 ## Conformance
@@ -24967,9 +24986,8 @@ root classes and the document that specifies it.
 The models of the series that are shipped today are the *standard model
 library*, the repository
 [selagraph/selagraph-models](https://github.com/selagraph/selagraph-models).
-It carries `iso-standard`, `relaton`, `glossarist`, `pubid`, `units` (the
-`unitsml` family), `edoxen` and `cham` as `.selm` model files: the LutaML LML
-part (namespaces, `https://www.selagraph.org/ns/<family>#`, classes,
+It publishes the 27 rows of this catalogue as `.selm` model files: the LutaML
+LML part (namespaces, `https://www.selagraph.org/ns/<family>#`, classes,
 attributes, enums, key-value mappings) and the Selagraph model extension
 (regions — delegated titles with translations — and projection profiles).
 
@@ -24998,12 +25016,12 @@ specification governs.
 
 | Model | Root classes | Scope | Spec | Library |
 | --- | --- | --- | --- | --- |
-| document, basicdoc, standoc, iso-standard | Document, Section, Clause, Annex, Foreword, Introduction, Bibliography, Terms | the document model | 18 | [iso-standard](https://github.com/selagraph/selagraph-models/tree/main/registry/iso-standard) |
-| requirement, modspec | Requirement, Verification, ConformanceTest | requirements and conformance tests | 18 | — |
-| glossarist | Concept, Designation, DetailedDefinition, ConceptSource, LocalizedConcept, RelatedConcept, ConceptSystem | terminology | 19 | [glossarist](https://github.com/selagraph/selagraph-models/tree/main/registry/glossarist) |
-| relaton | BibliographicItem, Citation, DocumentIdentifier, Contributor | bibliography | 19 | [relaton](https://github.com/selagraph/selagraph-models/tree/main/registry/relaton) |
-| pubid | Pubid, Isbn, Iso, Identifier | identifiers | 19 | [pubid](https://github.com/selagraph/selagraph-models/tree/main/registry/pubid) |
-| genericode | CodeList, Entry | code lists | 19 | — |
+| document, basicdoc, standoc, iso-standard | Document, Section, Term, Requirement, Verification, Admonition, Media, Section.Foreword, Section.Introduction, Section.Scope, Section.Normref, Section.Terms, Section.Clause, Section.Annex | the document model | Extension 9 | [iso-standard](https://github.com/selagraph/selagraph-models/tree/main/registry/iso-standard) |
+| requirement, modspec | Requirement, Verification, ConformanceTest | requirements and conformance tests | Extension 9 | [requirement](https://github.com/selagraph/selagraph-models/tree/main/registry/requirement), [modspec](https://github.com/selagraph/selagraph-models/tree/main/registry/modspec) |
+| glossarist | Concept, Designation, ExpressionDesignation, DetailedDefinition, ConceptSource, LocalizedConcept, RelatedConcept, ConceptSystem | terminology | Extension 9 | [glossarist](https://github.com/selagraph/selagraph-models/tree/main/registry/glossarist) |
+| relaton | BibliographicItem, Citation, DocumentIdentifier, Contributor | bibliography | Extension 9 | [relaton](https://github.com/selagraph/selagraph-models/tree/main/registry/relaton) |
+| pubid | Pubid, Isbn, Iso, Identifier | identifiers | Extension 9 | [pubid](https://github.com/selagraph/selagraph-models/tree/main/registry/pubid) |
+| genericode | CodeList, Entry, Column | code lists | Extension 9 | [genericode](https://github.com/selagraph/selagraph-models/tree/main/registry/genericode) |
 
 
 <a id="quantitative-and-temporal-models"></a>
@@ -25012,11 +25030,11 @@ specification governs.
 
 | Model | Root classes | Scope | Spec | Library |
 | --- | --- | --- | --- | --- |
-| math (plurimath) | Formula | mathematics | 20 | — |
-| units (unitsml, unitsdb) | Quantity, Unit | units and quantities | 20 | [units](https://github.com/selagraph/selagraph-models/tree/main/registry/units), [unitsml](https://github.com/selagraph/selagraph-models/tree/main/registry/unitsml) |
-| chem (asciichem, chemicalml, chemomer) | Substance, Formula, Reaction | chemistry | 20 | — |
-| date, era, han | Date, Era, HanDate | dates and calendars | 20 | — |
-| version (versionian) | Version, VersionScheme | versions | 20 | — |
+| math (plurimath) | Formula, FormulaTree, Variable | mathematics | Extension 9; Extension 6 | [math](https://github.com/selagraph/selagraph-models/tree/main/registry/math), [plurimath](https://github.com/selagraph/selagraph-models/tree/main/registry/plurimath) |
+| units (unitsml, unitsdb) | Quantity, Unit, Dimension, Prefix, UnitSystem, QuantityKind | units and quantities | Extension 9; Extension 6 | [units](https://github.com/selagraph/selagraph-models/tree/main/registry/units), [unitsml](https://github.com/selagraph/selagraph-models/tree/main/registry/unitsml) |
+| chem (asciichem, chemicalml, chemomer) | Substance, Formula, Reaction | chemistry | Extension 9 | [chem](https://github.com/selagraph/selagraph-models/tree/main/registry/chem) |
+| date, era, han | Date, Era, HanDate, Han, HanEra | dates and calendars | Extension 9; Extension 6 | [date](https://github.com/selagraph/selagraph-models/tree/main/registry/date), [era](https://github.com/selagraph/selagraph-models/tree/main/registry/era), [han](https://github.com/selagraph/selagraph-models/tree/main/registry/han) |
+| version (versionian) | Version, VersionScheme, Scheme | versions | Extension 9; Extension 6 | [version](https://github.com/selagraph/selagraph-models/tree/main/registry/version) |
 
 
 <a id="visual-models"></a>
@@ -25025,13 +25043,13 @@ specification governs.
 
 | Model | Root classes | Scope | Spec | Library |
 | --- | --- | --- | --- | --- |
-| diagram (etassia) | Diagram, Node, Edge | diagrams | 21 | — |
-| vector (eikogram) | Graphic, Shape, Path | vector graphics | 21 | — |
-| raster (eikopixel) | Image | raster images | 21 | — |
-| matrix (eikomatrix) | Symbol | matrix symbols, QR | 21 | — |
-| claricle | Visual, Lens | the visual hub | 21 | — |
-| font (fontist, fontisan) | Font, FontFormula, Metrics | fonts as output directives | 21 | — |
-| gml (ogc-gml) | Feature, Geometry | geospatial | 21 | — |
+| diagram (etassia) | Diagram, Node, Edge | diagrams | Extension 9; Extension 2 | [diagram](https://github.com/selagraph/selagraph-models/tree/main/registry/diagram) |
+| vector (eikogram) | Graphic, Shape, Path | vector graphics | Extension 9 | [vector](https://github.com/selagraph/selagraph-models/tree/main/registry/vector) |
+| raster (eikopixel) | Image | raster images | Extension 9 | [raster](https://github.com/selagraph/selagraph-models/tree/main/registry/raster) |
+| matrix (eikomatrix) | Symbol | matrix symbols, QR | Extension 9 | [matrix](https://github.com/selagraph/selagraph-models/tree/main/registry/matrix) |
+| claricle | Visual, Lens | the visual hub | Extension 9 | [claricle](https://github.com/selagraph/selagraph-models/tree/main/registry/claricle) |
+| font (fontist, fontisan) | Font, FontFormula, Metrics | fonts as output directives | Extension 9; Extension 3 | [font](https://github.com/selagraph/selagraph-models/tree/main/registry/font) |
+| gml (ogc-gml) | Feature, Geometry | geospatial | Extension 9 | [gml](https://github.com/selagraph/selagraph-models/tree/main/registry/gml) |
 
 
 <a id="governance-annotation-and-security-models"></a>
@@ -25040,11 +25058,11 @@ specification governs.
 
 | Model | Root classes | Scope | Spec | Library |
 | --- | --- | --- | --- | --- |
-| edoxen | Meeting, Agenda, Minutes, Motion, Voting, Decision | meetings and resolutions | 22 | [edoxen](https://github.com/selagraph/selagraph-models/tree/main/registry/edoxen) |
-| annotation | Annotation, Text, Marker, Entry, Registry | the annotation base model | 23 | — |
-| cham | Book, Piece, Part, Annotation, Registry | Classical Han with annotations | 23 | [cham](https://github.com/selagraph/selagraph-models/tree/main/registry/cham) |
-| security (enprot) | Classification, Protected, Stored, ChainAnchor, Policy, Escrow | security and provenance | 16 | — |
-| collection | Collection, Member | multi-document collections | 14 | — |
+| edoxen | Meeting, Agenda, AgendaItem, Minutes, Motion, Voting, VoteCounts, VoteRecord, Decision, Action | meetings and resolutions | Extension 9 | [edoxen](https://github.com/selagraph/selagraph-models/tree/main/registry/edoxen) |
+| annotation | Annotation, Text, Marker, Entry, Registry | the annotation base model | Extension 8 | [annotation](https://github.com/selagraph/selagraph-models/tree/main/registry/annotation) |
+| cham | Book, Piece, Part, Annotation, Registry, Frontmatter, AnnotationSection, Reference, Marker, TextBlock | Classical Han with annotations | Extension 8 | [cham](https://github.com/selagraph/selagraph-models/tree/main/registry/cham) |
+| security (enprot) | Classification, Protected, Stored, ChainAnchor, Policy, Escrow | security and provenance | Extension 7 | [security](https://github.com/selagraph/selagraph-models/tree/main/registry/security) |
+| collection | Collection, Member, Reference | multi-document collections | Extension 11 | [collection](https://github.com/selagraph/selagraph-models/tree/main/registry/collection) |
 
 
 <a id="core-models"></a>
@@ -25053,11 +25071,38 @@ specification governs.
 
 | Model | Root classes | Scope | Spec | Library |
 | --- | --- | --- | --- | --- |
-| language | LanguageCode, ScriptCode, ConversionSystem, LocalizedString | language and script | 15 | — |
-| namespace | Namespace, Prefix, Term | namespaces and IRIs | 13 | — |
-| surface | Surface, DataBlock | surfaces and data | 9 | — |
-| math | Formula | the formula value | 5 | — |
+| language | LanguageCode, ScriptCode, ConversionSystem, LocalizedString | language and script | Extension 6 | [language](https://github.com/selagraph/selagraph-models/tree/main/registry/language) |
+| namespace | Namespace, Prefix, Term | namespaces and IRIs | Extension 1 | [namespace](https://github.com/selagraph/selagraph-models/tree/main/registry/namespace) |
+| surface | Surface, DataBlock | surfaces and data | Extension 2 | [surface](https://github.com/selagraph/selagraph-models/tree/main/registry/surface) |
+| math | Formula, FormulaTree, Variable | the formula value | Extension 6 | [math](https://github.com/selagraph/selagraph-models/tree/main/registry/math) |
 
+
+<a id="root-class-aliases-and-notes"></a>
+### Root-class aliases and notes
+
+
+The Root classes column names the root classes the published model declares.
+Where a name of a catalogue row maps to a differently named class of the
+published model, or to a family name, the alias or note is:
+
+- **document row:** `Clause` is `Section.Clause`, `Annex` is `Section.Annex`,
+  `Foreword` is `Section.Foreword`, `Introduction` is `Section.Introduction`
+  and `Terms` is the `Section.Terms` section class (the `Term` class carries
+  each term); the bibliography of a document is carried by the `relaton`
+  bibliographic items and the document bibliography projection, so
+  `iso-standard` declares no separate `Bibliography` class;
+- **family aliases:** `modspec` registers the bytes of `requirement` under the
+  ModSpec name and `plurimath` registers the bytes of `math` under the
+  Plurimath name, `unitsml` registers the bytes of `units` under the family
+  name; an alias has the same checksum and namespace as its canonical model
+  and is not a separate model;
+- **unitsdb** is the data model behind `units`; the registry publishes the
+  `units` module and its `unitsml` family alias;
+- **asciichem, chemicalml and chemomer** are the surfaces and targets of the
+  single `chem` model; **versionian** is the version model published as
+  `version`; and **etassia**, **eikogram**, **eikopixel**, **eikomatrix**, **fontist**,
+  **fontisan** and **ogc-gml** name the domain families of `diagram`, `vector`,
+  `raster`, `matrix`, `font` and `gml` respectively.
 
 <a id="interchange-profile-models"></a>
 ## Interchange profile models
@@ -25079,9 +25124,12 @@ declaration (`ProfileBlock`), profile classes (`Class`, `ContentModel`,
 `Param`), functions, templates, views, assertions, surfaces, projections,
 configuration, metadata, shorthands, regions and the shared extension classes
 (`Node`, `Slot`, `Rule`, `Data`, `Security`, `Evaluation`, `Annotation`). The
-model also declares the `ConstructKind` and `Role` enums. A `.selm` model file
-that carries the Selagraph model-extension surface requires it with
-`require "selm/1.0"` and round-trips through canonical LML without loss.
+`Class` class also declares the `acyclic` attribute: the reference slots whose
+chains must not revisit a node (Extension 1, **Constraints**; Extension 12, *The
+Selagraph profile model*). The model also declares the `ConstructKind` and
+`Role` enums. A `.selm` model file that carries the Selagraph model-extension
+surface requires it with `require "selm/1.0"` and round-trips through canonical
+LML without loss.
 
 The `primmel` profile is owned and published by Primmel. Selagraph embeds it as
 an external canonical LML model library: a document imports it with
@@ -25102,12 +25150,33 @@ The standard model library ships a model per domain family:
 | Module | Namespace | Classes |
 | --- | --- | --- |
 | `iso-standard` | `https://www.selagraph.org/ns/iso-standard#` | Document, Section, Section.Foreword, Section.Introduction, Section.Scope, Section.Normref, Section.Terms, Section.Clause, Section.Annex, Term, Requirement, Verification, Admonition, Media |
+| `requirement`, `modspec` | `https://www.selagraph.org/ns/requirement#` | Requirement, Verification, ConformanceTest |
 | `relaton` | `https://www.selagraph.org/ns/relaton#` | BibliographicItem, Citation, DocumentIdentifier, Contributor |
 | `glossarist` | `https://www.selagraph.org/ns/glossarist#` | Concept, Designation, ExpressionDesignation, DetailedDefinition, ConceptSource, LocalizedConcept, RelatedConcept, ConceptSystem |
 | `pubid` | `https://www.selagraph.org/ns/pubid#` | Identifier, Iso, Isbn, Pubid |
+| `genericode` | `https://www.selagraph.org/ns/genericode#` | CodeList, Entry, Column |
+| `math`, `plurimath` | `https://www.selagraph.org/ns/math#` | Formula, FormulaTree, Variable |
 | `units`, `unitsml` | `https://www.selagraph.org/ns/unitsml#` | Quantity, Unit, Dimension, Prefix, UnitSystem, QuantityKind |
+| `chem` | `https://www.selagraph.org/ns/chem#` | Substance, Formula, Reaction |
+| `date` | `https://www.selagraph.org/ns/date#` | Date, Han |
+| `era` | `https://www.selagraph.org/ns/era#` | Era |
+| `han` | `https://www.selagraph.org/ns/han#` | HanDate, HanEra |
+| `version` | `https://www.selagraph.org/ns/version#` | Version, VersionScheme, Scheme |
+| `diagram` | `https://www.selagraph.org/ns/diagram#` | Diagram, Node, Edge |
+| `vector` | `https://www.selagraph.org/ns/vector#` | Graphic, Shape, Path |
+| `raster` | `https://www.selagraph.org/ns/raster#` | Image |
+| `matrix` | `https://www.selagraph.org/ns/matrix#` | Symbol |
+| `claricle` | `https://www.selagraph.org/ns/claricle#` | Visual, Lens |
+| `font` | `https://www.selagraph.org/ns/font#` | Font, FontFormula, Metrics |
+| `gml` | `https://www.selagraph.org/ns/gml#` | Feature, Geometry |
 | `edoxen` | `https://www.selagraph.org/ns/edoxen#` | Meeting, Agenda, AgendaItem, Minutes, Motion, Voting, VoteCounts, VoteRecord, Decision, Action |
+| `annotation` | `https://www.selagraph.org/ns/annotation#` | Annotation, Text, Marker, Entry, Registry |
 | `cham` | `https://www.selagraph.org/ns/cham#` | Book, Piece, Part, Frontmatter, AnnotationSection, Annotation, Reference, Registry, Marker, TextBlock |
+| `security` | `https://www.selagraph.org/ns/security#` | Classification, Protected, Stored, ChainAnchor, Policy, Escrow |
+| `collection` | `https://www.selagraph.org/ns/collection#` | Collection, Member, Reference |
+| `language` | `https://www.selagraph.org/ns/language#` | LanguageCode, ScriptCode, ConversionSystem, LocalizedString |
+| `namespace` | `https://www.selagraph.org/ns/namespace#` | Namespace, Prefix, Term |
+| `surface` | `https://www.selagraph.org/ns/surface#` | Surface, DataBlock |
 
 
 Each model declares its namespace and prefix, its classes with their slots,
@@ -25127,6 +25196,25 @@ The `units` and `unitsml` entries carry the same model: `units` is the module
 name the specifications and the sample corpus use (`units.quantity`), and
 `unitsml` registers the model under its family name (`unitsml.quantity`).
 
+<a id="the-compliance-kit-models"></a>
+### The compliance-kit models
+
+
+The registry also publishes the three compliance-kit models proposed by the
+2027 compliance kits
+([`selagraph/selagraph` compliance-kits](https://github.com/selagraph/selagraph/tree/main/compliance-kits)),
+under the same registry layout:
+
+| Module | Root classes | Kit |
+| --- | --- | --- |
+| `machinery` | InstructionSet, InstructionItem, TechnicalDocumentation | [machinery-2023-1230](https://github.com/selagraph/selagraph/tree/main/compliance-kits/machinery-2023-1230) |
+| `dpp` | BatteryPassport, BatteryModelData, DismantlingInformation, IndividualBatteryData | [battery-passport-2023-1542](https://github.com/selagraph/selagraph/tree/main/compliance-kits/battery-passport-2023-1542) |
+| `cra` | UserInformation, Instruction | [cra-2024-2847](https://github.com/selagraph/selagraph/tree/main/compliance-kits/cra-2024-2847) |
+
+
+These are domain models published outside the 27 rows of this catalogue; the
+kits are proposals and artifacts for owner review (G7; A1).
+
 <a id="the-registry-layout"></a>
 ### The registry layout
 
@@ -25143,8 +25231,10 @@ $SELAGRAPH_REGISTRY/<module>/<version>/model.selm
 For example, `registry/relaton/1.0.0/model.selm` is the model `relaton` version
 `1.0.0`. The registry index `registry/index.yaml` records, for every model
 version, its module, its version, the SHA3-256 checksum of its `model.selm`
-bytes (`sha3-256:` and lowercase hex), its path, its namespace and a
-description.
+bytes (`sha3-256:` and lowercase hex), its path, its namespace, a description,
+its root classes, its licence and provenance and, for a family alias, its
+`alias_of` canonical module; the catalogue lock `registry/catalogue.yaml`
+records the row of this catalogue to which the module belongs.
 
 A document imports a model by name and version constraint when
 `SELAGRAPH_REGISTRY` names the registry directory:
@@ -27901,8 +27991,15 @@ code, path, slot and value stay locale-neutral.
 
 The projector materializes the graph through the mappings a model declares, or
 renders it to a target (Extension 3). The targets are `json`, `yaml`, `xml`,
-`csv`, `text`, `jsonld`, `html`, `pdf` and `svg`; model descriptions and
-classes project to `json-schema`.
+`csv`, `text`, `jsonld`, `html`, `pdf`, `svg`, `epub` (the accessible EPUB 3
+package), `toml`, `lml`, `urn`, `rdf`, `mathml`, `latex`, `omml`, `openmath`,
+`cml`, `skos`, `rxl`, the exchange adapter targets `niso-sts`, `jats`, `dita`,
+`s1000d`, `iirds`, `aas-json`, `linkml`, `shacl`, `owl` and `xliff`, and the
+diagram and geospatial targets `mermaid`, `plantuml` and `gml`; model
+descriptions and classes project to `json-schema`. The R4 visual targets
+`cgm`, `emf`, `wmf`, `ps`, `png`, `apng`, `mng` and `jng`, and `inchi`, are
+declared by their models but not yet rendered by the reference engine and are
+reported as `SG-Unresolved-006`.
 
 ```sh
 selagraph materialize document.sel --to json
@@ -27962,13 +28059,17 @@ selagraph convert document.md --from markdown
 selagraph convert document.pandoc.json --from pandoc-json
 selagraph convert document.sel --from sel --to asciidoc
 selagraph convert document.sel --from sel --to markdown --round-trip
+selagraph convert document.xml --from niso-sts --to sel
+selagraph convert document.sel --from sel --to jats
 ```
 
 
-The surfaces are `sel`, `asciidoc`, `markdown` and `pandoc-json`. A conversion
-reports its loss on standard error (`loss: <path>: <reason>`) per Extension 2;
-`--round-trip` with `--from sel` projects the document, reads it back and
-prints every difference between the two graphs (`difference: <path>`).
+The surfaces are `sel`, `asciidoc`, `markdown`, `rst`, `cham`, `pandoc-json`,
+and the exchange surfaces `niso-sts`, `jats`, `dita`, `s1000d`, `iirds`,
+`aas-json`, `linkml`, `shacl`, `owl` and `xliff`; a conversion reports its loss
+on standard error (`loss: <path>: <reason>`) per Extension 2; `--round-trip`
+with `--from sel` projects the document, reads it back and prints every
+difference between the two graphs (`difference: <path>`).
 
 <a id="the-change-tools"></a>
 ## The change tools
@@ -28030,6 +28131,39 @@ the diagnostics are those of Extension 7 and R3 (`SG-Type-009`,
 `SG-Security-011`). Muted content is moved to the declared
 content-addressed store and produces no output; the views are selected with
 `--view` on `project`, `materialize` and `render` as described above.
+
+<a id="the-accessibility-localization-and-provenance-tools"></a>
+## The accessibility, localization and provenance tools
+
+
+The accessibility, localization and content-provenance surfaces of Extension 3,
+Extension 6 and Extension 7 are served by three verbs of the reference engine
+from release 0.0.20:
+
+```sh
+selagraph a11y document.sel --target all --format acr
+selagraph l10n xliff document.sel --out document.xliff
+selagraph l10n import document.sel document.xliff --out document.sel
+selagraph l10n mf2 document.sel --locale ja --out messages.json
+selagraph provenance create document.sel --target html --out out/document.html --manifest manifest.json
+selagraph provenance verify manifest.json --projection out/document.html
+```
+
+
+`a11y` runs WCAG 2.2 Level AA checks for the HTML and SVG outputs, structural
+PDF/UA-2 checks for the PDF output (with measured gaps) and EPUB 3
+accessibility checks for the EPUB output; `--format json` prints the reports
+and `--format acr` prints the Accessibility Conformance Report artifact; it
+exits 1 when any check fails. `l10n` exports the localizable values of a
+document as XLIFF 2.2 with stable unit and segment identifiers, imports the
+segments' `<target>` texts back into the document and reports the applied and
+unresolved units, emits the MessageFormat 2 bundle of a locale (or of the
+diagnostic catalogue), and prints the generated localization guide. `provenance`
+creates and verifies signed content provenance manifests: source PID and
+SHA3-256 hash, component and clause identifiers, generation timestamp, engine
+version, projection hash, optional AI-use disclosure, the signature and the
+NISO TRACE / C2PA compatibility mapping; `verify` re-checks the manifest, the
+projection and source hashes and the signature and exits 1 when a check fails.
 
 <a id="the-model-registry-and-the-lockfile"></a>
 ## The model registry and the lockfile
@@ -28145,6 +28279,16 @@ engine. Its capabilities:
   declaration position, and the type values of the loaded vocabulary after
   `type:`;
 - document symbols: the sections of the document, nested by heading depth;
+- workspace symbols: the sections, typed blocks with an identifier or title,
+  template declarations and anchors of the open documents and the `.sel` files
+  under the workspace roots;
+- references: every occurrence of the identifier, type value or template name
+  under the cursor, in the document and the workspace documents;
+- semantic tokens (`textDocument/semanticTokens/full`) with the fixed legend of
+  the engine, and inlay hints (`textDocument/inlayHint`) naming the class of a
+  `type:` declaration and the declared type of a typed slot;
+- document links (`textDocument/documentLink`) from a model import path or an
+  include path to the file it names;
 - formatting: the canonical form of the document as a whole-document edit;
   `textDocument/rangeFormatting` returns the same whole-document edit, not a
   range-restricted one;
@@ -28194,9 +28338,11 @@ suffix `+sel` (RFC 6839) names a Selagraph document under a vendor media type
 (for example `application/vnd.example+sel`). The registration dossier
 (templates, submission record and procedure) is in
 link:https://github.com/selagraph/docs/tree/main/iana[`iana/` in the docs
-repository]; the dossier is submission-ready and the registration is
-unsubmitted pending maintainer approval (see P1, *The media type and
-suffixes*).
+repository]; the dossier is submission-ready and the registration is not
+submitted pending owner approval and a named contact. The owner-approval
+boundary and the status of the registration and the external submissions
+(GitHub Linguist, editor registries and standards liaison) are recorded in
+`iana/submission-record.yaml` (see P1, **The media type and suffixes**).
 
 <a id="machine-readable-artifacts"></a>
 ## Machine-readable artifacts
@@ -28228,13 +28374,19 @@ describe, project and convert workflows.
 ## Versions and compatibility
 
 
-`selagraph --version` prints the engine release version. The C ABI declares
-its major version with the `SELAGRAPH_ABI_VERSION` macro of
-`selagraph-ffi/include/selagraph.h` (the ABI policy is P1, **The C ABI**); the
-runtime bindings (Python, Ruby, TypeScript) bind the engine through that ABI.
-The edition of the specification is frozen and cited under P1, *Editions,
-revisions and status*: an implementation declares the edition and the
-conformance class (R8) it conforms to.
+`selagraph --version` prints the engine release version; `selagraph
+--abi-version` prints the C ABI major (`SELAGRAPH_ABI_VERSION`, `1` for Edition
+1.0), which is independent of the release version. The C ABI declares its major
+version with the `SELAGRAPH_ABI_VERSION` macro of
+`selagraph-ffi/include/selagraph.h` and exports `selagraph_abi_version()`,
+which returns the major the library was compiled with; the FFI build reads the
+header macro and checks it against the engine's `ABI_VERSION` constant (the ABI
+policy is P1, **The C ABI**). On the C ABI a binary projection target such as
+`epub` carries the lowercase hex of its bytes in `output_hex` with `output`
+null. The runtime bindings (Python, Ruby, TypeScript) bind the engine through that
+ABI and follow the ABI policy of P1. The edition of the specification is
+frozen and cited under P1, **Editions, revisions and status**: an implementation
+declares the edition and the conformance class (R8) it conforms to.
 
 <a id="continuous-integration"></a>
 ## Continuous integration
@@ -28776,8 +28928,12 @@ The guide examples under `samples/guides/` are the runnable examples of the
 security and accessibility guides (G9 and G10).
 ====
 
-Read next: Extension 11 (collections of documents) and P1 (the stability
-promise for a controlled document set).
+Read next: Extension 11 (collections of documents), P1 (the stability promise
+for a controlled document set) and the 2027 compliance kits
+([compliance-kits](https://github.com/selagraph/selagraph/tree/main/compliance-kits)
+— EU Machinery Regulation 2023/1230 digital instructions, the EU Battery
+Regulation 2023/1542 battery passport and the EU Cyber Resilience Act
+2024/2847 user information), proposals and artifacts for owner review.
 
 <a id="knowledge-model-author"></a>
 ## Knowledge model author
@@ -28898,6 +29054,16 @@ the sample corpus in G4.
 - Selagraph G5, The toolchain — the commands every path uses.
 - Selagraph G4, Sample corpus — the corpus every guide refers to.
 - Selagraph P1, Versioning, stability and change control — the edition policy.
+- The 2027 compliance kits
+  ([compliance-kits](https://github.com/selagraph/selagraph/tree/main/compliance-kits)),
+  the standards-as-code showcase
+  ([showcase](https://github.com/selagraph/selagraph/tree/main/showcase)) and
+  the design-partner and engagement programmes
+  ([programs](https://github.com/selagraph/selagraph/tree/main/programs)) —
+  proposals and artifacts for owner review.
+- The standard model library
+  ([selagraph-models](https://github.com/selagraph/selagraph-models)) and its
+  registry — the published models of R5.
 
 <a id="bibliography"></a>
 ## Bibliography
@@ -28950,12 +29116,14 @@ two parts:
 
 At Edition 1.0 the released toolchain has document surfaces for native
 Selagraph, AsciiDoc, Markdown, reStructuredText, CHAM and Pandoc JSON
-(Extension 2; G5, **The converter**). A DITA or S1000D surface is a roadmap
-item (selagraph/selagraph-rs#149; A1, **Roadmap**). This guide is therefore a
-mapping and migration guide, not a promise that a DITA or S1000D file is
-imported automatically: the text of a topic or data module is converted through
-the AsciiDoc, Markdown or Pandoc JSON surface where it fits, and the typed
-structure is written as the fill-ins below.
+(Extension 2; G5, **The converter**), and the reference engine 0.0.20 adds the
+DITA and S1000D surfaces and exchange adapters (`selagraph convert --from
+dita` or `--from s1000d` and `--to dita` or `--to s1000d`), which report their
+losses; hardening against the official schemas is tracked in
+selagraph/selagraph-rs#180 (A1, **Roadmap**). This guide is the mapping and
+migration path for topic-based content: it maps the structure construct by
+construct, states what imports, what is lost and what remains XML-only, and
+its examples use the AsciiDoc and Selagraph surfaces where they fit.
 
 The guide is informative; the normative statements are Core I, Extension 1,
 Extension 2, Extension 5, Extension 9 and Extension 11.
@@ -29158,7 +29326,8 @@ they are exercised in the sample corpus CI.
 - Selagraph Extension 11, Collections and multi-document composition — the
   publication and map model.
 - Selagraph A1, Standards alignment and roadmap — the DITA and S1000D
-  alignment and the exchange adapter roadmap.
+  alignment, the exchange adapters and their remaining fidelity gaps
+  (selagraph/selagraph-rs#180).
 
 <a id="bibliography"></a>
 ## Bibliography
@@ -29406,8 +29575,8 @@ R3, **Diagnostics catalogue**, gives the fix for every code.
   statement.
 - Selagraph R3, Diagnostics catalogue — every diagnostic and its fix.
 - Selagraph Extension 3, Projections and output — views and output directives.
-- Selagraph A1, Standards alignment and roadmap — provenance and supply-chain
-  roadmap items.
+- Selagraph A1, Standards alignment and roadmap — the alignment of security
+  and provenance with the external standards.
 - Selagraph P1, Versioning, stability and change control — the edition and
   stability policy.
 
@@ -29561,11 +29730,13 @@ The PDF target lays out pages with page flow, running heads, page numbers,
 section outline and fonts from the document's `output { pdf { … } }`
 declaration (G5, **The projector**). The accessible projection specifies tagged
 PDF/UA: the structure of the graph is emitted as the structure of the PDF.
-Conformance outputs for PDF/UA-2, WCAG 2.2 AA and EPUB accessibility are
-roadmap items of the reference engine (selagraph/selagraph-rs#150; A1,
-**Roadmap**): at Edition 1.0 the tag structure and the language of the HTML
-projection are emitted, and a PDF producer remains responsible for the final
-PDF/UA validation of its artifact.
+The reference engine 0.0.20 serves `selagraph a11y` with WCAG 2.2 Level AA
+checks for the HTML and SVG outputs, structural PDF/UA-2 checks (with measured
+gaps) for the PDF output, EPUB 3 accessibility checks for the EPUB output and
+the Accessibility Conformance Report artifact; completion of the accessibility
+conformance validation is tracked in selagraph/selagraph-rs#181 (A1,
+**Roadmap**). A PDF producer remains responsible for the final PDF/UA validation
+of its artifact.
 
 <a id="wcag-2-2-level-aa-checklist"></a>
 ## WCAG 2.2 Level AA checklist
@@ -29614,7 +29785,7 @@ projection and the test used, and records known exceptions. The worksheet is:
 | Reading order | graph order | the projection order |
 | Colour and text | theme contrast and text spacing | the theme and its tests |
 | Diagnostics | no unfixed diagnostic in the checked document | `selagraph check --format json` |
-| Known exceptions | output features not yet produced (for example PDF/UA-2 tag conformance, selagraph/selagraph-rs#150) | the roadmap in A1 |
+| Known exceptions | output features not yet produced (for example PDF/UA-2 tag conformance; validation completion is tracked in selagraph/selagraph-rs#181) | the roadmap in A1 |
 
 
 <a id="where-to-go-next"></a>
@@ -29625,8 +29796,9 @@ projection and the test used, and records known exceptions. The worksheet is:
 - Selagraph Extension 1, Model import and vocabulary — content model
   constraints (`alt`).
 - Selagraph G11, Localization guide — language, script and locale.
-- Selagraph A1, Standards alignment and roadmap — WCAG 2.2 AA and PDF/UA-2
-  roadmap items.
+- Selagraph A1, Standards alignment and roadmap — the accessibility
+  conformance outputs and their remaining validation gaps
+  (selagraph/selagraph-rs#181).
 - Selagraph R3, Diagnostics catalogue — `SG-IO-005` and the other codes.
 
 <a id="bibliography"></a>
@@ -29857,8 +30029,10 @@ localized values:
 
 The normative representation of a localized value is the locale map of the
 graph (Core I; Extension 6). The exchange formats map to it as follows; the
-XLIFF 2.2 export/import and the MF2 export are roadmap items of the reference
-engine (selagraph/selagraph-rs#150; A1, **Roadmap**).
+reference engine 0.0.20 serves `selagraph l10n xliff` and `selagraph l10n
+import` for XLIFF 2.2 export/import and `selagraph l10n mf2` for MessageFormat 2
+bundles, and completion of the localization validation is tracked in
+selagraph/selagraph-rs#181 (A1, **Roadmap**).
 
 | Graph construct | XLIFF 2.2 / MF2 mapping |
 | --- | --- |
@@ -29884,8 +30058,8 @@ values, not their derived text.
 - Selagraph Extension 1, Model import and vocabulary — regions and localized
   titles.
 - Selagraph G10, Accessibility guide — language of page and language of parts.
-- Selagraph A1, Standards alignment and roadmap — XLIFF 2.2 and MF2 roadmap
-  items.
+- Selagraph A1, Standards alignment and roadmap — the XLIFF 2.2 and MF2
+  exchange and its remaining validation gaps (selagraph/selagraph-rs#181).
 
 <a id="bibliography"></a>
 ## Bibliography
@@ -29930,8 +30104,9 @@ document carries, the stability promise attached to each artifact of the
 series (the language, model files, the conformance suite, the diagnostics
 catalogue, the C ABI, the CLI and the machine-readable artifacts), the errata
 and change-request process, and the versioned URLs of a published edition. It
-also records the one diagnostic code that is catalogued but not yet emitted by
-the reference engine (`SG-Ref-002`).
+also records the implementation boundary of the edition: every diagnostic code
+of R3 is emitted by the reference engine, and the C ABI macro and policy are
+implemented by the reference engine and bind the runtime bindings.
 
 <a id="purpose-and-scope"></a>
 ### Purpose and scope
@@ -29944,11 +30119,11 @@ This document:
 - specifies the stability policy of the language, the models, the conformance
   suite, the diagnostics catalogue, the C ABI, the CLI and the machine-readable
   artifacts;
-- specifies the C ABI version macro and its compatibility rules;
+- specifies the C ABI version macro, exported function and compatibility
+  rules;
 - specifies the errata and change-request process and the versioned URLs of a
   published edition;
-- records the status of `SG-Ref-002` and the implementation boundary of the
-  freeze.
+- records the implementation boundary of the freeze.
 
 This document is normative for the Selagraph series. Where a stability rule
 concerns a repository outside this one (the engine, the runtimes, the
@@ -30151,27 +30326,20 @@ The diagnostic catalogue (R3) is stable in 1.x:
   in the catalogue with a note;
 - new codes are added to their family and to the catalogue; a processor SHALL
   NOT invent a code outside the families of R3;
-- every catalogued code is emitted by the reference engine of the edition,
-  except a code recorded as an explicit exception in this document.
+- every catalogued code is emitted by the reference engine of the edition.
 
-**Exception: SG-Ref-002**
-
-====
-R3 catalogues `SG-Ref-002` (*A reference chain is cyclic where the model forbids
-a cycle*). The model construct that declares a forbidden cycle is the `acyclic`
+R3 catalogues 98 codes and the reference engine of Edition 1.0 implements all
+98. The model construct that declares a forbidden cycle is the `acyclic`
 constraint of Extension 1 (**Constraints**): a profile class block declares
-`acyclic: [<slot>, …]`, and Extension 5 (**The constraints checked**) requires the
-diagnostic when a chain that follows such a slot revisits a node.
-
-The reference engine (selagraph-rs) documents `SG-Ref-002` as catalogued with
-its locale templates shipped and not yet emitted: at the Edition 1.0 freeze it
-does not implement the `acyclic` constraint (selagraph/selagraph-rs#134). This
-is the one explicitly justified exception to full emission of the catalogue:
-R3 catalogues 98 codes, the reference engine emits 97, and `SG-Ref-002` is the
-exception. The constraint and the code are normative in Edition 1.0; an
-implementation that reads `acyclic` reports the code, and the exception is
-closed when the reference engine emits it in a 1.x revision.
-====
+`acyclic: [<slot>, …]`, the `acyclic` attribute of the `selm::Class` class of
+the Selagraph profile (Extension 12), and Extension 5 (*The constraints
+checked*) requires the diagnostic when a chain that follows such a slot
+revisits a node. The reference engine reads the declaration and reports
+`SG-Ref-002` (**A reference chain is cyclic where the model forbids a cycle**),
+naming the repeated node; a slot name that is not a slot of the class is
+`SG-Model-004`. A model that declares no `acyclic` slot admits every reference
+chain, including a bidirectional one. There is no exception to full emission of
+the catalogue.
 
 <a id="the-c-abi"></a>
 ### The C ABI
@@ -30179,18 +30347,31 @@ closed when the reference engine emits it in a 1.x revision.
 
 The C ABI (`selagraph-ffi`, the shared library every runtime binds) declares
 its major version with a compile-time macro in its header
-`selagraph-ffi/include/selagraph.h`:
+`selagraph-ffi/include/selagraph.h` and reports it at run time:
 
 ```c
 /* The major version of the C ABI. Bumped only on an incompatible ABI change. */
 #define SELAGRAPH_ABI_VERSION 1
+
+/* The major version of the C ABI the library implements. */
+unsigned int selagraph_abi_version(void);
 ```
 
 
 `SELAGRAPH_ABI_VERSION` is an integer constant: `1` for the ABI of Edition 1.0.
+It is the major version of the C ABI and is independent of the engine release:
 `selagraph_version()` returns the version string of the engine release, which
-is a different value: the engine release follows its own release versioning
-and may change in any 1.x revision without an ABI change.
+follows its own release versioning and may change in any 1.x revision without
+an ABI change, and `selagraph --abi-version` prints the ABI major while
+`selagraph --version` prints the release version. The engine crate exposes the
+same major as its `ABI_VERSION` constant; the FFI build reads the header macro
+so the compiled library and the header cannot drift apart, and
+`selagraph_abi_version()` returns the major the library was compiled with.
+
+| ABI major | Edition | Policy |
+| --- | --- | --- |
+| `1` | Edition 1.0 and every 1.x revision | additive in 1.x: exports and existing fields keep their symbol, type and meaning; new exports, fields and diagnostic fields may be added |
+
 
 The ABI compatibility rules for a fixed `SELAGRAPH_ABI_VERSION` are:
 
@@ -30215,10 +30396,12 @@ The ABI compatibility rules for a fixed `SELAGRAPH_ABI_VERSION` are:
 - the runtime bindings declare the `SELAGRAPH_ABI_VERSION` they bind and
   refuse a library whose major differs.
 
-The macro and this policy are prepared in Edition 1.0. The engine repository
-(`selagraph/selagraph-rs`) owns the header; adding the macro to the header is
-an engine change tracked outside this repository and is reported with the
-edition.
+The macro, the exported function and this policy are implemented in the engine
+repository (`selagraph/selagraph-rs`), which owns the header and records the
+ABI policy and the ABI major in its release documentation; the macro and the
+compiled library are checked against each other at build time. An additive
+change — a new export, a new field of a JSON result or a new diagnostic field —
+keeps the same ABI major.
 
 <a id="the-cli"></a>
 ### The CLI
@@ -30268,9 +30451,12 @@ The generated artifacts of this repository (`artifacts/`, `llms.txt`,
 `application/selagraph` and the structured syntax suffix `+sel` (RFC 6838,
 RFC 6839) denote a Selagraph document encoded in UTF-8; the file suffixes
 `.sel`, `.selm` and `.lml` are those of G5 (**File conventions**). The registration
-dossier in `iana/` records the registration status; once a media type or suffix
-is registered, its meaning is fixed and may change only with a new edition. The
-change controller is the Selagraph maintainers.
+dossier in `iana/` records the registration status and the owner-approval
+boundary (`iana/submission-record.yaml`); no external submission (IANA, GitHub
+Linguist, editor registries or standards liaison) is made without the owner's
+prior approval, and the owner supplies the named contact required by IANA.
+Once a media type or suffix is registered, its meaning is fixed and may change
+only with a new edition. The change controller is the Selagraph maintainers.
 
 <a id="errata-and-change-requests"></a>
 ## Errata and change requests
@@ -30447,8 +30633,8 @@ executable, they are delegated to the evaluator that owns them (Extension 12,
 | Ecosystem | Alignment | Where |
 | --- | --- | --- |
 | ISO SMART (machine-applicable, readable and testable standards) | the document model `iso-standard` (`selm`), the `document` model, assertions and rules (Extension 5), the canonical LML interchange (Extension 12) and the Primmel profile for executable requirements | Extension 1, 5, 9, 12; R5; samples `rice.sel`, `governance.sel` |
-| NISO STS (Standards Tag Suite) | the `iso-standard`, `standoc` and `basicdoc` models; an exchange surface is a roadmap item (selagraph/selagraph-rs#149) | R5; Extension 9; roadmap |
-| JATS (Journal Article Tag Suite) | the `document` and `relaton` models for article structure and bibliography; an exchange surface is a roadmap item (selagraph/selagraph-rs#149) | R5; Extension 9; roadmap |
+| NISO STS (Standards Tag Suite) | the `iso-standard`, `standoc` and `basicdoc` models; the `niso-sts` exchange adapter reads and writes NISO STS with a loss report (reference engine 0.0.20) | R5; Extension 9; Extension 2; G5 |
+| JATS (Journal Article Tag Suite) | the `document` and `relaton` models for article structure and bibliography; the `jats` exchange adapter reads and writes JATS 1.4 with a loss report (reference engine 0.0.20) | R5; Extension 9; Extension 2; G5 |
 | Relaton (bibliographic items and citations) | the `relaton` model (`BibliographicItem`, `Citation`, `DocumentIdentifier`, `Contributor`); identifiers resolve through `pubid` | Extension 9; R5; `samples/fill-in.sel` |
 | Pubid (ISO and public identifiers) | the `pubid` model for document numbers, parts, editions and typed stages | Extension 9; R5 |
 | Glossarist (terminology) | the `glossarist` model (`Concept`, `Designation`, `DetailedDefinition`, `ConceptSource`); the reference document's terms fill it | Extension 9; R5; `samples/rice.sel` |
@@ -30465,9 +30651,9 @@ executable, they are delegated to the evaluator that owns them (Extension 12,
 
 | Ecosystem | Alignment | Where |
 | --- | --- | --- |
-| DITA (topics, maps and specialization) | the `document` model maps topic, concept, task and reference content to typed sections, blocks and inline nodes; a DITA surface is a roadmap item (selagraph/selagraph-rs#149) | G8; roadmap |
-| S1000D (data modules, common source data base, BREX) | the `document` model carries the content of a data module; assertions and rules (Extension 5) carry BREX-like checks; a S1000D surface is a roadmap item (selagraph/selagraph-rs#149) | G8; roadmap |
-| iiRDS and iiRDS/H (intelligent information) | the `document` model and typed metadata; a metadata/iiRDS surface is a roadmap item (selagraph/selagraph-rs#149) | roadmap |
+| DITA (topics, maps and specialization) | the `document` model maps topic, concept, task and reference content to typed sections, blocks and inline nodes; the `dita` surface and exchange adapter read and write DITA with a loss report (reference engine 0.0.20) | G8; Extension 2; G5 |
+| S1000D (data modules, common source data base, BREX) | the `document` model carries the content of a data module; assertions and rules (Extension 5) carry BREX-like checks; the `s1000d` surface and exchange adapter read and write data modules and BREX with a loss report (reference engine 0.0.20) | G8; Extension 2; Extension 5; G5 |
+| iiRDS and iiRDS/H (intelligent information) | the `document` model and typed metadata; the `iirds` exchange adapter reads and writes iiRDS/H packages with a loss report (reference engine 0.0.20) | Extension 2; G5 |
 | Markdown and reStructuredText | the Markdown and reStructuredText document surfaces; conversion to and from Selagraph with a loss report | Extension 2; G1; G5; R2 |
 
 
@@ -30480,8 +30666,8 @@ executable, they are delegated to the evaluator that owns them (Extension 12,
 | RDF, RDFS and OWL | the graph is typed by model classes with IRIs; the `rdf` and `jsonld` projections write the graph as RDF and JSON-LD with a generated `@context` | Extension 3; Core 0; R4 |
 | SHACL | class constraints (cardinalities, enums, patterns, bounds) map to SHACL shapes; external SHACL validation is a check of the projected graph | Core 0; Extension 1; R4 |
 | JSON Schema and XML Schema | data blocks validate against JSON Schema or XSD; a model may be derived from a schema (XSD, RNG, RNC, JSON Schema, EXPRESS, UML/XMI); `model.describe` projects a class to JSON Schema | Extension 1, 2; Core II; R4 |
-| LinkML | model alignment: LinkML classes, slots, enums and ranges correspond to the LML classes, slots, enums and types of a model; a LinkML surface is a roadmap item (selagraph/selagraph-rs#149) | Extension 1, 2; roadmap |
-| LinkML, SHACL and OWL exchange adapters | an exchange adapter reads or writes a schema or data of the target and reports the loss; roadmap item (selagraph/selagraph-rs#149) | roadmap |
+| LinkML | model alignment: LinkML classes, slots, enums and ranges correspond to the LML classes, slots, enums and types of a model; the `linkml` surface and exchange adapter read and write LinkML schemas with a loss report | Extension 1, 2; G5 |
+| LinkML, SHACL and OWL exchange adapters | the `linkml`, `shacl` and `owl` exchange adapters read or write a schema or data of the target and report the loss (reference engine 0.0.20) | Extension 2; G5 |
 | Canonical LML and Primmel | canonical LML 1.0 is the shared model interchange; profiles (`selm:`, `primmel:`) carry language-specific constructs in reserved namespaces | Extension 12; G6 |
 
 
@@ -30491,11 +30677,11 @@ executable, they are delegated to the evaluator that owns them (Extension 12,
 
 | Ecosystem | Alignment | Where |
 | --- | --- | --- |
-| XLIFF 2.2 | localized values, localized titles and messages in the graph map to XLIFF 2.2 units and segments; an XLIFF 2.2 export/import is a roadmap item (selagraph/selagraph-rs#150); the translation workflow is G11 | Extension 6; G11; roadmap |
-| Unicode MessageFormat 2 (MF2) | message values (`plural`, `select`) of Extension 6 carry localized messages; an MF2 export is a roadmap item (selagraph/selagraph-rs#150); G11 states the mapping | Extension 6; G11; roadmap |
-| WCAG 2.2 AA and PDF/UA | accessible projections preserve the structure of the graph, emit semantic HTML and tagged PDF/UA, and require alternative text for media (`SG-IO-005`); conformance outputs (PDF/UA-2, WCAG 2.2 AA, EPUB accessibility) are a roadmap item (selagraph/selagraph-rs#150); the checklist is G10 | Extension 3; G10; roadmap |
-| EPUB | the HTML projection and the accessible structure of the graph; an EPUB packaging target is a roadmap item (selagraph/selagraph-rs#150) | Extension 3; roadmap |
-| IANA media type `application/selagraph` and suffix `+sel` | the registration dossier (RFC 6838, RFC 6839) is prepared in `iana/`; the registration is unsubmitted pending maintainer approval and a named contact | G5; R1; `iana/` |
+| XLIFF 2.2 | localized values, localized titles and messages in the graph map to XLIFF 2.2 units and segments; the `xliff` surface and exchange adapter and the `selagraph l10n xliff` verb export and import XLIFF 2.2 with stable segment ids (reference engine 0.0.20); the translation workflow is G11 | Extension 6; G11; G5 |
+| Unicode MessageFormat 2 (MF2) | message values (`plural`, `select`) of Extension 6 carry localized messages; `selagraph l10n mf2` emits MessageFormat 2 bundles (reference engine 0.0.20); G11 states the mapping | Extension 6; G11; G5 |
+| WCAG 2.2 AA and PDF/UA | accessible projections preserve the structure of the graph, emit semantic HTML and tagged PDF/UA, and require alternative text for media (`SG-IO-005`); `selagraph a11y` runs WCAG 2.2 AA checks for HTML/SVG, structural PDF/UA-2 checks and EPUB 3 accessibility checks and emits the ACR artifact (reference engine 0.0.20); the checklist is G10 | Extension 3; G10; G5 |
+| EPUB | the accessible `epub` projection target produces an EPUB 3 package with the structure and language of the graph (reference engine 0.0.20) | Extension 3; G10; R4 |
+| IANA media type `application/selagraph` and suffix `+sel` | the registration dossier (RFC 6838, RFC 6839) is prepared in `iana/` and the owner-approval boundary and submission status are recorded in `iana/submission-record.yaml`; no registration has been submitted pending owner approval and a named contact | G5; R1; `iana/` |
 
 
 <a id="interoperability-commitments"></a>
@@ -30536,18 +30722,20 @@ For every ecosystem above, Selagraph commits to the following:
 
 
 The roadmap below records what remains open at Edition 1.0. An item is
-tracked in the engine repository; the specification clauses that state the
-requirement are already normative.
+tracked in the repository of the implementation it concerns (the engine or the
+model library); the specification clauses that state the requirement are
+already normative.
 
 | Area | Status at Edition 1.0 | Open item |
 | --- | --- | --- |
-| Document surfaces | native Selagraph, AsciiDoc, Markdown, reStructuredText, CHAM and Pandoc JSON surfaces; conversion with a loss report | exchange adapters for NISO STS, JATS, DITA, S1000D, iiRDS/H, AAS, LinkML/SHACL/OWL and XLIFF 2.2 (selagraph/selagraph-rs#149) |
-| Accessibility and localization outputs | accessible projections specified (Extension 3); localized values and messages specified (Extension 6); diagnostics localized in the engine | PDF/UA-2, WCAG 2.2 AA and EPUB accessibility conformance outputs, XLIFF 2.2 round trip and MF2 export (selagraph/selagraph-rs#150) |
-| Schema import | XSD, RNG, RNC, JSON Schema and the documented LML part of a derived model | complete RELAX NG compact, EXPRESS and UML/XMI import coverage (selagraph/selagraph-rs#146) |
-| Model library | standard models of the model library (R5) | further domain models through the registry; the library is data and needs no language change |
-| Media type | dossier prepared and submission-ready in `iana/` | maintainer approval, a named contact and submission to IANA |
-| C ABI version macro | policy stated in P1; `SELAGRAPH_ABI_VERSION` in the header | header update in `selagraph/selagraph-rs` and in the runtime bindings |
-| Diagnostics | 97 of 98 catalogued codes emitted by the reference engine | `SG-Ref-002` emission for the `acyclic` constraint (selagraph/selagraph-rs#134) |
+| Document surfaces | native Selagraph, AsciiDoc, Markdown, reStructuredText, CHAM and Pandoc JSON surfaces; conversion with a loss report; exchange adapters for NISO STS, JATS 1.4, DITA, S1000D, iiRDS/H, AAS JSON, LinkML, SHACL, OWL/Turtle and XLIFF 2.2 shipped by the reference engine 0.0.20 | harden the exchange adapters against the official schemas and close fidelity gaps (selagraph/selagraph-rs#180) |
+| Accessibility and localization outputs | accessible HTML/SVG/PDF and EPUB 3 projections, WCAG 2.2 AA and PDF/UA-2 checks, the ACR artifact, XLIFF 2.2 export/import and MF2 bundles shipped by the reference engine 0.0.20 | complete accessibility conformance validation: PDF/UA-2, WCAG 2.2 AA, EPUB, XLIFF/MF2 (selagraph/selagraph-rs#181) |
+| Schema import | XSD, RNG, RNC, JSON Schema, EXPRESS and UML/XMI model import shipped by the reference engine 0.0.20 | complete the remaining RELAX NG, EXPRESS, UML/XMI and JSON Schema keyword coverage (selagraph/selagraph-rs#182) |
+| Model library | the 27 R5 models, the `selm` and `primmel` profiles and the three compliance-kit models (`machinery`, `dpp`, `cra`) published in the registry | verify every registry model on the current engine and add further domain models through the registry; the library is data and needs no language change (selagraph/selagraph-models#11) |
+| Visual projection targets | `svg`, `pdf`, `mermaid`, `plantuml` and `gml` served; `cgm`, `emf`, `wmf`, `ps`, `png`, `apng`, `mng`, `jng` and `inchi` declared by their models and recognised but reported as unsupported (`SG-Unresolved-006`) | render the remaining R4 visual targets or formalise the unsupported-target amendment (selagraph/selagraph-rs#183) |
+| Media type | dossier and owner-approval boundary recorded in `iana/README.adoc` and `iana/submission-record.yaml`; no submission made | owner approval, a named contact and monitored email address, then submission to IANA |
+| C ABI version macro | `SELAGRAPH_ABI_VERSION` (1) in `selagraph-ffi/include/selagraph.h`, `selagraph_abi_version()`, the `ABI_VERSION` constant and `selagraph --abi-version` implemented; the macro and library are checked against each other at build time | none in 1.x; an incompatible ABI change increments `SELAGRAPH_ABI_VERSION` and is released as a new ABI major with the runtime bindings |
+| Diagnostics | all 98 catalogued codes emitted by the reference engine, including `SG-Ref-002` for the model-declared `acyclic` constraint | none |
 
 
 <a id="where-to-go-next"></a>
@@ -30564,6 +30752,16 @@ requirement are already normative.
   accessibility and localization workflows.
 - Selagraph G5, The toolchain — the converter, the projections and the IANA
   dossier.
+- The 2027 compliance kits
+  ([compliance-kits](https://github.com/selagraph/selagraph/tree/main/compliance-kits)),
+  the standards-as-code showcase
+  ([showcase](https://github.com/selagraph/selagraph/tree/main/showcase)) and
+  the design-partner and engagement programmes
+  ([programs](https://github.com/selagraph/selagraph/tree/main/programs)) —
+  proposals and artifacts for owner review.
+- The standard model library
+  ([selagraph-models](https://github.com/selagraph/selagraph-models)) and its
+  R5 registry — the published models behind the catalogue.
 
 <a id="bibliography"></a>
 ## Bibliography
