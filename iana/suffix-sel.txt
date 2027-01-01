@@ -13,7 +13,7 @@ Description:
   application/selagraph.
 
 Registration date:
-  (to be completed at submission)
+  (not yet submitted; the registration date is assigned by IANA on approval)
 
 Related media types:
   application/selagraph
@@ -31,12 +31,15 @@ Security considerations:
 Interoperability considerations:
   Identical to application/selagraph. Consumers that do not recognise the
   +sel suffix may treat the representation as unstructured text (the
-  convention of RFC 6839); the underlying media type governs transport.
+  convention of RFC 6839); the underlying media type governs transport. The
+  grammar is published in Selagraph R7 and as the standalone grammar artifact
+  (EBNF, ABNF and tree-sitter-shaped JSON) at
+  https://github.com/selagraph/docs/tree/main/artifacts/grammar/ .
 
 Published specification:
-  Selagraph Core I, The language (syntax v2):
-    https://github.com/selagraph/docs/blob/main/sources/core-1/document.adoc
-  Selagraph specifications:
+  Selagraph Core I, The language (syntax v2), Edition 1.0, rev. 2027-01-01:
+    https://github.com/selagraph/docs/blob/docs-v1.0/sources/core-1/document.adoc
+  Selagraph specifications (Edition 1.0):
     https://www.selagraph.org/docs/
 
 Applications that use this media type:

@@ -1,12 +1,13 @@
+// SPDX-License-Identifier: CC-BY-4.0
 = Selagraph Extension 1: Model import and vocabulary
 :docnumber: Extension 1
-:edition: 1
-:revdate: 2026-12-27
-:copyright-year: 2026
+:edition: 1.0
+:revdate: 2027-01-01
+:copyright-year: 2027
 :language: en
 :title-main-en: Model import and vocabulary
 :doctype: standard
-:status: working-draft
+:status: published
 :mn-document-class: ribose
 :mn-output-extensions: xml,html,pdf,rxl
 :local-cache-only:
@@ -713,7 +714,8 @@ A subclass satisfies a slot typed by its superclass.
 ==== Purpose
 
 A slot may constrain its values with an enum, a closed set of values, a
-pattern, or a default.
+pattern, a default or bounds, and a document profile may declare a reference
+slot acyclic.
 
 ==== Syntax
 
@@ -769,18 +771,61 @@ class Grain {
 ----
 ====
 
+.An acyclic reference
+[example]
+====
+A profile class block declares a reference slot acyclic: the chain of
+references through the slot shall not revisit a node.
+
+[source,selm]
+----
+models rice {
+  class Concept {
+    attribute broader, Concept [0..*]
+  }
+}
+
+profile rice {
+  class Concept {
+    acyclic: [broader] <1>
+  }
+}
+----
+<1> A chain of `broader` references shall not return to a node already on the chain
+====
+
 ==== Notes
 
 A default is never written back into the document.
 
+A slot may declare numeric, text-length or collection-size bounds (`minimum`,
+`maximum`, `min-length`, `max-length`, `min-items`, `max-items`,
+`multiple-of`); a value outside its bounds is the diagnostic `SG-Type-016`.
+
+The `acyclic` constraint is declared in a profile class block of the Selagraph
+model extension, not in the LML part of the file: it is the native surface of
+the `acyclic` attribute of the `selm::Class` class (Extension 12, *The Selagraph
+profile model*). It names one or more slots of the class whose values are
+references to a class (or a collection of them); a name that is not a slot of
+the class is the diagnostic `SG-Model-004`. A chain that follows an acyclic
+slot from a node and revisits a node is the diagnostic `SG-Ref-002`
+(Extension 5, *The constraints checked*; R3). A model that declares no acyclic
+slot admits every reference chain, including a bidirectional one (Core II,
+*References and back-references*).
+
 ==== Implementation notes
 
-1. A conforming processor SHALL check a value against the enum, the pattern and
-   the permitted values of its slot.
+1. A conforming processor SHALL check a value against the enum, the pattern,
+   the bounds and the permitted values of its slot.
 2. A conforming processor SHALL apply a default at materialization and SHALL
    NOT write it into the document.
 3. A conforming processor SHALL compute a derived slot from the other slots of
-   the instance.
+   the instance; a derived slot that depends on itself is the diagnostic
+   `SG-Type-015`.
+4. A conforming processor SHALL read the `acyclic` declaration of a profile
+   class block, SHALL report a slot name it does not declare as the diagnostic
+   `SG-Model-004`, and SHALL report a reference chain that revisits a node by
+   following an acyclic slot as the diagnostic `SG-Ref-002`.
 
 === Instances, mappings and transforms
 

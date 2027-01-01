@@ -1,0 +1,238 @@
+// SPDX-License-Identifier: CC-BY-4.0
+= Selagraph G9: Security guide
+:docnumber: G9
+:edition: 1.0
+:revdate: 2027-01-01
+:copyright-year: 2027
+:language: en
+:title-main-en: Security guide
+:doctype: standard
+:status: published
+:mn-document-class: ribose
+:mn-output-extensions: xml,html,pdf,rxl
+:local-cache-only:
+
+.Foreword
+This guide is the worked path through Extension 7, *Security, provenance and
+trust*: how a document classifies its content, protects it, records chain
+anchors, and projects the full, protected and sanitized views. It is
+informative; Extension 7 states the normative requirements.
+
+== Introduction
+
+A Selagraph document may carry content of different classifications, may
+protect content so that only a holder of a capability can read it, and may
+record who signed what and when. The security layer is a model: its
+declarations are reserved slots of the graph (Extension 7, *The reserved slots
+and options*), its semantics are those of the Engyon protection model, and its
+cryptographic operations are delegated to the enprot library.
+
+The trust boundary is the first rule: evaluation is pure. A document never
+reads a key from a file, a device or the network. Key material, capabilities
+and the evaluation instant are evaluation options; the document declares how a
+key is obtained (`security.key`), not the secret itself.
+
+== The worked example
+
+The example of this guide is `samples/guides/security-guide.sel`: a clause
+whose classification is `confidential` and whose content is protected for two
+recipients. The document declares its classification scope and its two keys:
+
+[source,sel]
+----
+use security
+
+security {
+  classification: internal
+  levels: [public, internal, confidential, secret]
+}
+
+security.key {
+  name: alice
+  method: passphrase
+  kdf: argon2id
+}
+----
+
+The protected clause declares its recipients and algorithm:
+
+[source,sel]
+----
+{
+type: clause
+classification: confidential
+security.protected {
+  recipients: [alice, bob]
+  algorithm: aes-256-gcm
+}
+id: secret-1
+
+The moisture content shall not exceed 15 %.
+}
+----
+
+== Step 1 — Classify
+
+Classification levels are ordered: `public ⊂ internal ⊂ confidential ⊂
+secret`. The effective classification of a node is the highest of its own
+level, the effective level of its parent and the default level of its scope
+(Extension 7, *Effective classification*).
+
+A node that declares a level lower than its parent's effective level is the
+diagnostic `SG-Type-009`: the node remains at its parent's level. A child
+inherits the effective classification of its scope; declaring the level on the
+scope, rather than on every child, is the usual form.
+
+== Step 2 — Declare the keys
+
+A key is a declaration, not a secret. It states how the host obtains the
+material outside evaluation: a passphrase, a key file, a hardware module or an
+identity provider. A key must be declared before it is used; a use of an
+undeclared key is `SG-Security-001`, and an incomplete declaration or an
+unadmitted key method is `SG-Security-009`.
+
+Key material is supplied only as an option (`--key <name>=<material>`), a
+capability as `--capability <role>=<holder>`, and the evaluation instant as
+`--now <instant>`. No key is read from a file, a device or the network during
+evaluation, and no key material is written into the document or its
+projections. Do not print key material in logs or reports; name the keys used.
+
+== Step 3 — Protect content
+
+A node declares the protection of its content with `security.protected`:
+`recipients`, `algorithm` and optionally `deterministic`. A protection that
+names no admitted algorithm is `SG-Security-005`; a deterministic protection
+with an algorithm that is not synthetic-IV is `SG-Security-002`; a protection
+whose key material is unavailable is `SG-Security-011`.
+
+The admitted algorithms are:
+
+[cols="2,3",options="header"]
+|===
+| Purpose | Algorithms
+
+| Content encryption | AES-256-GCM, AES-256-SIV, AES-256-GCM-SIV
+| Hashing | SHA-3-256, SHA-3-512
+| Key derivation | Argon2id, Scrypt, PBKDF2
+| Signatures | ML-DSA, composite signatures
+| Key encapsulation | ML-KEM, composite KEM
+| Threshold | threshold signatures and threshold decryption
+|===
+
+Content held by its content address (`security.stored`), content that no
+change may alter (`security.immutable`) and content that produces no output
+(`security.muted`) follow Extension 7, *Stored and immutable content*. Muted
+content is moved to the declared content-addressed store; a content address
+that does not match its content is `SG-Security-003`.
+
+== Step 4 — Project the views
+
+A protected document projects in one of three views, selected with `--view`:
+
+[cols="1,3",options="header"]
+|===
+| View | Output
+
+| `full`
+| the document as authored; requires the capabilities of the protected
+  content
+| `protected`
+| all content, with protected content still encrypted
+| `sanitized`
+| all unprotected content, with protected content removed
+|===
+
+A projection that names no view of a protected document does not silently
+produce protected content: it keeps ciphertext or reports `SG-Security-011`
+when no key is available to protect it. A view that requires a capability the
+holder does not have is `SG-Security-006`.
+
+== Step 5 — Verify the chain
+
+A chain anchor records that a payload had a given hash at a given time, signed
+by a given signer (Extension 7, *Chain anchors*): `id`, `parents`, `signer`,
+`timestamp`, `payload-hash` and `signature`. `selagraph verify-chain` verifies
+each anchor against its parents, signer, payload hash, signature and monotonic
+timestamps; a failing anchor is `SG-Security-007`.
+
+== Run the example
+
+[source,sh]
+----
+selagraph check samples/guides/security-guide.sel
+selagraph protect samples/guides/security-guide.sel \
+  --key alice=passphrase --key bob=passphrase \
+  --holder alice --capability reader=alice \
+  --target json --out protected.json
+selagraph project samples/guides/security-guide.sel --target json --view sanitized
+selagraph project samples/guides/security-guide.sel --target json \
+  --view full --key alice=passphrase --holder alice --capability reader=alice
+selagraph verify-chain samples/guides/security-guide.sel
+----
+
+The `check` validates the declarations and reports no diagnostic. `protect`
+runs the Extension 7 protection pipeline — classification, encryption, muting
+and chain anchors — and writes the protected projection. The `sanitized`
+projection contains the unprotected structure and no plaintext of the
+protected clause; the `full` projection with the key and the capability
+returns the clause text.
+
+== The threat model and its limits
+
+* *The document is data.* Reading a document does not execute code and does
+  not grant privileges. The media type carries no executable content (IANA
+  dossier, `iana/application-selagraph.txt`).
+* *Imports are file access.* Model imports and includes resolve files relative
+  to the document; resolve them within an explicitly permitted base directory
+  and apply resource limits (document size, nesting, rule and template
+  expansion) to untrusted input.
+* *Keys are options.* Evaluation is pure and reads no clock, file, network or
+  random source; the evaluation instant (`--now`) and key material are
+  supplied by the host.
+* *Cryptography is delegated.* The cryptographic operations are those of the
+  enprot library; Selagraph does not define its own cipher or signature. The
+  WebAssembly build classifies and validates only; protection in it is
+  `SG-Security-010`.
+* *Protected content is never silently plaintext.* A projection without a
+  view keeps ciphertext or refuses with a diagnostic.
+
+== Diagnostics of the security layer
+
+[cols="1,3",options="header"]
+|===
+| Code | Meaning
+
+| `SG-Type-009` | a node declares a classification lower than its parent's
+| `SG-Security-001` | a key is used before it is declared
+| `SG-Security-002` | a deterministic protection names a non-synthetic-IV algorithm
+| `SG-Security-003` | a content address does not match its content
+| `SG-Security-004` | a timed declassification is applied before its time
+| `SG-Security-005` | a protection, key derivation or escrow names an unadmitted algorithm
+| `SG-Security-006` | a required capability is not granted to the holder
+| `SG-Security-007` | a chain anchor fails verification
+| `SG-Security-009` | a security declaration is incomplete or invalid
+| `SG-Security-010` | cryptographic protection is not available in this build
+| `SG-Security-011` | a protection operation failed or no key material is available
+|===
+
+R3, *Diagnostics catalogue*, gives the fix for every code.
+
+== Where to go next
+
+* Selagraph Extension 7, Security, provenance and trust — the normative
+  statement.
+* Selagraph R3, Diagnostics catalogue — every diagnostic and its fix.
+* Selagraph Extension 3, Projections and output — views and output directives.
+* Selagraph A1, Standards alignment and roadmap — provenance and supply-chain
+  roadmap items.
+* Selagraph P1, Versioning, stability and change control — the edition and
+  stability policy.
+
+[bibliography]
+== Bibliography
+
+* [[[ext-7-security,Extension 7]]] Selagraph Extension 7, Security, provenance and trust
+* [[[ext-3-projections,Extension 3]]] Selagraph Extension 3, Projections and output
+* [[[g5-toolchain,G5]]] Selagraph G5, The toolchain
+* [[[r3-diagnostics,R3]]] Selagraph R3, Diagnostics catalogue
+* [[[alignment-standards,A1]]] Selagraph A1, Standards alignment and roadmap

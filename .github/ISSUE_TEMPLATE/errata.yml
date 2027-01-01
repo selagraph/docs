@@ -1,0 +1,44 @@
+name: Erratum
+description: Report a defect in a published Selagraph specification (a contradiction, a broken example or a statement that does not say what the rest of the series says).
+title: "errata: "
+labels: ["errata"]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        An erratum corrects a published document without changing a rule.
+        See Selagraph P1, *Versioning, stability and change control*.
+  - type: input
+    id: document
+    attributes:
+      label: Document and clause
+      description: The document id and clause path (for example `core-1` `#heading`)
+    validations:
+      required: true
+  - type: textarea
+    id: quote
+    attributes:
+      label: The statement
+      description: Quote the statement or example that is wrong.
+    validations:
+      required: true
+  - type: textarea
+    id: problem
+    attributes:
+      label: What is wrong
+      description: The contradiction, the broken example or the mismatch with the rest of the series.
+    validations:
+      required: true
+  - type: textarea
+    id: correction
+    attributes:
+      label: Proposed correction
+      description: The smallest change that corrects the text without changing a rule.
+    validations:
+      required: true
+  - type: input
+    id: edition
+    attributes:
+      label: Edition and revision date
+      description: The edition and revision date of the document (for example `1.0`, `2027-01-01`)
+      value: "1.0, 2027-01-01"

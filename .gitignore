@@ -13,3 +13,7 @@ document.rxl
 document.docx
 document.xml.abort
 relaton/
+
+# Python bytecode of the artifact tools
+__pycache__/
+*.pyc

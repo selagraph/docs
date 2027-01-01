@@ -1,12 +1,13 @@
+// SPDX-License-Identifier: CC-BY-4.0
 = Selagraph Extension 12: Canonical LML profiles and interchange
 :docnumber: Extension 12
-:edition: 1
+:edition: 1.0
 :revdate: 2027-01-01
 :copyright-year: 2027
 :language: en
 :title-main-en: Canonical LML profiles and interchange
 :doctype: standard
-:status: working-draft
+:status: published
 :mn-document-class: ribose
 :mn-output-extensions: xml,html,pdf,rxl
 :local-cache-only:
@@ -1096,7 +1097,7 @@ profile classes and the native Selagraph declaration each carries are:
 | `profile <name> { … }` block
 
 | `Class`
-| name, parent, role, content, kind, nature, layer, attributes, and the documentation attributes
+| name, parent, role, content, kind, nature, layer, attributes, acyclic, and the documentation attributes
 | `class <name> { … }` block of a profile
 
 | `ContentModel`
@@ -1197,7 +1198,10 @@ manifest (`document`, `node`, `slot`, `region`, `profile`, `template`, `view`,
 `deprecated_replacement` (`@deprecated`). A view's `name` carries the type
 value the view binds; a region's `titles` carries its localized titles. The
 profile block's template child attribute is `template_decl` because `template`
-is an LML instance block keyword.
+is an LML instance block keyword. The `acyclic` attribute of `Class` carries
+the reference slots whose chains the class forbids to cycle; its native
+declaration is `acyclic: [<slot>, …]` in a profile class block (Extension 1,
+*Constraints*).
 
 ===
 

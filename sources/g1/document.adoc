@@ -1,12 +1,13 @@
+// SPDX-License-Identifier: CC-BY-4.0
 = Selagraph G1: Coming from AsciiDoc, Markdown, and RST
 :docnumber: G1
-:edition: 1
-:revdate: 2026-12-26
-:copyright-year: 2026
+:edition: 1.0
+:revdate: 2027-01-01
+:copyright-year: 2027
 :language: en
 :title-main-en: Coming from AsciiDoc, Markdown, and RST
 :doctype: standard
-:status: working-draft
+:status: published
 :mn-document-class: ribose
 :mn-output-extensions: xml,html,pdf,rxl
 :local-cache-only:
@@ -280,6 +281,8 @@ the class and the slot; the suggestion names the value that would satisfy it.
 * Selagraph R1, Syntax reference card — the sigils and keywords.
 * Selagraph R2, Rosetta — one row per construct.
 * Selagraph G2, A document in ten minutes — the running example.
+* Selagraph G8, Coming from DITA and S1000D — the migration path for
+  topic-based content.
 
 [bibliography]
 == Bibliography

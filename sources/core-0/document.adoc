@@ -1,12 +1,13 @@
+// SPDX-License-Identifier: CC-BY-4.0
 = Selagraph Core 0: The model graph
 :docnumber: Core 0
-:edition: 1
-:revdate: 2026-12-27
-:copyright-year: 2026
+:edition: 1.0
+:revdate: 2027-01-01
+:copyright-year: 2027
 :language: en
 :title-main-en: Selagraph Core 0 — The model graph
 :doctype: standard
-:status: working-draft
+:status: published
 :mn-document-class: ribose
 :mn-output-extensions: xml,html,pdf,rxl
 :local-cache-only:

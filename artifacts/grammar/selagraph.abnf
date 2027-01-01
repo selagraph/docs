@@ -1,0 +1,173 @@
+; Selagraph grammar in ABNF (RFC 5234; RFC 7405 case-sensitive literals)
+; Extracted from Selagraph R7, Edition 1.0, rev. 2027-01-01. R7 governs.
+; The grammar is over Unicode scalar values. Terminals and abstract
+; nonterminals are listed in the header of selagraph.grammar.json; those
+; marked abstract are resolved by the lexical layer of R7.
+
+
+document = [line] *(NEWLINE [line]) EOF
+
+line = text characters
+
+char = %x00-09 / %x0B-0C / %x0E-10FFFF
+
+NEWLINE = [CR] LF
+
+comment = %s"//" *char
+
+name = segment *(%s"." segment)
+
+segment = (letter / %s"_") *(letter / digit / %s"_" / %s"-")
+
+IDENT = 1*(letter / digit / %s"_" / %s"-")
+
+letter = %x61-7A / %x41-5A / non-ASCII-letter
+
+digit = %x30-39
+
+literal = string / raw-string / number / quantity / date / boolean / nil / list / map
+
+string = %x22 *(char-escape / char) %x22
+
+raw-string = %s"r" %x22 *char %x22
+
+char-escape = %x5C (%x22 / %x5C / %s"n" / %s"t" / %s"r" / %s"u" HEX HEX HEX HEX)
+
+number = [%s"-"] 1*digit [%s"." 1*digit]
+
+quantity = number [%xB1 number] [NUMBER_UNIT]
+
+date = digit digit digit digit %s"-" digit digit %s"-" digit digit
+
+boolean = %s"true" / %s"false"
+
+nil = %s"nil"
+
+map = %s"{" [entries] %s"}"
+
+entries = entry *(%s"," entry)
+
+entry = key %s":" value
+
+doc = [preamble] [title] *block
+
+preamble = *(decl / use-decl / require-decl / namespace-decl / data-decl / preamble-group)
+
+preamble-group = %s"preamble" %s"{" block-body %s"}"
+
+use-decl = %s"use" name [%s"from" string] / %s"include" string [%s"as" name]
+
+data-decl = %s"data" name %s"from" string [%s"as" name]
+
+title = %s"=" %s" " line
+
+block = heading / brace-block / one-line-block / code-fence / table / list / statement / paragraph / verbatim
+
+statement = let-stmt / assert-stmt / data-decl
+
+let-stmt = %s"let" name %s"=" expr
+
+assert-stmt = %s"assert" expr
+
+require-decl = %s"require" string
+
+namespace-decl = %s"namespace" name group / %s"namespace" name string [%s"prefix" string]
+
+heading = tildes %s" " line [decl-head]
+
+tildes = %s"~~" / %s"~~~" / %s"~~~~" / %s"~~~~~" / %s"~~~~~~"
+
+untitled = tildes NEWLINE decl-head
+
+decl-head = decl *(NEWLINE decl) [NEWLINE]
+
+decl = key %s":" value / key group / key %s":" %s"|" text-block / key %s":" %s"=" expr
+
+key = name
+
+value = line-value
+
+line-value = phrase / literal / reference
+
+group = %s"{" block-body %s"}" / one-line-group
+
+one-line-group = %s"{" decl *(%s"," decl) %s"}"
+
+text-block = NEWLINE 1*indented-line
+
+brace-block = %s"{" NEWLINE block-body %s"}"
+
+one-line-block = %s"{" decl *(%s"," decl) [%s"|" [inline-text]] %s"}"
+
+block-body = *(decl / block / component)
+
+component = name group
+
+code-fence = %s"```" [name] NEWLINE code-content %s"```"
+
+table = 1*row
+
+row = %s"|" cell *(%s"|" cell) [%s"|"]
+
+list = 1*list-item
+
+list-item = (%s"*" / %s"-" / 1*digit %s".") %s" " line
+
+inline-construct = %s"{" %s"type" %s":" name *(%s"," slot %s":" value) [%s"|" [inline-text]] %s"}"
+
+interpolation = %s"{" expr %s"}"
+
+reference = %s"#" IDENT [%s"." name] [%s"#" IDENT]
+
+anchor-line = %s"[[" IDENT %s"]]"
+
+expr = pipeline
+
+pipeline = or *(%s"|>" step)
+
+or = and *(%s"or" and)
+
+and = coalesce *(%s"and" coalesce)
+
+coalesce = compare *(%s"??" compare)
+
+compare = in-expr [(%s"==" / %s"!=" / %s"<" / %s"<=" / %s">" / %s">=" / %s"<:" / %s"~=") in-expr]
+
+in-expr = additive (%s"in" / %s"not" %s"in") additive
+
+additive = multiplicative *((%s"+" / %s"-") multiplicative)
+
+multiplicative = power *((%s"*" / %s"/" / %s"mod") power)
+
+power = unary *(%s"^" unary)
+
+unary = (%s"-" / %s"not") unary / postfix
+
+postfix = primary *(%s"." name / %s"[" INT %s"]" / %s"[?" expr %s"]" / %s"?")
+
+primary = literal / name / %s"(" expr %s")" / lambda / %s"if" expr %s"then" expr %s"else" expr / %s"match" expr %s"{" *case %s"}"
+
+lambda = %s"(" *name %s")" %s"->" expr
+
+case = pattern %s"->" expr / %s"else" %s"->" expr
+
+; Terminals and abstract nonterminals
+CR = %x0D
+EOF = %x00
+HEX = 1*(DIGIT / %x41-46 / %x61-66)
+INT = 1*DIGIT
+LF = %x0A
+NUMBER_UNIT = 1*VCHAR
+cell = *char
+characters = *char
+code-content = *char
+indented-line = 1*WSP *char
+inline-text = *char
+non-ASCII-letter = %x80-D7FF / %xE000-10FFFF
+paragraph = *char
+pattern = 1*char
+phrase = *char
+slot = name
+step = 1*char
+text = 1*char
+verbatim = *char

@@ -1,0 +1,402 @@
+schema_version: '1.0'
+generator: tools/build_artifacts.py
+source: sources/r3/document.adoc
+edition: '1.0'
+revdate: '2027-01-01'
+license: CC-BY-4.0
+count: 98
+codes:
+- code: SG-Lex-001
+  family: SG-Lex
+  meaning: A line does not begin with a construct the grammar recognises.
+  fix: Check the line for a typo in its sigil; escape a leading sigil with \.
+- code: SG-Lex-002
+  family: SG-Lex
+  meaning: A brace block is opened and not closed.
+  fix: Close the block with a line holding }.
+- code: SG-Lex-003
+  family: SG-Lex
+  meaning: An inline construct is opened and not closed, or its \| is missing.
+  fix: Close the construct; write the declaration list, \|, then the content.
+- code: SG-Lex-004
+  family: SG-Lex
+  meaning: A brace span in content is neither an inline construct nor an interpolation.
+  fix: Give it a declaration head before \|, or write it as an expression.
+- code: SG-Lex-005
+  family: SG-Lex
+  meaning: A declaration line has no key, no colon, or an invalid key.
+  fix: 'Write key: value with a dotted name as the key.'
+- code: SG-Lex-006
+  family: SG-Lex
+  meaning: An annotation marker is opened and not closed.
+  fix: Close the marker {N} with {/N}.
+- code: SG-Lex-007
+  family: SG-Lex
+  meaning: A triple-braced span is opened and not closed.
+  fix: Close the span with }}}.
+- code: SG-Lex-008
+  family: SG-Lex
+  meaning: A heading has a depth outside two to six tildes.
+  fix: Use two to six tildes before the title.
+- code: SG-Lex-009
+  family: SG-Lex
+  meaning: A table row has a different number of cells from its header row.
+  fix: Make the row the same length as the header row.
+- code: SG-Type-001
+  family: SG-Type
+  meaning: A value is not of the type its slot requires.
+  fix: Write a value of the required type; see the type in the message.
+- code: SG-Type-002
+  family: SG-Type
+  meaning: A required slot is not filled.
+  fix: Add the slot to the declaration head or the group.
+- code: SG-Type-003
+  family: SG-Type
+  meaning: A slot has more or fewer values than its cardinality admits.
+  fix: Adjust the number of values to the cardinality.
+- code: SG-Type-004
+  family: SG-Type
+  meaning: A value is not in the permitted set of its slot.
+  fix: Use one of the values the enum or values declares.
+- code: SG-Type-005
+  family: SG-Type
+  meaning: A value does not match the pattern of its slot.
+  fix: Correct the value to match the pattern in the message.
+- code: SG-Type-006
+  family: SG-Type
+  meaning: A child is not admitted by the content model of its parent.
+  fix: Move the child, or type it with a class the content model admits.
+- code: SG-Type-007
+  family: SG-Type
+  meaning: A child the content model requires is missing.
+  fix: Add the required child.
+- code: SG-Type-008
+  family: SG-Type
+  meaning: A type value's class role does not fit the construct.
+  fix: Type the construct with a class of the role the construct requires.
+- code: SG-Type-009
+  family: SG-Type
+  meaning: A node declares a classification lower than its parent's.
+  fix: Remove the declaration, or raise the parent's level.
+- code: SG-Type-010
+  family: SG-Type
+  meaning: A condition is not a boolean.
+  fix: Write an expression that yields true or false; there is no truthiness.
+- code: SG-Type-011
+  family: SG-Type
+  meaning: A call has the wrong number or type of arguments.
+  fix: Match the signature of the function or template named in the message.
+- code: SG-Type-012
+  family: SG-Type
+  meaning: A template call names a slot the result type does not declare.
+  fix: Use a slot of the result type.
+- code: SG-Type-013
+  family: SG-Type
+  meaning: A deprecated class or slot is used.
+  fix: Use the replacement named in the message; the use remains valid.
+- code: SG-Type-014
+  family: SG-Type
+  meaning: A match over a closed type is not exhaustive.
+  fix: Bring a pattern for every member of the type, or an else.
+- code: SG-Type-015
+  family: SG-Type
+  meaning: A derived slot depends on itself.
+  fix: Break the dependency cycle among the derived slots of the class.
+- code: SG-Type-016
+  family: SG-Type
+  meaning: A value is outside the numeric, text-length, collection-size or other bounds of its slot.
+  fix: Give the value within the bounds named in the message.
+- code: SG-Ref-001
+  family: SG-Ref
+  meaning: A reference names no node.
+  fix: Correct the identifier, or add the anchor.
+- code: SG-Ref-002
+  family: SG-Ref
+  meaning: A reference chain is cyclic where the model forbids a cycle.
+  fix: Break the cycle at the node named in the message, or remove the acyclic declaration from the model if the cycle is intended.
+- code: SG-Ref-003
+  family: SG-Ref
+  meaning: Two nodes carry the same identifier.
+  fix: Rename one of the identifiers; the message names both nodes.
+- code: SG-Ref-004
+  family: SG-Ref
+  meaning: Two resources carry the same identifier.
+  fix: Rename one of the resource identifiers.
+- code: SG-Ref-005
+  family: SG-Ref
+  meaning: A reference names a node of a type the reference does not admit.
+  fix: Point at a node of the admitted type.
+- code: SG-Unresolved-001
+  family: SG-Unresolved
+  meaning: A type value resolves to no class of a loaded model.
+  fix: Import the module that declares the type, or correct the spelling.
+- code: SG-Unresolved-002
+  family: SG-Unresolved
+  meaning: A slot name resolves to no slot of the node's type.
+  fix: Use a slot the class declares, or import the model that adds it.
+- code: SG-Unresolved-003
+  family: SG-Unresolved
+  meaning: use names a module that is not found.
+  fix: Correct the module name or give its path with from.
+- code: SG-Unresolved-004
+  family: SG-Unresolved
+  meaning: A unit resolves to no unit of the units model.
+  fix: Correct the unit symbol or import the units model.
+- code: SG-Unresolved-005
+  family: SG-Unresolved
+  meaning: A scheme resolves to no conversion system or version scheme.
+  fix: Correct the scheme code; see the register in the message.
+- code: SG-Unresolved-006
+  family: SG-Unresolved
+  meaning: A target resolves to no projection or output directive.
+  fix: Use a target the model declares.
+- code: SG-Unresolved-007
+  family: SG-Unresolved
+  meaning: A CURIE names a prefix with no binding.
+  fix: Bind the prefix in prefixes, or use the full IRI.
+- code: SG-Unresolved-008
+  family: SG-Unresolved
+  meaning: A kind, nature or registry name resolves to no entry.
+  fix: Use a value of the enum or registry named in the message.
+- code: SG-Unresolved-009
+  family: SG-Unresolved
+  meaning: A language code or script code is not in its register.
+  fix: Use an ISO 639 language code or an ISO 15924 script code.
+- code: SG-Unresolved-010
+  family: SG-Unresolved
+  meaning: A function name resolves to no function.
+  fix: Correct the name, or import the module that declares it.
+- code: SG-Unresolved-011
+  family: SG-Unresolved
+  meaning: A projection name resolves to no projection.
+  fix: Use a projection the model declares.
+- code: SG-Unresolved-012
+  family: SG-Unresolved
+  meaning: A module configuration option is not declared by the module.
+  fix: Use an option the module declares in its config.
+- code: SG-Unresolved-013
+  family: SG-Unresolved
+  meaning: A transform resolves to no declared transform.
+  fix: Name a transform the model declares, or import the model that declares it.
+- code: SG-Unresolved-014
+  family: SG-Unresolved
+  meaning: A named instance resolves to no instance of its class.
+  fix: Use a named instance the class declares.
+- code: SG-Eval-001
+  family: SG-Eval
+  meaning: An evaluation budget is exceeded.
+  fix: Raise the budget in limits, or simplify the computation.
+- code: SG-Eval-002
+  family: SG-Eval
+  meaning: An assertion is false, or is not a boolean.
+  fix: Correct the document, or the assertion.
+- code: SG-Eval-003
+  family: SG-Eval
+  meaning: A rule or a template recurses past the depth bound.
+  fix: Terminate the recursion with a base case.
+- code: SG-Eval-004
+  family: SG-Eval
+  meaning: A path step names a slot or a field that does not exist.
+  fix: Correct the step; use a predicate to select nothing.
+- code: SG-Eval-005
+  family: SG-Eval
+  meaning: A function cannot be applied to its argument values.
+  fix: Check the argument types and the dimensions of quantities.
+- code: SG-Eval-006
+  family: SG-Eval
+  meaning: A data block row does not have the fields of its type.
+  fix: Correct the header row or the row's values.
+- code: SG-Surface-001
+  family: SG-Surface
+  meaning: A surface cannot parse its text.
+  fix: Correct the text at the position named in the message.
+- code: SG-Surface-002
+  family: SG-Surface
+  meaning: A data block names a format that is not supported.
+  fix: Use json, yaml, lml, toml or table.
+- code: SG-Surface-003
+  family: SG-Surface
+  meaning: A wire name is not mapped to a slot of the type.
+  fix: Correct the wire name, or add it to the mapping of the model.
+- code: SG-Surface-004
+  family: SG-Surface
+  meaning: Includes form a cycle.
+  fix: Break the cycle at the include named in the message.
+- code: SG-Surface-005
+  family: SG-Surface
+  meaning: An included root does not fit its position.
+  fix: Include a document whose root type fits the slot or the content.
+- code: SG-Surface-006
+  family: SG-Surface
+  meaning: An identifier does not parse under its flavour.
+  fix: Correct the identifier, or use the model form.
+- code: SG-Surface-007
+  family: SG-Surface
+  meaning: A node declares no key_value mapping for the materialization target.
+  fix: Declare a key_value mapping on the class, or project to a wire format the model maps.
+- code: SG-IO-001
+  family: SG-IO
+  meaning: A file named by a declaration does not exist.
+  fix: Correct the path; paths are relative to the document.
+- code: SG-IO-002
+  family: SG-IO
+  meaning: An include's file cannot be read.
+  fix: Correct the path of the include.
+- code: SG-IO-003
+  family: SG-IO
+  meaning: A resource path cannot be read.
+  fix: Correct the path of the resource.
+- code: SG-IO-004
+  family: SG-IO
+  meaning: A font family does not resolve.
+  fix: Correct the family name; the font model names the families it resolves.
+- code: SG-IO-005
+  family: SG-IO
+  meaning: An image declares no alternative text.
+  fix: Add alt to the image.
+- code: SG-Model-001
+  family: SG-Model
+  meaning: A model name does not resolve in the registry.
+  fix: Check the name and the registry; pin the model with a version and a location.
+- code: SG-Model-002
+  family: SG-Model
+  meaning: A locked model's checksum does not match the resolved model.
+  fix: Re-resolve the model; a changed checksum is a different model.
+- code: SG-Model-003
+  family: SG-Model
+  meaning: A registry model's version does not satisfy the constraint.
+  fix: Name a version the constraint admits.
+- code: SG-Model-004
+  family: SG-Model
+  meaning: A Selagraph model-file extension declaration (profile, region, ///, @since, @deprecated) is malformed, or a Selagraph extension block appears in a plain .lml file.
+  fix: Correct the extension declaration, or move it to a .selm model file; a .lml file is a plain LutaML LML schema.
+- code: SG-Model-005
+  family: SG-Model
+  meaning: A document-profile declaration is not one the model language defines (an unknown member of a profile block or profile class block).
+  fix: Use a member of a profile block the model language defines, or remove the declaration.
+- code: SG-Model-006
+  family: SG-Model
+  meaning: 'A model version migration path cannot be built: a version gap, a migration past the target, a cycle, or no versioned migration is declared.'
+  fix: Declare the versioned migration transforms that lead from the document's version to the target version.
+- code: SG-Schema-001
+  family: SG-Schema
+  meaning: A data block's value violates its schema.
+  fix: Give the value the form the schema requires.
+- code: SG-Schema-002
+  family: SG-Schema
+  meaning: A schema cannot be imported.
+  fix: Check the schema file; the error names the construct it could not read.
+- code: SG-Schema-003
+  family: SG-Schema
+  meaning: A data block names a schema it does not declare and its type declares none.
+  fix: 'Add the schema: slot, or use a type whose class carries the schema.'
+- code: SG-Collection-001
+  family: SG-Collection
+  meaning: A member's file does not exist, or does not read to a document.
+  fix: Correct the member's file.
+- code: SG-Collection-002
+  family: SG-Collection
+  meaning: Two members carry the same identifier.
+  fix: Give each member its own identifier.
+- code: SG-Collection-003
+  family: SG-Collection
+  meaning: A cross-document reference names a member the collection does not declare.
+  fix: Add the member to the manifest, or correct the reference.
+- code: SG-Collection-004
+  family: SG-Collection
+  meaning: A cross-document reference names an anchor its member does not carry.
+  fix: Add the anchor to the member, or correct the reference.
+- code: SG-Diff-001
+  family: SG-Diff
+  meaning: A change set cannot be applied as a unit.
+  fix: Split the change set, or resolve the change that fails.
+- code: SG-Diff-002
+  family: SG-Diff
+  meaning: A merge conflict is unresolved.
+  fix: Resolve the conflict with a stated policy, or record the resolution.
+- code: SG-Diff-003
+  family: SG-Diff
+  meaning: A review annotation's state is not one of open, accepted, rejected, resolved.
+  fix: Use one of the four states.
+- code: SG-Diff-004
+  family: SG-Diff
+  meaning: A diff compares two graphs with different root types.
+  fix: Diff two graphs that share a root type, or compare each root separately.
+- code: SG-Security-001
+  family: SG-Security
+  meaning: A key is used before it is declared.
+  fix: Declare the key before the node that uses it.
+- code: SG-Security-002
+  family: SG-Security
+  meaning: A deterministic protection names an algorithm that is not synthetic-IV.
+  fix: Use a synthetic-IV algorithm, or drop deterministic.
+- code: SG-Security-003
+  family: SG-Security
+  meaning: A content address does not match the content it retrieves.
+  fix: Verify the store; the content at the address is not the content the address names.
+- code: SG-Security-004
+  family: SG-Security
+  meaning: A timed declassification is applied before its time.
+  fix: Apply the declassification at or after the declared time.
+- code: SG-Security-005
+  family: SG-Security
+  meaning: A protection, key derivation or escrow names an algorithm Extension 7 does not admit.
+  fix: 'Use an algorithm of the admitted set: AES-256-GCM, AES-256-SIV, AES-256-GCM-SIV, SHA-3-256, SHA-3-512, Argon2id, Scrypt, PBKDF2, ML-DSA, a composite signature or ML-KEM.'
+- code: SG-Security-006
+  family: SG-Security
+  meaning: A capability the view or a policy rule requires is not granted to the holder.
+  fix: Grant the capability to the holder, or project the protected or sanitized view.
+- code: SG-Security-007
+  family: SG-Security
+  meaning: A chain anchor does not verify against its parents, signer, payload hash, signature or monotonic timestamp.
+  fix: Re-anchor the document with a valid payload hash and signature, or correct the parent chain.
+- code: SG-Security-009
+  family: SG-Security
+  meaning: A security declaration is incomplete or invalid (a missing name, an unadmitted key method, a threshold outside 1 <= k <= n, a malformed address or instant).
+  fix: Complete the declaration with the values Extension 7 admits.
+- code: SG-Security-010
+  family: SG-Security
+  meaning: Cryptographic protection is not available in this build (the WebAssembly build classifies and validates only).
+  fix: Run the protection pipeline in a native build with the enprot library.
+- code: SG-Security-011
+  family: SG-Security
+  meaning: A protection operation failed or no key material is available for the content.
+  fix: Supply the key material as an evaluation option and check the protection declaration.
+- code: SG-Lml-001
+  family: SG-Lml
+  meaning: Canonical LML does not parse.
+  fix: Correct the canonical LML text at the reported span; the message names the parse error.
+- code: SG-Lml-002
+  family: SG-Lml
+  meaning: Canonical LML validation failed.
+  fix: Correct the declaration the message names to the canonical LML 1.0 contract.
+- code: SG-Profile-001
+  family: SG-Profile
+  meaning: 'A profile manifest is invalid: a required member is missing or invalid, the instance type is not <prefix>::Profile, an unknown construct is declared, or the package carries no Profile manifest instance. An empty require requirement is reported under this code too.'
+  fix: Supply a <prefix>::Profile instance with valid name, version, namespace, uri, evaluator and constructs.
+- code: SG-Profile-002
+  family: SG-Profile
+  meaning: 'A profile requirement cannot be resolved: the required profile version does not satisfy the version of the manifest (a version conflict).'
+  fix: Name a version the manifest admits (1, 1.0 or 1.0.0).
+- code: SG-Profile-003
+  family: SG-Profile
+  meaning: A foreign profile is preserved losslessly and its semantics are refused.
+  fix: Evaluate it in a processor that owns the profile, or supply an evaluator adapter.
+- code: SG-Profile-004
+  family: SG-Profile
+  meaning: A Primmel construct is preserved and delegated to the external evaluator.
+  fix: Run the Primmel evaluator adapter (selagraph evaluator) to execute the construct.
+- code: SG-Evaluator-001
+  family: SG-Evaluator
+  meaning: The semantics evaluator is unavailable; execution is degraded and no verdict is fabricated.
+  fix: Configure the evaluator (SELAGRAPH_PRIMMEL_EVALUATOR or SELAGRAPH_EVALUATOR, or a primmel executable on PATH).
+- code: SG-Evaluator-002
+  family: SG-Evaluator
+  meaning: The external evaluator failed or returned an invalid response.
+  fix: Correct the evaluator or its inputs; no result is fabricated.
+- code: SG-Evaluator-003
+  family: SG-Evaluator
+  meaning: An evaluator path lies outside the configured roots.
+  fix: Pass a path inside the configured root.
+notes:
+  SG-Ref-002: Requires a slot the model declares acyclic (Extension 1, Constraints); the reference engine documents the code as catalogued and not yet emitted (selagraph/selagraph-rs#134). See Selagraph P1.

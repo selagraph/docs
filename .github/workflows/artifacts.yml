@@ -1,0 +1,42 @@
+# Verify the generated machine-readable specification artifacts, the
+# Markdown twins, the licenses, the document metadata and the guides.
+name: artifacts
+
+on:
+  push:
+    branches: [ main ]
+  pull_request:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ${{ github.workflow }}-${{ github.event.pull_request.number || github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  artifacts:
+    name: Specification artifacts and guides
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+
+      - name: Install validation dependencies
+        run: pip install -r tools/requirements.txt
+
+      - name: Check the generated artifacts are current
+        run: python3 tools/build_artifacts.py --check
+
+      - name: Validate licenses, documents, artifacts, guides and links
+        run: python3 tools/check_docs.py
+
+      - name: Advisory license check across Selagraph repositories
+        env:
+          GITHUB_TOKEN: ${{ github.token }}
+        run: python3 tools/check_docs.py --org-licenses
+        continue-on-error: true

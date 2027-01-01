@@ -1,12 +1,13 @@
+// SPDX-License-Identifier: CC-BY-4.0
 = Selagraph R3: Diagnostics catalogue
 :docnumber: R3
-:edition: 1
-:revdate: 2026-12-26
-:copyright-year: 2026
+:edition: 1.0
+:revdate: 2027-01-01
+:copyright-year: 2027
 :language: en
 :title-main-en: Diagnostics catalogue
 :doctype: standard
-:status: working-draft
+:status: published
 :mn-document-class: ribose
 :mn-output-extensions: xml,html,pdf,rxl
 :local-cache-only:
@@ -92,6 +93,10 @@ protection, keys and anchors.
 | Use the replacement named in the message; the use remains valid.
 | SG-Type-014 | A `match` over a closed type is not exhaustive.
 | Bring a pattern for every member of the type, or an `else`.
+| SG-Type-015 | A derived slot depends on itself.
+| Break the dependency cycle among the derived slots of the class.
+| SG-Type-016 | A value is outside the numeric, text-length, collection-size or other bounds of its slot.
+| Give the value within the bounds named in the message.
 |===
 
 == Reference diagnostics
@@ -103,7 +108,7 @@ protection, keys and anchors.
 | SG-Ref-001 | A reference names no node.
 | Correct the identifier, or add the anchor.
 | SG-Ref-002 | A reference chain is cyclic where the model forbids a cycle.
-| Break the cycle at the node named in the message.
+| Break the cycle at the node named in the message, or remove the `acyclic` declaration from the model if the cycle is intended.
 | SG-Ref-003 | Two nodes carry the same identifier.
 | Rename one of the identifiers; the message names both nodes.
 | SG-Ref-004 | Two resources carry the same identifier.
@@ -142,6 +147,10 @@ protection, keys and anchors.
 | Use a projection the model declares.
 | SG-Unresolved-012 | A module configuration option is not declared by the module.
 | Use an option the module declares in its `config`.
+| SG-Unresolved-013 | A transform resolves to no declared transform.
+| Name a transform the model declares, or import the model that declares it.
+| SG-Unresolved-014 | A named instance resolves to no instance of its class.
+| Use a named instance the class declares.
 |===
 
 == Evaluation diagnostics
@@ -182,6 +191,8 @@ protection, keys and anchors.
 | Include a document whose root type fits the slot or the content.
 | SG-Surface-006 | An identifier does not parse under its flavour.
 | Correct the identifier, or use the model form.
+| SG-Surface-007 | A node declares no `key_value` mapping for the materialization target.
+| Declare a `key_value` mapping on the class, or project to a wire format the model maps.
 |===
 
 == File and resource diagnostics
@@ -218,6 +229,8 @@ protection, keys and anchors.
 | Correct the extension declaration, or move it to a `.selm` model file; a `.lml` file is a plain LutaML LML schema.
 | SG-Model-005 | A document-profile declaration is not one the model language defines (an unknown member of a `profile` block or profile class block).
 | Use a member of a `profile` block the model language defines, or remove the declaration.
+| SG-Model-006 | A model version migration path cannot be built: a version gap, a migration past the target, a cycle, or no versioned migration is declared.
+| Declare the versioned migration transforms that lead from the document's version to the target version.
 | SG-Schema-001 | A data block's value violates its schema.
 | Give the value the form the schema requires.
 | SG-Schema-002 | A schema cannot be imported.
@@ -318,6 +331,15 @@ catalogue in the next edition.
 
 A fix names the smallest change that resolves the diagnostic. A processor
 SHALL include the `suggestion` field where a candidate exists (Extension 5).
+
+`SG-Ref-002` is the one catalogued code the reference engine does not yet emit.
+The code is reported when a reference chain follows a slot the model declares
+acyclic (Extension 1, *Constraints*; Extension 5, *The constraints checked*)
+and revisits a node. The reference engine (selagraph-rs) documents the code as
+catalogued and unemitted until it implements the `acyclic` constraint
+(selagraph/selagraph-rs#134); the constraint is normative in this edition and
+an implementation that reads it reports the code. The exception is recorded in
+Selagraph P1, *Versioning, stability and change control*.
 
 [bibliography]
 == Bibliography

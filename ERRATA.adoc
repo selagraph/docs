@@ -1,0 +1,37 @@
+// SPDX-License-Identifier: CC-BY-4.0
+= Selagraph Edition 1.0 errata register
+
+This is the errata register of Selagraph Edition 1.0. The errata process,
+the change classes and the versioned URLs are specified in Selagraph P1,
+*Versioning, stability and change control* (`sources/policy/document.adoc`).
+
+== How to record an erratum
+
+An accepted erratum is recorded here as one row of the table below:
+
+* edition — the edition the erratum corrects (`1.0`);
+* revision — the publication revision date of the corrected edition (for
+  example `2027-06-01`); the corrected documents carry the same `:revdate:`;
+* document and clause — the document id (`core-1`, `ext-model`, …) and the
+  clause path;
+* correction — what was wrong and what the corrected text says;
+* issue — the issue or pull request that records the report and the decision.
+
+An erratum never changes a rule; a report that would change a rule is a change
+request and follows P1, *Requesting a change*.
+
+== Errata of Edition 1.0
+
+== Edition 1.0 (rev. 2027-01-01)
+
+.Edition 1.0, initial frozen edition
+[cols="1,1,2,3,1",options="header"]
+|===
+| Edition | Revision | Document and clause | Correction | Issue
+
+| 1.0
+| 2027-01-01
+| all documents
+| Initial frozen edition; no errata.
+| —
+|===

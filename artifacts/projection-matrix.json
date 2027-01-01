@@ -1,0 +1,333 @@
+{
+  "schema_version": "1.0",
+  "generator": "tools/build_artifacts.py",
+  "source": "sources/r4/document.adoc",
+  "edition": "1.0",
+  "revdate": "2027-01-01",
+  "license": "CC-BY-4.0",
+  "count": 46,
+  "rows": [
+    {
+      "category": "Mathematics and units",
+      "type": "math.formula",
+      "model": "plurimath",
+      "projection": "mathml",
+      "target": "mathml"
+    },
+    {
+      "category": "Mathematics and units",
+      "type": "math.formula",
+      "model": "plurimath",
+      "projection": "svg (logifos)",
+      "target": "svg"
+    },
+    {
+      "category": "Mathematics and units",
+      "type": "math.formula",
+      "model": "plurimath",
+      "projection": "latex",
+      "target": "latex"
+    },
+    {
+      "category": "Mathematics and units",
+      "type": "math.formula",
+      "model": "plurimath",
+      "projection": "omml",
+      "target": "omml"
+    },
+    {
+      "category": "Mathematics and units",
+      "type": "math.formula",
+      "model": "plurimath",
+      "projection": "openmath",
+      "target": "openmath"
+    },
+    {
+      "category": "Mathematics and units",
+      "type": "units.quantity",
+      "model": "unitsml",
+      "projection": "unit expression",
+      "target": "text"
+    },
+    {
+      "category": "Mathematics and units",
+      "type": "units.quantity",
+      "model": "unitsml",
+      "projection": "mathml",
+      "target": "mathml"
+    },
+    {
+      "category": "Mathematics and units",
+      "type": "units.quantity",
+      "model": "unitsml",
+      "projection": "svg",
+      "target": "svg"
+    },
+    {
+      "category": "Mathematics and units",
+      "type": "chem.substance",
+      "model": "asciichem, chemicalml",
+      "projection": "svg",
+      "target": "svg"
+    },
+    {
+      "category": "Mathematics and units",
+      "type": "chem.substance",
+      "model": "asciichem, chemicalml",
+      "projection": "mathml",
+      "target": "mathml"
+    },
+    {
+      "category": "Mathematics and units",
+      "type": "chem.substance",
+      "model": "asciichem, chemicalml",
+      "projection": "html",
+      "target": "html"
+    },
+    {
+      "category": "Mathematics and units",
+      "type": "chem.substance",
+      "model": "asciichem, chemicalml",
+      "projection": "latex",
+      "target": "latex"
+    },
+    {
+      "category": "Mathematics and units",
+      "type": "chem.substance",
+      "model": "asciichem, chemicalml",
+      "projection": "cml",
+      "target": "cml"
+    },
+    {
+      "category": "Mathematics and units",
+      "type": "chem.substance",
+      "model": "chemomer",
+      "projection": "inchi",
+      "target": "inchi"
+    },
+    {
+      "category": "Diagrams and visual",
+      "type": "diagram",
+      "model": "etassia",
+      "projection": "svg",
+      "target": "svg"
+    },
+    {
+      "category": "Diagrams and visual",
+      "type": "diagram (Mermaid)",
+      "model": "etassia",
+      "projection": "mermaid source",
+      "target": "mermaid"
+    },
+    {
+      "category": "Diagrams and visual",
+      "type": "diagram (PlantUML)",
+      "model": "etassia",
+      "projection": "plantuml source",
+      "target": "plantuml"
+    },
+    {
+      "category": "Diagrams and visual",
+      "type": "vector.graphic",
+      "model": "eikogram",
+      "projection": "svg",
+      "target": "svg"
+    },
+    {
+      "category": "Diagrams and visual",
+      "type": "vector.graphic",
+      "model": "eikogram",
+      "projection": "pdf",
+      "target": "pdf"
+    },
+    {
+      "category": "Diagrams and visual",
+      "type": "vector.graphic",
+      "model": "eikogram",
+      "projection": "cgm",
+      "target": "cgm"
+    },
+    {
+      "category": "Diagrams and visual",
+      "type": "vector.graphic",
+      "model": "eikogram",
+      "projection": "emf",
+      "target": "emf"
+    },
+    {
+      "category": "Diagrams and visual",
+      "type": "vector.graphic",
+      "model": "eikogram",
+      "projection": "wmf",
+      "target": "wmf"
+    },
+    {
+      "category": "Diagrams and visual",
+      "type": "vector.graphic",
+      "model": "eikogram",
+      "projection": "postscript",
+      "target": "ps"
+    },
+    {
+      "category": "Diagrams and visual",
+      "type": "raster.image",
+      "model": "eikopixel",
+      "projection": "png",
+      "target": "png"
+    },
+    {
+      "category": "Diagrams and visual",
+      "type": "raster.image",
+      "model": "eikopixel",
+      "projection": "apng",
+      "target": "apng"
+    },
+    {
+      "category": "Diagrams and visual",
+      "type": "raster.image",
+      "model": "eikopixel",
+      "projection": "mng",
+      "target": "mng"
+    },
+    {
+      "category": "Diagrams and visual",
+      "type": "raster.image",
+      "model": "eikopixel",
+      "projection": "jng",
+      "target": "jng"
+    },
+    {
+      "category": "Diagrams and visual",
+      "type": "matrix.symbol",
+      "model": "eikomatrix",
+      "projection": "svg",
+      "target": "svg"
+    },
+    {
+      "category": "Diagrams and visual",
+      "type": "visual.value",
+      "model": "claricle",
+      "projection": "lens projection",
+      "target": "target of the lens"
+    },
+    {
+      "category": "Diagrams and visual",
+      "type": "gml.feature",
+      "model": "ogc-gml",
+      "projection": "gml",
+      "target": "gml"
+    },
+    {
+      "category": "Documents and values",
+      "type": "document.document",
+      "model": "document",
+      "projection": "html",
+      "target": "html"
+    },
+    {
+      "category": "Documents and values",
+      "type": "document.document",
+      "model": "document",
+      "projection": "pdf",
+      "target": "pdf"
+    },
+    {
+      "category": "Documents and values",
+      "type": "document.document",
+      "model": "document",
+      "projection": "xml",
+      "target": "xml"
+    },
+    {
+      "category": "Documents and values",
+      "type": "document.document",
+      "model": "document",
+      "projection": "rxl",
+      "target": "rxl"
+    },
+    {
+      "category": "Documents and values",
+      "type": "any node",
+      "model": null,
+      "projection": "jsonld",
+      "target": "jsonld"
+    },
+    {
+      "category": "Documents and values",
+      "type": "any node",
+      "model": null,
+      "projection": "rdf",
+      "target": "rdf"
+    },
+    {
+      "category": "Documents and values",
+      "type": "any node",
+      "model": null,
+      "projection": "json",
+      "target": "json"
+    },
+    {
+      "category": "Documents and values",
+      "type": "any node",
+      "model": null,
+      "projection": "yaml",
+      "target": "yaml"
+    },
+    {
+      "category": "Documents and values",
+      "type": "any node",
+      "model": null,
+      "projection": "lml",
+      "target": "lml"
+    },
+    {
+      "category": "Documents and values",
+      "type": "any node",
+      "model": null,
+      "projection": "toml",
+      "target": "toml"
+    },
+    {
+      "category": "Documents and values",
+      "type": "any node",
+      "model": null,
+      "projection": "xml (per mapping)",
+      "target": "xml"
+    },
+    {
+      "category": "Documents and values",
+      "type": "glossarist.concept",
+      "model": "glossarist",
+      "projection": "skos",
+      "target": "skos"
+    },
+    {
+      "category": "Documents and values",
+      "type": "relaton.bibliographic-item",
+      "model": "relaton",
+      "projection": "citation style",
+      "target": "text"
+    },
+    {
+      "category": "Documents and values",
+      "type": "pubid.",
+      "model": "pubid",
+      "projection": "string",
+      "target": "text"
+    },
+    {
+      "category": "Documents and values",
+      "type": "pubid.",
+      "model": "pubid",
+      "projection": "urn",
+      "target": "urn"
+    },
+    {
+      "category": "Documents and values",
+      "type": "version",
+      "model": "versionian",
+      "projection": "string",
+      "target": "text"
+    }
+  ]
+}

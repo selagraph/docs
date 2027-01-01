@@ -1,0 +1,39 @@
+use iso-standard
+use relaton
+
+identifier {
+  docnumber: "DM-01-00-00-00A-040A-D"
+  edition: 4.2
+  language: en
+}
+
+~~ Descriptive information
+type: iso-standard.section.clause
+id: descriptive
+
+The data module describes the moisture limits of milled rice.
+
+{
+type: table
+id: table-limits
+header-rows: 1
+title: Maximum limits of defects
+
+| Defect | in husked rice | in milled rice |
+| Extraneous matter: organic | 1,0 | 0,5 |
+}
+
+~~ Procedural information
+type: iso-standard.section.clause
+id: procedure
+
+1. Weigh the sample.
+2. Dry the sample in accordance with { xref(#iso712) }.
+3. Record the mass fraction of moisture.
+
+{
+type: relaton.bibliographic-item
+id: iso712
+identifier { docnumber: 712, edition: 2009 }
+title: Cereals and cereal products — Determination of moisture content
+}

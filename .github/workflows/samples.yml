@@ -38,3 +38,17 @@ jobs:
           selagraph project samples/rice.sel --target jsonld > /dev/null
           selagraph render samples/rice.sel --target html --out out/
           test -s out/rice.html
+
+      - name: Check the guide examples (G8-G11)
+        run: |
+          for f in samples/guides/*.sel; do
+            selagraph check "$f"
+          done
+          selagraph project samples/guides/localization-guide.sel --target json > /dev/null
+          selagraph render samples/guides/accessibility-guide.sel --target html --out out/a11y
+          test -s out/a11y/accessibility-guide.html
+          selagraph protect samples/guides/security-guide.sel \
+            --key alice=passphrase --key bob=passphrase \
+            --holder alice --capability reader=alice \
+            --target json --out out/protected.json
+          test -s out/protected.json

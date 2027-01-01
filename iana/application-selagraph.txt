@@ -40,18 +40,20 @@ Security considerations:
 Interoperability considerations:
   The canonical form of the language is deterministic (Selagraph Core I and
   Core II; the formatter in G5). Syntax v2 is the edition-5 syntax; the
-  grammar is published in Selagraph R7, *Grammar reference*, with a
-  machine-readable sealed parser artifact described in G5. The file
+  grammar is published in Selagraph R7, *Grammar reference*, and as the
+  standalone grammar artifact (EBNF, ABNF and tree-sitter-shaped JSON) at
+  https://github.com/selagraph/docs/tree/main/artifacts/grammar/ ; the
+  machine-readable sealed parser artifact is described in G5. The file
   extensions .sel, .selm and .lml share the UTF-8 text model: .sel is a
   document, .selm a model authored in LML (G3), and .lml an imported LutaML
   model schema. Producers should emit UTF-8 without a byte-order mark.
 
 Published specification:
-  Selagraph Core I, The language (syntax v2):
-    https://github.com/selagraph/docs/blob/main/sources/core-1/document.adoc
-  Selagraph G5, The toolchain (File conventions):
-    https://github.com/selagraph/docs/blob/main/sources/g5/document.adoc
-  Selagraph specifications:
+  Selagraph Core I, The language (syntax v2), Edition 1.0, rev. 2027-01-01:
+    https://github.com/selagraph/docs/blob/docs-v1.0/sources/core-1/document.adoc
+  Selagraph G5, The toolchain (File conventions), Edition 1.0:
+    https://github.com/selagraph/docs/blob/docs-v1.0/sources/g5/document.adoc
+  Selagraph specifications (Edition 1.0):
     https://www.selagraph.org/docs/
 
 Applications that use this media type:

@@ -1,0 +1,35 @@
+use iso-standard
+use relaton
+
+~~ Scope
+type: iso-standard.section.scope
+
+This topic specifies the moisture requirements for rice. It is the Selagraph
+fill-in of a DITA concept or reference topic.
+
+{
+type: note
+kind: note
+
+Paddy is rice in the husk.
+}
+
+* organic extraneous matter;
+* inorganic extraneous matter.
+
+{
+type: figure
+id: fig-grain
+alt: "A grain of rice"
+
+{ type: image, path: "grain.png", alt: "A grain of rice" }
+}
+
+{
+type: relaton.bibliographic-item
+id: iso712
+identifier { docnumber: 712, edition: 2009 }
+title: Cereals and cereal products — Determination of moisture content
+}
+
+The determination follows { xref(#iso712) }.

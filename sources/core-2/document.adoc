@@ -1,12 +1,13 @@
+// SPDX-License-Identifier: CC-BY-4.0
 = Selagraph Core II: Models and evaluation
 :docnumber: Core II
-:edition: 1
-:revdate: 2026-12-27
-:copyright-year: 2026
+:edition: 1.0
+:revdate: 2027-01-01
+:copyright-year: 2027
 :language: en
 :title-main-en: Selagraph Core II — Models and evaluation
 :doctype: standard
-:status: working-draft
+:status: published
 :mn-document-class: ribose
 :mn-output-extensions: xml,html,pdf,rxl
 :local-cache-only:
@@ -636,13 +637,18 @@ class Variety {
 ==== Notes
 
 A derived slot is computed, not stored; its value is not written back into the
-document.
+document. A derived slot that depends on itself, directly or through another
+derived slot, is the diagnostic `SG-Type-015`. A reference to a named instance
+the class does not declare is the diagnostic `SG-Unresolved-014`.
 
 ==== Implementation notes
 
 1. A conforming processor SHALL compute a derived slot from the other slots of
    the instance.
 2. A conforming processor SHALL read a named instance of a model.
+3. A conforming processor SHALL report a dependency cycle among derived slots
+   as the diagnostic `SG-Type-015`, and a reference to an undeclared named
+   instance as the diagnostic `SG-Unresolved-014`.
 
 === Mappings and transforms
 
@@ -684,13 +690,16 @@ transform rice-to-relaton <1>
 
 A mapping is the model's; the language has no serialization of its own. A
 document read in a wire format uses the mapping the model declares for that
-format (Selagraph Extension 2).
+format (Selagraph Extension 2). A transform named in a document that resolves
+to no declared transform is the diagnostic `SG-Unresolved-013`.
 
 ==== Implementation notes
 
 1. A conforming processor SHALL use the mapping a model declares for a wire
    format.
-2. A conforming processor SHALL apply a declared transform to an instance.
+2. A conforming processor SHALL apply a declared transform to an instance, and
+   SHALL report a transform that resolves to none as the diagnostic
+   `SG-Unresolved-013`.
 
 === The document profile
 
@@ -954,6 +963,12 @@ The model version is the LML `version` declaration of the `models` block.
 annotations*). A deprecated declaration is not removed while a document in the
 model register uses it. Removal is a major version change.
 
+A model may declare versioned migration transforms between the versions of the
+model (`from-version` and `to-version`); the migration chain from the version a
+document was written against to a target version is applied in version order.
+A version gap, a transform past the target, a cycle, or no versioned migration
+is the diagnostic `SG-Model-006`.
+
 ==== Implementation notes
 
 1. A conforming processor SHALL report a use of a deprecated declaration with
@@ -963,6 +978,9 @@ model register uses it. Removal is a major version change.
 3. A conforming processor SHALL parse and retain the `@since` and `@deprecated`
    annotations of a declaration, and SHALL report a malformed annotation as the
    diagnostic `SG-Model-004`.
+4. A conforming processor SHALL apply the versioned migration transforms in
+   version order, and SHALL report a version gap, a transform past the target,
+   a cycle or no versioned migration as the diagnostic `SG-Model-006`.
 
 === Schema import
 

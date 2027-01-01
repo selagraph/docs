@@ -1,0 +1,27 @@
+meta {
+  locale: "en"
+}
+
+~~ Scope
+type: iso-standard.section.scope
+
+This guide shows an accessible Selagraph document: a typed section, a captioned
+table with header cells and a figure with alternative text.
+
+{
+type: table
+id: table-limits
+header-rows: 1
+title: Maximum limits of defects
+
+| Defect | in husked rice | in milled rice |
+| Extraneous matter: organic | 1,0 | 0,5 |
+}
+
+{
+type: figure
+id: fig-1
+alt: "Moisture loss in hulling"
+
+! grain.png
+}

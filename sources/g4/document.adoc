@@ -1,12 +1,13 @@
+// SPDX-License-Identifier: CC-BY-4.0
 = Selagraph G4: Sample corpus
 :docnumber: G4
-:edition: 1
-:revdate: 2026-12-26
-:copyright-year: 2026
+:edition: 1.0
+:revdate: 2027-01-01
+:copyright-year: 2027
 :language: en
 :title-main-en: Sample corpus
 :doctype: standard
-:status: working-draft
+:status: published
 :mn-document-class: ribose
 :mn-output-extensions: xml,html,pdf,rxl
 :local-cache-only:
@@ -109,6 +110,18 @@ The reference document exercises:
 | `samples/change/merge.sel` | three-way merge (Extension 10): a merged clause with a conflict naming both sides and its slot
 
 | `samples/change/review.sel` | review annotations (Extension 10): a typed review block and the `review(name:, date:)` group form with the four resolution states
+
+| `samples/guides/security-guide.sel` | the worked example of G9: classification, key declarations, protected content and the views of Extension 7
+
+| `samples/guides/accessibility-guide.sel` | the worked example of G10: a captioned table with header cells and a figure with alternative text
+
+| `samples/guides/localization-guide.sel` | the worked example of G11: locale, localized title, message, ruby annotation and transliteration
+
+| `samples/guides/dita-migration.sel` | the worked example of G8: a DITA topic migrated as a document model fill-in
+
+| `samples/guides/s1000d-migration.sel` | the worked example of G8: an S1000D data module migrated as a document model fill-in
+
+| `samples/guides/dita-topic.adoc` | the DITA topic AsciiDoc source converted by the G8 migration example
 |===
 
 == Using the samples

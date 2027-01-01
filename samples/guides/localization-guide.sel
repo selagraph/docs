@@ -1,0 +1,19 @@
+meta {
+  locale: "en"
+}
+
+~~ Rice quality
+type: iso-standard.section.scope
+id: scope
+title: {
+  en: "Rice quality"
+  fr: "Qualité du riz"
+  ja: "米の品質"
+}
+summary: message(plural(2) { one: "1 clause", other: "{n} clauses" })
+
+The mass fraction of moisture shall not exceed 15 %.
+
+{ type: ruby, annotation: とうきょう, locale: "ja-Hira" | 東京 }
+
+The value is { transliterate("東京", to: "Latn", scheme: "US:ja-Jpan:ja-Latn:2010") }.

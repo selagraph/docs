@@ -1,0 +1,76 @@
+# Selagraph specifications
+
+> Selagraph is a model graph authoring language. A Selagraph document is a programmable model graph whose nodes are typed model instances; the text is a surface over the graph and every output is a projection of the graph.
+
+Edition 1.0, revision 2027-01-01, status published. License: CC-BY-4.0 (prose, samples, schemas); MIT (scripts).
+
+## Core
+
+- [Selagraph Core 0: The model graph](artifacts/docs/core-0.md): The model graph: nodes, slots, edges, text as nodes, and the values and projections of the graph.
+- [Selagraph Core I: The language](artifacts/docs/core-1.md): The language: lexical model, document form, declarations and values, typed and inline constructs, references, include and the expression language.
+- [Selagraph Core II: Models and evaluation](artifacts/docs/core-2.md): Models and evaluation: the model layer, document profile, evaluation, static checking, templates and views, validation and canonical serialization.
+
+## Extensions
+
+- [Selagraph Extension 1: Model import and vocabulary](artifacts/docs/ext-model.md): Extension 1 — model import and vocabulary: model files, classes and slots, constraints, the document profile and the model registry.
+- [Selagraph Extension 2: Surfaces and data](artifacts/docs/ext-surfaces.md): Extension 2 — surfaces and data: surfaces, document surfaces, data blocks, inclusion and identity.
+- [Selagraph Extension 3: Projections and output](artifacts/docs/ext-projections.md): Extension 3 — projections and output: projections, materialization, output directives, JSON-LD and accessible projections.
+- [Selagraph Extension 4: Templates and views](artifacts/docs/ext-templates.md): Extension 4 — templates and views: typed model constructors and the default projection of a type.
+- [Selagraph Extension 5: Rules, derivation and validation](artifacts/docs/ext-rules.md): Extension 5 — rules, derivation and validation: rules, assertions, the constraints checked and diagnostics.
+- [Selagraph Extension 6: Types and values](artifacts/docs/ext-types.md): Extension 6 — types and values: values, conversions, message formatting and transliteration.
+- [Selagraph Extension 7: Security, provenance and trust](artifacts/docs/ext-security.md): Extension 7 — security, provenance and trust: classification, protection, chain anchors, capabilities and views.
+- [Selagraph Extension 8: Annotation profiles](artifacts/docs/ext-annotation.md): Extension 8 — annotation profiles: annotation layers, markers, entries and registries.
+- [Selagraph Extension 9: Domain models](artifacts/docs/ext-domains.md): Extension 9 — domain models: the document, terminology, bibliography, quantities, governance and Cham models.
+- [Selagraph Extension 10: Change, diff and review](artifacts/docs/ext-change.md): Extension 10 — change, diff and review: semantic diff, merge, change sets and review annotations.
+- [Selagraph Extension 11: Collections and multi-document composition](artifacts/docs/ext-collection.md): Extension 11 — collections and multi-document composition: collection manifests, members and cross-document references.
+- [Selagraph Extension 12: Canonical LML profiles and interchange](artifacts/docs/ext-interchange.md): Extension 12 — canonical LML profiles and interchange: the selm and primmel profiles, canonical LML and lossless round trips.
+
+## References
+
+- [Selagraph R1: Syntax reference card](artifacts/docs/r1.md): R1 — syntax reference card: the sigils, keywords, type values, shorthand and media type.
+- [Selagraph R2: Rosetta — AsciiDoc, Markdown, RST and Selagraph](artifacts/docs/r2.md): R2 — Rosetta: AsciiDoc, Markdown, RST and Selagraph side by side.
+- [Selagraph R3: Diagnostics catalogue](artifacts/docs/r3.md): R3 — diagnostics catalogue: every diagnostic code, meaning and fix.
+- [Selagraph R4: Projection matrix](artifacts/docs/r4.md): R4 — projection matrix: types, models, projections and targets.
+- [Selagraph R5: Model library catalogue](artifacts/docs/r5.md): R5 — model library catalogue: the domain models, root classes and specs.
+- [Selagraph R6: Glossary](artifacts/docs/r6.md): R6 — glossary: the terms of the series and the document that defines each.
+- [Selagraph R7: Grammar reference](artifacts/docs/r7.md): R7 — grammar reference: the EBNF grammar, error recovery and the standalone grammar artifact.
+- [Selagraph R8: Conformance suite](artifacts/docs/r8.md): R8 — conformance suite: test cases, the suite layout, runner and conformance classes.
+
+## Guides
+
+- [Selagraph G1: Coming from AsciiDoc, Markdown, and RST](artifacts/docs/g1.md): G1 — coming from AsciiDoc, Markdown and RST: the shared syntax and migration walkthrough.
+- [Selagraph G2: A document in ten minutes](artifacts/docs/g2.md): G2 — a document in ten minutes: the running example.
+- [Selagraph G3: Authoring a model in LML](artifacts/docs/g3.md): G3 — authoring a model in LML: classes, constraints, mappings, the document profile and .selm files.
+- [Selagraph G4: Sample corpus](artifacts/docs/g4.md): G4 — sample corpus: one sample per feature and the reference document rice.sel.
+- [Selagraph G5: The toolchain](artifacts/docs/g5.md): G5 — the toolchain: parser artifact, formatter, validator, projector, converter, CLI, LSP, MCP, playground, file conventions and artifacts.
+- [Selagraph G6: Canonical LML interchange and Primmel interoperability](artifacts/docs/g6.md): G6 — canonical LML interchange and Primmel interoperability: the worked path through Extension 12.
+- [Selagraph G7: Learning paths](artifacts/docs/g7.md): G7 — learning paths: guided entry points per persona (standards author, regulated documentation, knowledge model author, agent builder, migrator).
+- [Selagraph G8: Coming from DITA and S1000D](artifacts/docs/g8.md): G8 — coming from DITA and S1000D: construct mappings, what imports, what is lost and what remains XML-only.
+- [Selagraph G9: Security guide](artifacts/docs/g9.md): G9 — security guide: classification, protection, keys, views, chain anchors and the threat model.
+- [Selagraph G10: Accessibility guide](artifacts/docs/g10.md): G10 — accessibility guide: accessible projections, WCAG 2.2 AA, PDF/UA and the ACR worksheet.
+- [Selagraph G11: Localization guide](artifacts/docs/g11.md): G11 — localization guide: locale, localized values, messages, ruby, transliteration, XLIFF 2.2 and MF2.
+
+## Policy and alignment
+
+- [Selagraph P1: Versioning, stability and change control](artifacts/docs/policy.md): P1 — versioning, stability and change control: editions, revisions, status, stability policy, C ABI policy, errata and change requests.
+- [Selagraph A1: Standards alignment and roadmap](artifacts/docs/alignment.md): A1 — standards alignment and roadmap: target ecosystems, interoperability commitments and roadmap.
+
+## Machine-readable artifacts
+
+- [Diagnostics catalogue](artifacts/diagnostics.json): every diagnostic code, family, meaning and fix (R3).
+- [Diagnostics catalogue (YAML)](artifacts/diagnostics.yaml): the same catalogue in YAML.
+- [Projection matrix](artifacts/projection-matrix.json): the R4 type, model, projection and target rows.
+- [Docs index](artifacts/docs-index.json): documents, editions, clause anchors and Markdown twins.
+- [Versions](artifacts/versions.json): the edition, revision date, tags and versioned URLs.
+- [SELM JSON Schema](artifacts/selm.schema.json): JSON Schema (draft 2020-12) for the JSON model-document form of a .selm file.
+- [SELM example](artifacts/selm.example.json): samples/models/rice.selm in that form.
+- [Grammar (EBNF)](artifacts/grammar/selagraph.ebnf), [grammar (ABNF)](artifacts/grammar/selagraph.abnf) and [grammar (tree-sitter-shaped JSON)](artifacts/grammar/selagraph.grammar.json).
+- [Agent instructions](AGENTS.md) and the [Selagraph agent skill](skills/selagraph/SKILL.md).
+- [Full text](llms-full.txt): the full text of the series in Markdown.
+
+## Errata and policy
+
+- [Errata register](ERRATA.adoc)
+- [Versioning, stability and change control](sources/policy/document.adoc)
+- [Standards alignment and roadmap](sources/alignment/document.adoc)
+- [IANA media type dossier](iana/README.adoc)
