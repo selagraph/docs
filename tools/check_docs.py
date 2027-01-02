@@ -165,7 +165,7 @@ def check_documents(p: Problems) -> list[dict]:
             p.check("=== Conformance" in text, f"{source}: no Conformance section")
 
     # New documents of this edition must be present in the manifest.
-    for doc_id in ["policy", "alignment", "g7", "g8", "g9", "g10", "g11"]:
+    for doc_id in ["policy", "alignment", "g7", "g8", "g9", "g10", "g11", "g12"]:
         p.check(any(d["id"] == doc_id for d in docs), f"sources/{doc_id}/document.adoc is not in metanorma.yml")
 
     # Clause anchors of the docs index.
@@ -341,6 +341,25 @@ def check_guides(p: Problems) -> None:
     g9 = read("sources/g9/document.adoc")
     for needle in ["security.protected", "verify-chain", "sanitized", "samples/guides/security-guide.sel"]:
         p.check(needle in g9, f"G9: missing {needle!r}")
+    g12 = read("sources/g12/document.adoc")
+    for needle in [
+        "mn-document-class",
+        "bibdata",
+        "iso-standard.section.scope",
+        "math.formula",
+        "include \"",
+        "metanorma compile",
+        "file:metanorma+selagraph",
+        "loss:",
+        "metanorma/metanorma#2199",
+        "metanorma/metanorma#2202",
+        "metanorma/mxg#127",
+        "metanorma/mxg#128",
+        "metanorma/mxg#129",
+        "selagraph/selagraph-models#13",
+        "selagraph/selagraph-models#14",
+    ]:
+        p.check(needle in g12, f"G12: missing {needle!r}")
 
 
 def check_links(p: Problems) -> None:
@@ -355,6 +374,7 @@ def check_links(p: Problems) -> None:
         "sources/g9/document.adoc",
         "sources/g10/document.adoc",
         "sources/g11/document.adoc",
+        "sources/g12/document.adoc",
         "sources/g5/document.adoc",
         "sources/r7/document.adoc",
         "sources/r1/document.adoc",

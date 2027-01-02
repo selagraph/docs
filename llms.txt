@@ -49,6 +49,7 @@ Edition 1.0, revision 2027-01-01, status published. License: CC-BY-4.0 (prose, s
 - [Selagraph G9: Security guide](artifacts/docs/g9.md): G9 — security guide: classification, protection, keys, views, chain anchors and the threat model.
 - [Selagraph G10: Accessibility guide](artifacts/docs/g10.md): G10 — accessibility guide: accessible projections, WCAG 2.2 AA, PDF/UA and the ACR worksheet.
 - [Selagraph G11: Localization guide](artifacts/docs/g11.md): G11 — localization guide: locale, localized values, messages, ruby, transliteration, XLIFF 2.2 and MF2.
+- [Selagraph G12: Metanorma and MXG input](artifacts/docs/g12.md): G12 — Metanorma and MXG input: .sel as a Metanorma source, typed sections and blocks, includes, MXG collections, .selm profile packages, limitations and AsciiDoc migration.
 
 ## Policy and alignment
 

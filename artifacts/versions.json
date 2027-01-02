@@ -293,6 +293,14 @@
       "source": "sources/g11/document.adoc"
     },
     {
+      "id": "g12",
+      "docnumber": "G12",
+      "edition": "1.0",
+      "revdate": "2027-01-01",
+      "status": "published",
+      "source": "sources/g12/document.adoc"
+    },
+    {
       "id": "policy",
       "docnumber": "P1",
       "edition": "1.0",

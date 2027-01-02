@@ -283,6 +283,9 @@ the class and the slot; the suggestion names the value that would satisfy it.
 * Selagraph G2, A document in ten minutes — the running example.
 * Selagraph G8, Coming from DITA and S1000D — the migration path for
   topic-based content.
+* Selagraph G12, Metanorma and MXG input — migrating a Metanorma AsciiDoc
+  source to `.sel`, and compiling and collecting `.sel` sources with Metanorma
+  and MXG.
 
 [bibliography]
 == Bibliography
